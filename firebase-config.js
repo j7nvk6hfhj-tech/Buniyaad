@@ -13,7 +13,7 @@ self.BUNIYAAD_CONFIG = {
   },
 
   // The Owner's Gmail address, in small letters. It must be the same in firebase/firestore.rules and firebase/storage.rules.
-  ownerEmail: "niketsharma@dhaamsolution.in",
+  ownerEmail: "niketsharma@dhaamsolutions.in",
 
   // Firebase console → Project settings → Cloud Messaging → Web Push certificates → "Generate key pair". Copy the key here.
   vapidKey: "BGTD0m9mAc5kafHRb2QT5ZCO8wTc0elSgXF9VBINn9RaiNKnn6lQGXOmvxxVPW5YHre95eaRT6FUkVCpJND0q0U",
