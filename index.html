@@ -1588,7 +1588,8 @@ html[data-fest="tricolor"] .mtop::after{content:"";position:absolute;left:0;righ
 .thf{display:flex;gap:14px;align-items:center;font-size:12.5px;color:var(--muted)}.thf > span{flex:1}
 .bdline{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px 12px;min-width:0;font-size:14px}
 .bdline > svg{width:18px;height:18px;flex:none;color:var(--accent)}
-.bdline > span{flex:1;min-width:0;display:grid}
+.bdline > span{flex:1;min-width:0;display:grid;overflow-wrap:anywhere}
+.bdline > .btn{flex:none}
 .bdline small{color:var(--muted);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tsf{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0}
 .tsfh{appearance:none;border:0;background:none;width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px;font:inherit;color:var(--ink);cursor:pointer;min-width:0}
@@ -1616,7 +1617,8 @@ img.ocslip{display:block;max-width:160px;margin-top:8px;border-radius:8px;border
 .hcol{display:grid;gap:12px;min-width:0;align-content:start}
 @media (min-width:1180px){ .hgrid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start} }
 .oaline{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:8px 12px;min-width:0}
-.oaline .oat{flex:1;min-width:0;font-size:14px}
+.oaline .oat{flex:1 1 auto;min-width:fit-content;font-size:14px}
+.oaline > .btn{margin-left:auto}
 .segbar{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px;margin:4px 0 2px}
 .segbar button{appearance:none;border:0;background:none;border-radius:99px;padding:9px 12px;font:600 14px var(--f-body);color:var(--muted);cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:40px}
 .segbar button[aria-selected="true"]{background:var(--graphite);color:var(--on-graphite)}
@@ -1908,7 +1910,7 @@ i.uq{font-style:normal}
 
 /* live app: the page reset the preview gets from its host, and room for the iPhone status bar */
 html,body{margin:0;padding:0}
-html{background:var(--graphite)}
+html{background:var(--bg)}
 body{min-height:100vh;padding-top:env(safe-area-inset-top,0px)}
 .pvbar,.pvonly,.gtest,#pvMore{display:none!important}
 #ldisp .lsheet{position:fixed;inset:0;z-index:90;background:rgba(20,16,14,.45);display:grid;place-items:end center;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
@@ -1928,7 +1930,7 @@ body{min-height:100vh;padding-top:env(safe-area-inset-top,0px)}
 .mbar .instbtn{display:inline-flex;align-items:center;padding:4px 8px;font-size:11.5px}
 .isapp .instbtn,.isapp .ginst{display:none!important}
 .gcard .ginst{justify-self:center;margin-top:-4px}
-@media (max-width:360px){.mbar .instbtn{padding:3px 6px;font-size:11px}}
+@media (max-width:379px){.mbar .instbtn{display:none!important}}   /* small phones: Install app stays in the menu under your photo */
 .desk [data-oatt],.desk [data-tap]{display:none!important}
 .desknote{margin:6px 0 0}
 .rights{margin:18px 0 8px;text-align:center;font-size:11.5px;color:var(--muted);letter-spacing:.01em}
@@ -2481,6 +2483,8 @@ const isAdmin = () => !!(me() && STAFF_ROLES[me().role]); // Supervisors have ev
 const dname = x => x.name+(x.area?", "+x.area:"");
 const pinned = x => x.lat!=null;
 const ownerOf = x => x.rep || x.by;
+/* The Admin and the Supervisor may book an order for any dealer; it counts for that dealer's marketing person */
+const canOrderAny = () => isAdmin();
 const seeDealer = x => dealerVisible(x) && (isAdmin() || ownerOf(x)===S.as);
 const KIND = {dealer:"Dealer", site:"Site"};
 const kindOf = x => KIND[x.kind||"dealer"];
@@ -4083,6 +4087,7 @@ function oCard(o, admin){
   lines += '<div class="oline">'+(admin?'<b style="color:var(--ink);font-weight:500">'+esc(by?by.name:"—")+'</b> · ':'')+fdate(o.d)+', '+fmt(o.m)+(dl && dl.name!==o.party?' · at '+esc(dl.name):'')+'</div>';
   if(o.cust || o.phone || o.loc) lines += '<div class="oline">'+[o.cust?'For <b style="color:var(--ink);font-weight:500">'+esc(o.cust)+'</b>':'', o.phone?'<span class="tel">'+esc(o.phone)+'</span>':'', o.loc?esc(o.loc):''].filter(Boolean).join(' · ')+'</div>';
   if(o.remarks) lines += '<div class="oline">“'+esc(o.remarks)+'”</div>';
+  if(o.byOff && o.byOff!==o.uid) lines += '<div class="oline">'+LX("Placed by ","ऑर्डर दिया: ")+'<b style="color:var(--ink);font-weight:500">'+esc((person(o.byOff)||{}).name||"office")+'</b>'+LX(" for "+esc((person(o.uid)||{}).name||"the rep")," ("+esc((person(o.uid)||{}).name||"रेप")+" के लिए)")+'</div>';
   lines += dispLine(o, admin);
   if(admin) lines += S.oTime===o.id ? '<div class="oask"><div class="fld"><label for="oTimeIn">Order time</label><input id="oTimeIn" type="time" value="'+hhmm(o.m)+'"></div><div class="actions"><button class="btn sm primary" type="button" data-otsave="'+o.id+'">Save time</button><button class="btn sm" type="button" data-otno>Cancel</button></div><span class="hint">Only the Admin can change an order\'s time. The change is logged.</span></div>'
     : (me().role==="admin" ? '<div class="oline">'+(o.timeEdit?'Time changed by '+esc((person(o.timeEdit.by)||{}).name||"Admin")+' from '+fmt(o.timeEdit.from)+' · ':'')+'<button class="linkbtn" style="padding:0;font-size:12.5px" type="button" data-otime="'+o.id+'">Change order time</button></div>' : (o.timeEdit?'<div class="oline">Time changed by '+esc((person(o.timeEdit.by)||{}).name||"Admin")+' from '+fmt(o.timeEdit.from)+'</div>':''));
@@ -4219,7 +4224,10 @@ function pickParty(id){
 function partyMatch(name){ const n = String(name||"").trim().toLowerCase(); return n ? DEALERS.find(x=>seeDealer(x) && x.name.toLowerCase()===n) : null; }
 function otherMatch(name){ const n = String(name||"").trim().toLowerCase(); return n ? DEALERS.find(x=>dealerVisible(x) && ownerOf(x)!==S.as && x.name.toLowerCase()===n) : null; }
 function newPartyNote(){
-  const N = S.no; if(!N || !N.party.trim() || partyMatch(N.party)) return "";
+  const N = S.no; if(!N || !N.party.trim()) return "";
+  if(canOrderAny()){ const x = partyMatch(N.party); if(!x) return '<div class="pendnote" style="margin-top:6px"><span>'+LX("Pick a dealer or site from the list. New ones are added on Dealers &amp; sites.","सूची से डीलर या साइट चुनें। नए डीलर Dealers &amp; sites पर जोड़ें।")+'</span></div>';
+    const r = person(ownerOf(x)); return '<div class="pendnote" style="margin-top:6px"><span>'+LX("Counts for <b>"+esc(r?r.name:"you")+"</b>, who looks after "+esc(x.name)+". They're told about it.","यह <b>"+esc(r?r.name:"आप")+"</b> के नाम गिना जाएगा, जो "+esc(x.name)+" देखते हैं। उन्हें सूचना जाएगी।")+'</span></div>'; }
+  if(partyMatch(N.party)) return "";
   if(otherMatch(N.party)) return '<div class="pendnote" style="margin-top:6px"><span><b>This name is on another rep\'s list.</b> It won\'t be added again. The order goes through, but it counts as booked and towards your target only after the office approves it.</span></div>';
   return '<div class="pendnote" style="margin-top:6px"><span><b>New party.</b> It will be saved as a new '+(N.kind==="site"?"site":"dealer")+' with its location pending. Check in there with Dealer visit when you can, to save its pin.</span>'+kindPick("noKind", N.kind)+'</div>';
 }
@@ -4612,14 +4620,15 @@ function checkUpload(rows, file){
   const hi = rows.findIndex(r=>r.some(c=>nrm(c)==="dealer" || nrm(c).startsWith("dealer")));
   if(hi<0) return {file, err:"The first row needs the column names from the template: Dealer, Date, Item, Qty, Rate, Amount, Category."};
   const H = rows[hi].map(nrm), col = (...k) => H.findIndex(h=>k.some(x=>h.startsWith(x)));
-  const C = {dealer:col("dealer","party"), date:col("date","billdate"), item:col("item","product"), qty:col("qty","quantity","bags","bundles"), rate:col("rate"), amt:col("amount","value","balance"), cat:col("category","cat")};
-  const ok = [], bad = [], cats = {};
+  const C = {dealer:col("dealer","party"), date:col("date","billdate"), item:col("item","product"), qty:col("qty","quantity","bags","bundles"), rate:col("rate"), amt:col("amount","value","balance"), cat:col("category","cat"), rep:col("rep","marketing","salesperson","salesman")};
+  const ok = [], bad = [], cats = {}, miss = new Map();
   rows.slice(hi+1).forEach((r, k)=>{ const line = hi+k+2, g = i => i<0 ? "" : r[i];
     if(!r.some(c=>String(c==null?"":c).trim())) return;
     const name = String(g(C.dealer)||"").trim(), x = DEALERS.find(d=>nrm(d.name)===nrm(name));
     const fail = msg => bad.push({line, name, msg});
     if(!name) return fail("Dealer name is empty");
-    if(!x) return fail("No dealer called “"+name+"”. Add it on Dealers first, or fix the spelling");
+    if(!x){ const k = nrm(name); if(k && !miss.has(k)) miss.set(k, {name:name.replace(/\s+/g," "), rep:repByName(g(C.rep))}); else if(k && !miss.get(k).rep) miss.get(k).rep = repByName(g(C.rep));
+      return fail("No dealer called “"+name+"”. Add it on Dealers first, or fix the spelling"); }
     const d = parseDate(g(C.date)); if(!d) return fail("Date not readable. Use DD-MM-YYYY");
     if(d > TODAY) return fail("Date is in the future");
     const cat = String(g(C.cat)||"").trim().toUpperCase(); if(cat && !CATS.includes(cat)) return fail("Category must be A to F");
@@ -4631,13 +4640,26 @@ function checkUpload(rows, file){
     if(cat) cats[x.id] = cat;
     ok.push(Object.assign({dealer:x.id, d, item:String(g(C.item)||"").trim()||"Opening balance", qty:qty||0, rate:rate||0, amt:Math.round(amt)}, mt.plain ? {} : {cat:mt.cat, brand:mt.brand, type:mt.type}));
   });
-  return {file, ok, bad, cats};
+  return {file, ok, bad, cats, miss:[...miss.values()], rows};
+}
+/* A Rep column may hold a marketing person's full or first name */
+function repByName(v){ const k = nrm(v); if(!k) return null;
+  const R = reps(); const p = R.find(r=>nrm(r.name)===k) || R.find(r=>nrm(String(r.name).split(/\s+/)[0])===k) || R.find(r=>nrm(r.name).startsWith(k));
+  return p ? p.id : null; }
+function upMissBox(U){
+  if(!U.miss || !U.miss.length) return "";
+  const n = U.miss.length, withRep = U.miss.filter(m=>m.rep).length, R = reps();
+  return '<div class="panel" style="margin:0"><div><h3>'+n+' dealer'+(n===1?' isn\'t':'s aren\'t')+' in the app yet</h3><p class="sub">'+esc(U.miss.slice(0,12).map(m=>m.name).join(", "))+(n>12?' and '+(n-12)+' more':'')+'</p></div>'
+    + (withRep ? '<p class="hint" style="margin:0">'+withRep+' of them get the marketing person from the file\'s Rep column.</p>' : '')
+    + (withRep < n ? '<div class="fld"><label for="upRep">'+(withRep?'Marketing person for the other '+(n-withRep):'Marketing person for these dealers')+'</label><select id="upRep">'+R.map(r=>'<option value="'+r.id+'">'+esc(r.name)+'</option>').join("")+'</select><span class="hint">You can change any of them later on Dealers &amp; sites.</span></div>' : '')
+    + '<div class="actions"><button class="btn primary" type="button" data-upaddd>Add '+(n===1?'this dealer':'these '+n+' dealers')+'</button></div></div>';
 }
 function uploadPreview(U){
   if(U.err) return '<div class="notice">'+esc(U.err)+'</div><div class="actions"><button class="btn sm" type="button" data-upno>Close</button></div>';
   const tot = U.ok.reduce((t,r)=>t+r.amt,0), dn = new Set(U.ok.map(r=>r.dealer)).size, nc = Object.keys(U.cats).length;
   return '<div class="upv"><div class="head"><b>'+esc(U.file)+'</b><span class="hint">'+U.ok.length+' row'+(U.ok.length===1?'':'s')+' ready · '+dn+' dealer'+(dn===1?'':'s')+' · '+inr(tot)+(nc?' · '+nc+' categor'+(nc===1?'y':'ies')+' set':'')+(U.bad.length?' · <span class="bad">'+U.bad.length+' with problems</span>':'')+'</span></div>'
     + (U.bad.length ? '<div class="notice"><span>These rows will be skipped. Fix them in the file and upload it again, or add the rest now:</span><ul class="upbad">'+U.bad.slice(0,8).map(b=>'<li>Row '+b.line+(b.name?' · '+esc(b.name):'')+': '+esc(b.msg)+'</li>').join("")+(U.bad.length>8?'<li>…and '+(U.bad.length-8)+' more</li>':'')+'</ul></div>' : '')
+    + upMissBox(U)
     + (U.ok.length ? '<div class="tscroll"><table><thead><tr><th>Dealer</th><th>Date</th><th>Item</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead><tbody>'+U.ok.slice(0,8).map(r=>'<tr><td>'+esc(dealer(r.dealer).name)+(U.cats[r.dealer]?' '+catChip(U.cats[r.dealer]):'')+'</td><td>'+fdate(r.d)+'</td><td>'+esc(r.cat?brandName(r.cat,r.brand)+' '+r.type:r.item)+'</td><td class="num">'+(r.qty||'')+'</td><td class="num">'+(r.rate?rateTxt(r.cat||"cement",r.rate):'')+'</td><td class="num">'+inr(r.amt)+'</td></tr>').join("")+'</tbody></table></div>'+(U.ok.length>8?'<p class="hint" style="margin:0">Showing 8 of '+U.ok.length+'.</p>':'') : '')
     + '<div class="actions">'+(U.ok.length?'<button class="btn primary" type="button" data-upok>Add '+U.ok.length+' row'+(U.ok.length===1?'':'s')+' to the ledgers</button>':'')+'<button class="btn" type="button" data-upno>Cancel</button></div></div>';
 }
@@ -4772,7 +4794,9 @@ function adminOrders(){
   const byT = c => { const m = {}; act.forEach(o=>o.lines.filter(l=>l.cat===c).forEach(l=>{ const k = brandName(c,l.brand)+" "+l.type; m[k] = (m[k]||0) + (+l.qty||0); })); return Object.keys(m).sort().map(t=>({t, q:m[t]})); };
   const tbl = c => { const rows = byT(c); return rows.length ? '<div class="tscroll"><table class="sumt"><thead><tr><th>'+(c==="steel"?"Brand and diameter":"Brand and cement")+'</th><th class="num">'+CAT[c].unit+'</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.t)+'</td><td class="num"><b>'+x.q.toLocaleString("en-IN")+'</b></td></tr>').join("")+'</tbody></table></div>' : '<p class="hint">None booked.</p>'; };
   const sel = (id, opts, cur) => '<select id="'+id+'">'+opts.map(([v,l])=>'<option value="'+v+'"'+(v===cur?" selected":"")+'>'+l+'</option>').join("")+'</select>';
-  return '<section class="view"><div class="head"><div><h2>Orders</h2><p class="sub">Every order the team places. Booked orders go straight into the DHS Orders Dashboard\'s dispatch queue, and the vehicle, driver and depot come back here when it\'s dispatched. An order priced under the posted rate waits here for approval and goes to dispatch once you approve it. You can stop any order not yet dispatched; the rep sees it as stopped, with your reason.</p></div></div>'
+  const offForm = canOrderAny() ? (S.no ? '<div style="margin:0 0 16px">'+newOrderBlock(me())+'</div>' : '') : '';
+  return '<section class="view"><div class="head"><div><h2>Orders</h2><p class="sub">Every order the team places. Booked orders go straight into the DHS Orders Dashboard\'s dispatch queue, and the vehicle, driver and depot come back here when it\'s dispatched. An order priced under the posted rate waits here for approval and goes to dispatch once you approve it. You can stop any order not yet dispatched; the rep sees it as stopped, with your reason.</p></div>'+(canOrderAny() && !S.no ? '<button class="btn primary" type="button" data-nopen>'+ICON.plus+'New order</button>' : '')+'</div>'
+    + offForm
     + '<div class="kpis">'+kpi("o","active","Booked",act.length,(S.oDay==="today"?"today":S.oDay==="week"?"in the last 7 days":S.oDay==="sep"?"in "+PMON():"in "+MON()))+kpi("o","cement","Cement",sum("cement").toLocaleString("en-IN"),"bags · "+tTxt(tonsIn(act,"cement")))+kpi("o","steel","Steel",sum("steel").toLocaleString("en-IN"),"bundles · "+tTxt(tonsIn(act,"steel")))+kpi("o","review","Waiting approval",rev,"",rev)+kpi("o","disp","Dispatched",act.filter(o=>dhsStat(o)==="dispatched").length,act.filter(o=>["queue","hold","scheduled"].includes(dhsStat(o))).length+" waiting for dispatch")+kpi("o","stopped","Stopped",stp)+'</div>'
     + kfNote("o", {disp:"dispatched orders", queue:"orders waiting for dispatch", active:"booked orders", cement:"booked orders with cement", steel:"booked orders with steel", review:"orders waiting approval", stopped:"stopped orders", later:"orders scheduled for later", below:"orders below the posted rate"})
     + '<div class="filters"><div class="fld"><label for="oDay">Days</label>'+sel("oDay",[["today","Today, "+dShort(TODAY)],["week","Last 7 days"],["all",MONL()]].concat(S.sep?[["sep",PMONL()]]:[]),S.oDay)+'</div>'
@@ -10082,6 +10106,10 @@ document.addEventListener("click", e=>{
     return; }
   if(t.hasAttribute("data-tpl")){ saveFile("Dhaam opening ledger - template.xlsx", xlsx(templateSheets()), "Template saved. Fill it in and upload it here."); return; }
   if(t.hasAttribute("data-upno")){ S.upl = null; render(); return; }
+  if(t.hasAttribute("data-upaddd") && S.upl && S.upl.miss){ const U = S.upl, dflt = ($("upRep")||{}).value || (reps()[0]||{}).id; let n = 0;
+    U.miss.forEach((m,k)=>{ if(DEALERS.some(x=>nrm(x.name)===nrm(m.name))) return; n++;
+      DEALERS.push({id:"d"+Date.now()+"_"+k, cat:SET.crNew, catSince:TODAY, catLog:[{d:TODAY, to:SET.crNew, by:S.as, why:"New dealer"}], name:m.name, area:"", kind:"dealer", contact:"", phone:"", lang:"hi", lat:null, lng:null, pending:true, src:"upload", by:S.as, rep:m.rep||dflt, on:TODAY, onM:S.now}); });
+    S.upl = checkUpload(U.rows, U.file); render(); toast(n+" dealer"+(n===1?"":"s")+" added. Their marketing person sees each under Pin needed."); return; }
   if(t.hasAttribute("data-upok")){ const U = S.upl, bid = "u"+Date.now();
     U.ok.forEach((r,k)=>OPEN.push(Object.assign({id:"op"+Date.now()+"_"+k, on:TODAY, by:S.as, upl:bid}, r)));
     Object.keys(U.cats).forEach(id=>setCat(dealer(id), U.cats[id], "Bulk upload"));
@@ -10551,22 +10579,26 @@ document.addEventListener("submit", e=>{
     const noRate = lines.find(l=>!l.rate);
     if(noRate){ toast("Enter the rate agreed for "+brandName(noRate.cat,noRate.brand)+" "+noRate.type+"."); const ix = N.lines.findIndex(l=>l.type===noRate.type && l.brand===noRate.brand); const f = document.querySelector('[data-nl="'+ix+'"][data-k="rate"]'); if(f) f.focus(); return; }
     const sig = ls => ls.map(l=>[l.cat,l.brand,l.type,l.qty].join("|")).sort().join(";");
-    const dup = ORD.find(o=>o.uid===p.id && o.d===TODAY && o.status!=="stopped" && o.party.toLowerCase()===party.toLowerCase() && sig(o.lines)===sig(lines) && S.now - o.m <= 240);
+    const dup = ORD.find(o=>(o.uid===p.id || o.byOff===p.id || canOrderAny()) && o.d===TODAY && o.status!=="stopped" && o.party.toLowerCase()===party.toLowerCase() && sig(o.lines)===sig(lines) && S.now - o.m <= 240);
     if(dup && N.dupOk!==dup.id){ N.dup = dup.id; render(); const w = $("dupWarn"); if(w) w.scrollIntoView({block:"center"}); return; }
-    const m = nextMinute(p.id), gps = phoneGps();
+    const off = canOrderAny();
+    if(off && !partyMatch(party)){ toast("Pick a dealer or site from the list. Add a new one on Dealers & sites first."); $("noParty").focus(); return; }
+    const ou = off ? (()=>{ const x = partyMatch(party), r = x && person(ownerOf(x)); return r && !r.gone ? r.id : p.id; })() : p.id;
+    const m = nextMinute(ou), gps = off ? null : phoneGps();
     let dl = partyMatch(party), made = null;
-    const other = !dl && otherMatch(party);
+    const other = !off && !dl && otherMatch(party);
     if(other) dl = other;
     if(!dl){ made = dl = {id:"d"+Date.now(), name:party, area:"", kind:N.kind||"dealer", lat:null, lng:null, pending:true, src:"order", by:p.id, rep:p.id, on:TODAY, onM:m}; DEALERS.push(made); }
     const below = belowRate(lines), value = Math.round(linesValue(lines));
     if(made) Object.assign(made, {cat:SET.crNew, catSince:TODAY, catLog:[{d:TODAY, to:SET.crNew, by:p.id, why:"New party from an order"}]});
     const credit = creditCheck(dl, value);
-    const o = {id:"o"+Date.now(), credit, value, uid:p.id, d:TODAY, m, party, cust:(N.cust||"").trim(), phone:(N.phone||"").trim(), loc:(N.loc||"").trim(), remarks:(N.remarks||"").trim(), deliverOn:(N.when && N.when>=TODAY) ? N.when : TODAY, dealer:dl?dl.id:null, outside:!!other, lines, gps, below, status: (below.length || other || (credit && credit.kind!=="warn")) ? "review" : "active"};
+    const o = {id:"o"+Date.now(), credit, value, uid:ou, ...(off ? {byOff:p.id} : {}), d:TODAY, m, party, cust:(N.cust||"").trim(), phone:(N.phone||"").trim(), loc:(N.loc||"").trim(), remarks:(N.remarks||"").trim(), deliverOn:(N.when && N.when>=TODAY) ? N.when : TODAY, dealer:dl?dl.id:null, outside:!!other, lines, gps, below, status: (below.length || other || (credit && credit.kind!=="warn")) ? "review" : "active"};
     if(o.status==="active") o.dhs = {sd:TODAY, sm:m};
     ORD.push(qd(o)); S.lastOrder = o.id; S.placed = o.id; S.no = null; USE.writes++;
     render();
     const whyR = [other?"another rep's dealer":"", below.length?"rate below the posted or party's rate":"", credit && credit.kind==="over"?"over the credit limit":"", credit && credit.kind==="advance"?"advance payment needed":""].filter(Boolean).join(", ");
-    if(o.status==="review" && !o.queued) notify("approval", officeIds(), "Order waiting for approval", p.name+": "+party+", "+totalsTxt(o)+", "+inr(value)+" ("+whyR+")");
+    if(off && ou!==p.id && !o.queued) notify("dispatch", [ou], "Order placed for you: "+party, p.name+" booked "+totalsTxt(o)+" for "+party+" in your name.");
+    if(o.status==="review" && !o.queued) notify("approval", officeIds().filter(id=>id!==p.id), "Order waiting for approval", (off ? p.name+" for "+person(ou).name : p.name)+": "+party+", "+totalsTxt(o)+", "+inr(value)+" ("+whyR+")");
     if(credit && credit.kind==="warn" && !o.queued) notify("credit", officeIds(), "Credit warning: "+party, credit.text);
     toast((o.deliverOn!==TODAY ? "Scheduled for "+whenLow(o.deliverOn)+". " : "") + (other ? "Order placed. "+party+" is on another rep's list, so it counts once the office approves it." : o.status==="review" ? "Sent for approval ("+whyR+"). It counts once approved." : "Order placed: "+party+", "+totalsTxt(o)+".") + (made ? " "+party+" added as a new "+(made.kind==="site"?"site":"dealer")+", pin pending." : ""));
     return;

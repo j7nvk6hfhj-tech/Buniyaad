@@ -1,5 +1,5 @@
 // Dhaam Buniyaad service worker: lets the app open without internet, and shows phone notifications.
-const CACHE = "buniyaad-v5";
+const CACHE = "buniyaad-v8";
 const SHELL = ["./", "./index.html", "./fb.js", "./firebase-config.js", "./manifest.webmanifest",
                "./icons/icon-192.png", "./icons/icon-512.png", "./icons/badge-96.png"];
 
@@ -27,7 +27,7 @@ self.addEventListener("fetch", (e) => {
   if (/firestore\.googleapis|identitytoolkit|securetoken|firebasestorage|googleapis\.com\/(v0|upload)|fcmregistrations|firebaseinstallations/.test(u.href)) return;
   // The app itself: newest version when online, saved copy when offline
   if (req.mode === "navigate" || (u.origin === location.origin && /\.(html|js|webmanifest)$|\/$/.test(u.pathname))) {
-    e.respondWith(fetch(req).then((r) => { const c = r.clone(); caches.open(CACHE).then((x) => x.put(req, c)); return r; })
+    e.respondWith(fetch(u.href, { cache: "no-cache", credentials: "same-origin" }).then((r) => { const c = r.clone(); caches.open(CACHE).then((x) => x.put(req, c)); return r; })
       .catch(() => caches.match(req).then((r) => r || caches.match("./index.html"))));
     return;
   }
