@@ -1,5 +1,5 @@
 // Dhaam Buniyaad service worker: lets the app open without internet, and shows phone notifications.
-const CACHE = "buniyaad-v3";
+const CACHE = "buniyaad-v5";
 const SHELL = ["./", "./index.html", "./fb.js", "./firebase-config.js", "./manifest.webmanifest",
                "./icons/icon-192.png", "./icons/icon-512.png", "./icons/badge-96.png"];
 

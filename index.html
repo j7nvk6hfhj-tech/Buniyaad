@@ -1561,7 +1561,7 @@ html[data-theme="dark"] .greetc{background:linear-gradient(135deg,#352B14 0%,#2D
 .imgsheet img{width:100%;border-radius:12px;border:1px solid var(--line)}
 .eom .btn{margin-left:auto}
 /* 39. Festival looks */
-html[data-fest] .mtop,html[data-fest] .side{position:relative}
+/* festival strips hang off the header, which is already sticky (a containing block) */
 html[data-fest="diwali"] .mtop::after,html[data-fest="lights"] .mtop::after,html[data-fest="diwali"] .side::after,html[data-fest="lights"] .side::after{content:"";position:absolute;left:0;right:0;bottom:-10px;height:14px;pointer-events:none;background:radial-gradient(circle at 10px 7px,#F7C948 0 3.5px,transparent 4.5px) 0 0/28px 14px,radial-gradient(circle at 24px 5px,#F08A4B 0 3px,transparent 4px) 0 0/28px 14px;filter:drop-shadow(0 0 4px rgba(247,201,72,.8));animation:twk 2.4s ease-in-out infinite}
 @keyframes twk{50%{opacity:.6}}
 html[data-fest="diwali"] .hero,html[data-fest="lights"] .hero{background:linear-gradient(160deg,#FFF6E4 0%,#FBEBD1 100%)}
@@ -1906,7 +1906,10 @@ i.uq{font-style:normal}
   table.rtable.rgrid td:first-child::before{display:none}
 }
 
-/* live app */
+/* live app: the page reset the preview gets from its host, and room for the iPhone status bar */
+html,body{margin:0;padding:0}
+html{background:var(--graphite)}
+body{min-height:100vh;padding-top:env(safe-area-inset-top,0px)}
 .pvbar,.pvonly,.gtest,#pvMore{display:none!important}
 #ldisp .lsheet{position:fixed;inset:0;z-index:90;background:rgba(20,16,14,.45);display:grid;place-items:end center;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom,0px))}
 #ldisp .lcard{width:min(440px,100%);background:var(--surface);border-radius:18px;padding:18px;display:grid;gap:12px;box-shadow:var(--sh-2)}
@@ -10893,7 +10896,9 @@ async function mediaUpload(mk, blob){
     if(r && atPath(r, M.p)===M.src) setPath(r, M.p, url);
     if(r && M.st==="TEAM" && typeof atPath(r, M.p)==="string" && M.src.startsWith("data:")) setPath(r, M.p, url);
     SYNC.media.delete(mk); IDB.del(mk); flush(); lg("uploaded", path);
-  }catch(e){ M.busy = false; M.tries++; if(String(e && e.message)!=="offline") console.warn("[live] upload", e); }
+  }catch(e){ M.busy = false; M.tries++; if(String(e && e.message)!=="offline"){ console.warn("[live] upload", e);
+      if(M.tries===1) toast(LX("A photo couldn't be sent (","एक फ़ोटो नहीं भेजी जा सकी (")+String(e && (e.code||e.message)||e).slice(0,60)+LX("). The app keeps trying.","). ऐप कोशिश करता रहेगा।"));
+      setTimeout(()=>{ if(SYNC.media.get(mk)===M) mediaUpload(mk, blob); }, Math.min(60000, 5000*M.tries)); } }
 }
 function mediaRetry(){ IDB.all().then(L=>L.forEach(([mk, v])=>{ if(!SYNC.media.has(mk)){
     const st = SDG[v.st], r = st && st.get().find(x=>x && typeof x==="object" && keyOf(st, x)===v.k); if(!r) return;
@@ -11151,11 +11156,17 @@ function faceLoad(){
   return FACE.loading;
 }
 const loadImg = src => new Promise((res, rej)=>{ const i = new Image(); i.crossOrigin = "anonymous"; i.onload = ()=>res(i); i.onerror = rej; i.src = src; });
-async function faceDesc(url){
-  const fa = await faceLoad(), img = await loadImg(url);
-  const r = await fa.detectSingleFace(img, new fa.TinyFaceDetectorOptions({inputSize:416, scoreThreshold:.45})).withFaceLandmarks().withFaceDescriptor();
+/* iPhones choke on big camera photos: the face is read from a copy at most 720 px wide, and gives up after 40 s */
+const withTimeout = (pr, ms) => Promise.race([pr, new Promise((_, rej)=>setTimeout(()=>rej(new Error("timeout")), ms))]);
+async function faceDesc0(url){
+  const fa = await faceLoad(), img0 = await loadImg(url), k = Math.min(1, 720 / Math.max(img0.naturalWidth||img0.width||1, img0.naturalHeight||img0.height||1));
+  let img = img0;
+  if(k < 1){ const c = document.createElement("canvas"); c.width = Math.round((img0.naturalWidth||img0.width)*k); c.height = Math.round((img0.naturalHeight||img0.height)*k); c.getContext("2d").drawImage(img0, 0, 0, c.width, c.height); img = c; }
+  let r = await fa.detectSingleFace(img, new fa.TinyFaceDetectorOptions({inputSize:416, scoreThreshold:.45})).withFaceLandmarks().withFaceDescriptor();
+  if(!r) r = await fa.detectSingleFace(img, new fa.TinyFaceDetectorOptions({inputSize:320, scoreThreshold:.3})).withFaceLandmarks().withFaceDescriptor();
   return r ? Array.from(r.descriptor).map(v=>+v.toFixed(5)) : null;
 }
+const faceDesc = url => withTimeout(faceDesc0(url), 40000);
 /* 0-99: about 80 means the same person (distance 0.5); a stranger is usually below 60 */
 async function faceScore(url, p){
   const ref = p && p.face && p.face.desc; if(!ref || ref.length!==128) return null;
