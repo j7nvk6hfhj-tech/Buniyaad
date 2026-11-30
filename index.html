@@ -8808,10 +8808,16 @@ function syncAutoTasks(){
     title:"Enter everyone's birthday and joining date", note:"Settings, Team spirit: day and month of each person's birthday, and the date they joined Dhaam. Ask each person first."}));
   reps().forEach(p=>add("launch:dlr:"+p.id, {to:p.id, d:L, m:540, due:addDays(L,10), auto:{k:"dlr", uid:p.id},
     title:"Birthday and anniversary of every dealer, architect and builder on your list", note:"Dealers tab, Birthdays and anniversaries. If they won't share a date, tick Not known."}));
-  DEALERS.filter(x=>x.on && x.on > L && dealerVisible(x) && reps().some(r=>r.id===ownerOf(x))).forEach(x=>add("nd:"+x.id, {to:ownerOf(x), d:x.on, m:x.onM||600, due:addDays(x.on,5), auto:{k:"one", id:x.id},
+  /* one birthday task per dealer per person: a dealer that is new and then assigned must not get two */
+  const oneFor = (id, to) => TASKS.some(t=>t.auto && t.auto.k==="one" && t.auto.id===id && t.to===to);
+  DEALERS.filter(x=>x.on && x.on > L && dealerVisible(x) && reps().some(r=>r.id===ownerOf(x)) && !oneFor(x.id, ownerOf(x))).forEach(x=>add("nd:"+x.id, {to:ownerOf(x), d:x.on, m:x.onM||600, due:addDays(x.on,5), auto:{k:"one", id:x.id},
     title:"Birthday and anniversary for "+x.name, note:"New "+KLAB(x)+". Fill these within 5 days."}));
-  DEALERS.filter(x=>x.asg && x.asg.d >= L && x.asg.to===ownerOf(x) && dealerVisible(x) && reps().some(r=>r.id===x.asg.to) && !dlrDone(x)).forEach(x=>add("asg:"+x.id+":"+x.asg.to+":"+x.asg.d, {to:x.asg.to, d:x.asg.d, m:x.asg.m||600, due:addDays(x.asg.d,5), auto:{k:"one", id:x.id},
+  DEALERS.filter(x=>x.asg && x.asg.d >= L && x.asg.to===ownerOf(x) && dealerVisible(x) && reps().some(r=>r.id===x.asg.to) && !dlrDone(x) && !oneFor(x.id, x.asg.to)).forEach(x=>add("asg:"+x.id+":"+x.asg.to+":"+x.asg.d, {to:x.asg.to, d:x.asg.d, m:x.asg.m||600, due:addDays(x.asg.d,5), auto:{k:"one", id:x.id},
     title:"Birthday and anniversary for "+x.name, note:"Newly on your list. Fill these within 5 days."}));
+  const seenOne = new Set();
+  TASKS.filter(t=>t.auto && t.auto.k==="one").sort((a,b)=>(a.d+String(a.m).padStart(5,"0")).localeCompare(b.d+String(b.m).padStart(5,"0"))).forEach(t=>{ const k = t.auto.id+"|"+t.to;
+    if(seenOne.has(k)){ const st = tState(t).st; if(st!=="closed" && st!=="done"){ const why = "Same as another task for this dealer. Closed by the app."; t.closed = {by:owner, d:TODAY, m:S.now, why}; t.log.push({what:"closed", by:owner, d:TODAY, m:S.now, note:why, period:null}); } }
+    else seenOne.add(k); });
   TASKS.filter(t=>t.auto && tVisible(t)).forEach(t=>{ const pr = autoProg(t), st = tState(t).st;
     if(pr && pr.all && pr.done >= pr.all && st!=="done" && st!=="closed") t.log.push({what:"done", by:t.to, d:TODAY, m:S.now, note:"All filled in. The app ticked this."});
     else if(pr && pr.done < pr.all && st==="done" && (lastMark(t,null)||{}).note==="All filled in. The app ticked this.") t.log.push({what:"reopened", by:t.to, d:TODAY, m:S.now, note:"Some dates are missing again."}); });
