@@ -2482,13 +2482,17 @@ function roleName(p){ return !p ? "" : STAFF_ROLES[p.role] || (p.role==="account
 const isAdmin = () => !!(me() && STAFF_ROLES[me().role]); // Supervisors have every Admin permission for now
 const dname = x => x.name+(x.area?", "+x.area:"");
 const pinned = x => x.lat!=null;
-const ownerOf = x => x.rep || x.by;
+/* Dealers brought in by the opening-ledger upload stay Unassigned until the office picks their marketing person */
+const ownerOf = x => x.rep || (x.src==="upload" ? "" : x.by);
+const unassigned = x => !!x && x.src==="upload" && !x.rep;
+/* Who can look after dealers: the field team and the Supervisor */
+const dealerKeepers = () => reps().concat(TEAM.filter(p=>p.role==="supervisor" && !p.gone));
 /* The Admin and the Supervisor may book an order for any dealer; it counts for that dealer's marketing person */
 const canOrderAny = () => isAdmin();
 const seeDealer = x => dealerVisible(x) && (isAdmin() || ownerOf(x)===S.as);
 const KIND = {dealer:"Dealer", site:"Site"};
 const kindOf = x => KIND[x.kind||"dealer"];
-const SRCD = {visit:"added at the spot", order:"from an order", office:"added by the office", once:"kept from a one-time visit"};
+const SRCD = {visit:"added at the spot", order:"from an order", office:"added by the office", once:"kept from a one-time visit", upload:"from the opening ledger"};
 function kindPick(name, cur){ return '<div class="kindseg" role="radiogroup" aria-label="Dealer or site">'+Object.keys(KIND).map(k=>'<label><input type="radio" name="'+name+'" value="'+k+'"'+((cur||"dealer")===k?" checked":"")+'>'+KIND[k]+'</label>').join("")+'</div>'; }
 const label = e => e.type==="visit" && e.isNew ? "New dealer added" : e.type==="visit" && e.pinnedNew ? "Pin saved, first visit" : TYPES[e.type];
 
@@ -3566,13 +3570,13 @@ function adminDealers(){
     const daysSince = last ? Math.round((dobj(TODAY)-dobj(last.d))/864e5) : null;
     return {x, n:v.length, last, daysSince};
   }).filter(o=>!q || (o.x.name+" "+o.x.area+" "+(o.x.contact||"")).toLowerCase().includes(q))
-    .filter(o=>{ const f = S.kf.dl; return !f || (f==="pend" ? !pinned(o.x) : f==="oct" ? o.x.on>=MSD() : f==="cold" ? (o.daysSince==null || o.daysSince>=14) : f==="quiet" ? !!quietOf(o.x) : true); })
+    .filter(o=>{ const f = S.kf.dl; return !f || (f==="unas" ? unassigned(o.x) : f==="pend" ? !pinned(o.x) : f==="oct" ? o.x.on>=MSD() : f==="cold" ? (o.daysSince==null || o.daysSince>=14) : f==="quiet" ? !!quietOf(o.x) : true); })
     .sort((a,b)=>a.x.name.localeCompare(b.x.name));
   const cold = all.filter(x=>{const v=vis.filter(e=>e.dealer===x.id);if(!v.length) return true;const l=v.map(e=>e.d).sort().pop();return (dobj(TODAY)-dobj(l))/864e5>=14}).length;
   const newOct = all.filter(x=>x.on>=MSD()).length;
-  const pendN = all.filter(x=>!pinned(x)).length;
+  const pendN = all.filter(x=>!pinned(x)).length, unasN = all.filter(unassigned).length;
   const tr = rows.map(({x,n,last,daysSince})=>{
-    const by = person(x.by), op = !!(S.cOpen||{})["d:"+x.id], rp = person(x.rep||x.by);
+    const by = person(x.by), op = !!(S.cOpen||{})["d:"+x.id], rp = person(ownerOf(x));
     const lastTxt = last ? fdate(last.d)+' <small>'+esc(person(last.uid)?person(last.uid).name:"")+(daysSince>=14?' · <span class="bad">'+daysSince+' days ago</span>':'')+'</small>' : '<span class="bad">Never visited</span>';
     let act = '<div class="actions">'+(x.auditNext ? '<span class="chip warn">Audit on next visit</span><button class="btn sm" type="button" data-flag="'+x.id+'">Cancel</button>' : '<button class="btn sm" type="button" data-flag="'+x.id+'">'+ICON.cam+'Audit next visit</button>')+(x.repin
       ? '<span class="chip warn">New pin on next visit</span><button class="btn sm" type="button" data-repin="'+x.id+'">Cancel</button>'
@@ -3580,16 +3584,17 @@ function adminDealers(){
       +'<button class="btn sm danger" type="button" data-ddel="'+x.id+'">Remove</button></div>';
     const qt = quietOf(x);
     let out = '<tr class="cx'+(op?' open':'')+'"><td class="wrapc">'+catChip(catOf(x))+' <b>'+esc(x.name)+'</b>'+(x.on===TODAY?' <span class="chip">Added today</span>':'')+(qt?' <span class="chip bad">Gone quiet</span>':'')+'<small>'+kindOf(x)+(x.area?' · '+esc(x.area):'')+(x.beat?' · route day '+WDN[x.beat]:'')+'</small>'+(qt?'<small class="bad">'+esc(qt.why[0])+'</small>':'')
-      +'<span class="csum"><span>'+esc(rp ? rp.name : "—")+'</span> · '+(last ? '<span>'+fdate(last.d)+'</span>' : '<span class="bad">Never visited</span>')+' · <span>'+n+(n===1?' visit':' visits')+'</span>'+(pinned(x) ? '' : ' · <span class="warn">Pin pending</span>')+'</span><button type="button" class="cexp" data-cexp="d:'+x.id+'" aria-expanded="'+op+'" aria-label="Details: '+esc(x.name)+'">'+HX.chev+'</button></td>'+'<td>'+esc(x.contact||"—")+'<small class="tel">'+esc(x.phone||"")+'</small><span class="dlngl">WhatsApp language</span><select class="dlng" data-dlang="'+x.id+'" aria-label="Message language for '+esc(x.name)+'">'+LANGOPT(dlrLang(x))+'</select></td>'
+      +'<span class="csum">'+(unassigned(x) ? '<select data-drep="'+x.id+'" aria-label="Marketing person for '+esc(x.name)+'" style="width:auto;padding:5px 8px;margin:4px 0"><option value="" selected>Unassigned: pick…</option>'+dealerKeepers().map(r=>'<option value="'+r.id+'">'+esc(r.name)+(r.role==="supervisor"?" (Supervisor)":"")+'</option>').join("")+'</select> · ' : '<span>'+esc(rp ? rp.name : "—")+'</span> · ')+(last ? '<span>'+fdate(last.d)+'</span>' : '<span class="bad">Never visited</span>')+' · <span>'+n+(n===1?' visit':' visits')+'</span>'+(pinned(x) ? '' : ' · <span class="warn">Pin pending</span>')+'</span><button type="button" class="cexp" data-cexp="d:'+x.id+'" aria-expanded="'+op+'" aria-label="Details: '+esc(x.name)+'">'+HX.chev+'</button></td>'+'<td>'+esc(x.contact||"—")+'<small class="tel">'+esc(x.phone||"")+'</small><span class="dlngl">WhatsApp language</span><select class="dlng" data-dlang="'+x.id+'" aria-label="Message language for '+esc(x.name)+'">'+LANGOPT(dlrLang(x))+'</select></td>'
       +'<td>'+(pinned(x)?'<a href="'+mapUrl(x)+'" target="_blank" rel="noopener">Map</a><small>±'+x.acc+' m'+(x.repinOn?' · moved '+fdate(x.repinOn):'')+(x.pinOn?' · pinned '+fdate(x.pinOn)+' by '+esc((person(x.pinBy)||{}).name||""):'')+'</small>':'<span class="chip warn">Pin pending</span><small>'+SRCD[x.src||"visit"]+'</small>')+'</td>'
-      +'<td><select data-drep="'+x.id+'" aria-label="Rep for '+esc(x.name)+'" style="width:auto;padding:5px 8px">'+reps().map(r=>'<option value="'+r.id+'"'+((x.rep||x.by)===r.id?" selected":"")+'>'+esc(r.name)+'</option>').join("")+'</select><small>added by '+esc(by?by.name:"—")+', '+fdate(x.on)+'</small></td>'
+      +'<td><select data-drep="'+x.id+'" aria-label="Rep for '+esc(x.name)+'" style="width:auto;padding:5px 8px">'+(unassigned(x)?'<option value="" selected>Unassigned: pick…</option>':'')+dealerKeepers().map(r=>'<option value="'+r.id+'"'+(ownerOf(x)===r.id?" selected":"")+'>'+esc(r.name)+(r.role==="supervisor"?" (Supervisor)":"")+'</option>').join("")+'</select><small>added by '+esc(by?by.name:"—")+', '+fdate(x.on)+'</small></td>'
       +'<td class="num">'+n+'</td><td>'+lastTxt+'</td><td>'+act+'</td></tr>';
     if(S.ddel===x.id) out += '<tr class="ask"><td colspan="7"><div class="actions"><span>Remove <b>'+esc(x.name)+'</b>? Past visits stay in the log, but nobody can mark new visits here.</span><button class="btn sm danger" type="button" data-ddelyes="'+x.id+'">Remove dealer</button><button class="btn sm" type="button" data-ddelno>Keep</button></div></td></tr>';
     return out;
   }).join("");
   return '<section class="view"><div class="head"><div><h2>Dealers & sites</h2><p class="sub">Dealers and sites come in three ways: a rep adds one standing there, an order names a new party, or you add a name below. Until a rep checks in at the place, its pin is pending; that first check-in saves the location every later visit is checked against (within '+SET.radius+' m).</p></div></div>'
-    +'<div class="kpis">'+kpi("dl","","Dealers and sites",all.length)+kpi("dl","pend","Pin pending",pendN,"",pendN)+kpi("dl","oct",LX("Added in "+MON(), MONH()+" में जुड़े"),newOct)+kpi("dl","cold","No visit in 14 days",cold,"",cold)+(q=>kpi("dl","quiet","Gone quiet",q,"",q))(all.filter(x=>quietOf(x)).length)+'</div>'
-    + kfNote("dl", {pend:"places with their pin pending", oct:"places added in "+MON(), cold:"places with no visit in 14 days", quiet:"dealers that have gone quiet"})
+    +(unasN ? '<div class="notice soft" style="margin:0 0 12px"><span><b>'+unasN+' dealer'+(unasN===1?' has':'s have')+' no marketing person yet.</b> Pick one for each from its dropdown: a field rep or the Supervisor'+(S.kf.dl==="unas"?'':'. Tap <b>Unassigned</b> to see only those')+'.</span></div>' : '')
+    +'<div class="kpis">'+kpi("dl","","Dealers and sites",all.length)+(unasN?kpi("dl","unas","Unassigned",unasN,"",unasN):'')+kpi("dl","pend","Pin pending",pendN,"",pendN)+kpi("dl","oct",LX("Added in "+MON(), MONH()+" में जुड़े"),newOct)+kpi("dl","cold","No visit in 14 days",cold,"",cold)+(q=>kpi("dl","quiet","Gone quiet",q,"",q))(all.filter(x=>quietOf(x)).length)+'</div>'
+    + kfNote("dl", {unas:"dealers with no marketing person yet", pend:"places with their pin pending", oct:"places added in "+MON(), cold:"places with no visit in 14 days", quiet:"dealers that have gone quiet"})
     + kycPanel() + compPanel()
     +'<form class="panel" id="addDealer" autocomplete="off"><div><h3>Add a dealer or site by name</h3><p class="sub">The rep you pick sees it under Pin needed and saves its location on their first visit.</p></div>'
     +'<div class="fld"><label>This is a</label>'+kindPick("adKind","dealer")+'</div>'
@@ -4644,14 +4649,13 @@ function checkUpload(rows, file){
 }
 /* A Rep column may hold a marketing person's full or first name */
 function repByName(v){ const k = nrm(v); if(!k) return null;
-  const R = reps(); const p = R.find(r=>nrm(r.name)===k) || R.find(r=>nrm(String(r.name).split(/\s+/)[0])===k) || R.find(r=>nrm(r.name).startsWith(k));
+  const R = dealerKeepers(); const p = R.find(r=>nrm(r.name)===k) || R.find(r=>nrm(String(r.name).split(/\s+/)[0])===k) || R.find(r=>nrm(r.name).startsWith(k));
   return p ? p.id : null; }
 function upMissBox(U){
   if(!U.miss || !U.miss.length) return "";
-  const n = U.miss.length, withRep = U.miss.filter(m=>m.rep).length, R = reps();
+  const n = U.miss.length, withRep = U.miss.filter(m=>m.rep).length;
   return '<div class="panel" style="margin:0"><div><h3>'+n+' dealer'+(n===1?' isn\'t':'s aren\'t')+' in the app yet</h3><p class="sub">'+esc(U.miss.slice(0,12).map(m=>m.name).join(", "))+(n>12?' and '+(n-12)+' more':'')+'</p></div>'
-    + (withRep ? '<p class="hint" style="margin:0">'+withRep+' of them get the marketing person from the file\'s Rep column.</p>' : '')
-    + (withRep < n ? '<div class="fld"><label for="upRep">'+(withRep?'Marketing person for the other '+(n-withRep):'Marketing person for these dealers')+'</label><select id="upRep">'+R.map(r=>'<option value="'+r.id+'">'+esc(r.name)+'</option>').join("")+'</select><span class="hint">You can change any of them later on Dealers &amp; sites.</span></div>' : '')
+    + '<p class="hint" style="margin:0">'+(withRep ? withRep+' get their marketing person from the file\'s Rep column. ' : '')+(withRep < n ? (withRep ? 'The other '+(n-withRep) : (n===1?'It':'They'))+' are added as <b>Unassigned</b>: pick each one\'s marketing person on Dealers &amp; sites afterwards.' : '')+'</p>'
     + '<div class="actions"><button class="btn primary" type="button" data-upaddd>Add '+(n===1?'this dealer':'these '+n+' dealers')+'</button></div></div>';
 }
 function uploadPreview(U){
@@ -10106,10 +10110,10 @@ document.addEventListener("click", e=>{
     return; }
   if(t.hasAttribute("data-tpl")){ saveFile("Dhaam opening ledger - template.xlsx", xlsx(templateSheets()), "Template saved. Fill it in and upload it here."); return; }
   if(t.hasAttribute("data-upno")){ S.upl = null; render(); return; }
-  if(t.hasAttribute("data-upaddd") && S.upl && S.upl.miss){ const U = S.upl, dflt = ($("upRep")||{}).value || (reps()[0]||{}).id; let n = 0;
+  if(t.hasAttribute("data-upaddd") && S.upl && S.upl.miss){ const U = S.upl; let n = 0;
     U.miss.forEach((m,k)=>{ if(DEALERS.some(x=>nrm(x.name)===nrm(m.name))) return; n++;
-      DEALERS.push({id:"d"+Date.now()+"_"+k, cat:SET.crNew, catSince:TODAY, catLog:[{d:TODAY, to:SET.crNew, by:S.as, why:"New dealer"}], name:m.name, area:"", kind:"dealer", contact:"", phone:"", lang:"hi", lat:null, lng:null, pending:true, src:"upload", by:S.as, rep:m.rep||dflt, on:TODAY, onM:S.now}); });
-    S.upl = checkUpload(U.rows, U.file); render(); toast(n+" dealer"+(n===1?"":"s")+" added. Their marketing person sees each under Pin needed."); return; }
+      DEALERS.push({id:"d"+Date.now()+"_"+k, cat:SET.crNew, catSince:TODAY, catLog:[{d:TODAY, to:SET.crNew, by:S.as, why:"New dealer"}], name:m.name, area:"", kind:"dealer", contact:"", phone:"", lang:"hi", lat:null, lng:null, pending:true, src:"upload", by:S.as, rep:m.rep||"", on:TODAY, onM:S.now}); });
+    S.upl = checkUpload(U.rows, U.file); render(); const un = DEALERS.filter(unassigned).length; toast(n+" dealer"+(n===1?"":"s")+" added."+(un ? " "+un+" still need a marketing person: pick them on Dealers & sites." : "")); return; }
   if(t.hasAttribute("data-upok")){ const U = S.upl, bid = "u"+Date.now();
     U.ok.forEach((r,k)=>OPEN.push(Object.assign({id:"op"+Date.now()+"_"+k, on:TODAY, by:S.as, upl:bid}, r)));
     Object.keys(U.cats).forEach(id=>setCat(dealer(id), U.cats[id], "Bulk upload"));
@@ -10424,7 +10428,7 @@ document.addEventListener("change", e=>{
   if(t.dataset.rep){ REPORTS[t.dataset.rep] = t.checked; toast(t.checked ? "Turned on." : "Turned off."); return; }
   if(t.id==="pvRole"){ closeCamera(); S.as = t.value; S.lang = langOf(person(t.value)); S.once=null; S.pay=null; S.upl=null; S.opay=null; S.rled=null; S.ci=false; S.cvSel=null; S.login=null; S.umenu=false; S.kf={}; S.no=null; S.lastOrder=null; S.oAsk=null; S.tgtEdit=false; S.auditFor=null; S.zoom=null; S.confirm=null; S.visit=null; S.lv=null; S.lvAsk=null; S.upiAsk=null; S.tk=null; S.tkDone=null; S.tkRe=null; S.tkIn=null; S.oa=null; S.enroll=null; S.oaEdit=null; S.kd=null; S.wall=false; S.rview=null; S.tkAct=null; S.rpPop=true; S.paid=null; S.adj=null; S.ledFor=null; S.sf=null; S.away=null; S.lva=null; S.outFor=null; S.outTmp=null; S.ldNew=null; const ce0 = document.querySelector(".cele"); if(ce0) ce0.remove(); const np0 = person(t.value); if(np0 && needsFace(np0)){ if(S.spotPrev==null) S.spotPrev = S.spot; S.spot = "office"; } else if(np0 && S.spotPrev!=null){ S.spot = S.spotPrev; S.spotPrev = null; } S.del=null; S.ddel=null; render(); window.scrollTo(0,0); return; }
   if(t.dataset.nl!=null && S.no && (t.dataset.k==="type" || t.dataset.k==="brand")){ const l = S.no.lines[+t.dataset.nl]; l[t.dataset.k] = t.value; if(t.dataset.k==="brand") l.brandSet = true; l.auto = true; const f = floorOf(l, S.no.party); l.rate = f.floor!=null ? String(f.floor) : ""; render(); return; }
-  if(t.dataset.drep){ const x = dealer(t.dataset.drep); if(ownerOf(x)!==t.value) x.asg = {d:TODAY, m:S.now, to:t.value}; x.rep = t.value; syncAutoTasks(); toast(x.name+" is now on "+person(t.value).name+"'s list."); return; }
+  if(t.dataset.drep){ const x = dealer(t.dataset.drep); if(!t.value) return; if(ownerOf(x)!==t.value) x.asg = {d:TODAY, m:S.now, to:t.value}; x.rep = t.value; syncAutoTasks(); toast(x.name+" is now on "+person(t.value).name+"'s list."); return; }
   if(t.dataset.pn){ const c = t.dataset.pn, ix = +t.dataset.ix, old = CAT[c].types[ix], v = t.value.trim();
     if(!v || CAT[c].types.some((x,j)=>j!==ix && x===v)){ t.value = old; toast("Use a name that isn't empty or already in the list."); return; }
     if(SET.bkg[old]!=null){ SET.bkg[v] = SET.bkg[old]; delete SET.bkg[old]; }
