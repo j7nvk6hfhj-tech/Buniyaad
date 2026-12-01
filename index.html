@@ -6181,7 +6181,7 @@ const pctOf = (a,b) => b ? " ("+Math.round(a*100/b)+"%)" : "";
 function briefText(short){ return S.lang==="hi" ? briefTextHi(short) : briefText0(short); }
 function briefText0(short){
   const B = briefData();
-  const money = "Collected "+inr(B.coll)+(Object.keys(B.byMode).length ? " ("+Object.keys(B.byMode).map(m=>m+" "+inr(B.byMode[m])).join(", ")+")" : "")+"\nCash with reps "+inr(B.held)+"\nOverdue "+inr(B.od)+(B.upi ? "\n"+B.upi+" UPI/NEFT to match" : "");
+  const money = "Collected "+inr(B.coll)+(Object.keys(B.byMode).length ? " ("+Object.keys(B.byMode).map(m=>m+" "+inr(B.byMode[m])).join(", ")+")" : "")+"\nCash with reps "+inr(B.held)+"\n"+(short ? "*Overdue "+inr(B.od)+"*" : "Overdue "+inr(B.od))+(B.upi ? "\n"+B.upi+" UPI/NEFT to match" : "");
   const off = B.office.map(({p,x})=>p.name.split(" ")[0]+" "+(x.a ? fmt(x.a.m)+(x.k!=="ok"?" ("+OAK[x.k].toLowerCase()+")":"") : (x.label||OAK[x.k]).toLowerCase())+(x.out ? "–"+fmt(x.out.m) : "")).join("\n");
   const field = B.list.map(({p,s})=>"• "+p.name+": "+(s.i.inE ? s.i.visits.length+" visit"+(s.i.visits.length===1?"":"s") : "no check-in")+" · "+bagsN(B.disp[p.id].bags)+(B.disp[p.id].tgt ? " of "+bagsN(B.disp[p.id].tgt) : "")+" bags"+pctOf(B.disp[p.id].bags, B.disp[p.id].tgt)).join("\n");
   const undone = "Unfinished tasks: "+B.undone.length+(B.undone.length ? "\n"+B.undone.slice(0,15).map(r=>"• "+fname(r.who)+": "+r.t.title+" · "+(r.late ? r.late+" day"+(r.late===1?"":"s")+" late" : "due today")).join("\n")+(B.undone.length>15 ? "\n…and "+(B.undone.length-15)+" more in the app" : "") : "\nNone. Everyone is up to date.");
@@ -9180,7 +9180,7 @@ document.addEventListener("change", ev=>{
 const nmHi = p => p ? (p.nameHi || p.name) : "";
 function briefTextHi(short){
   const B = briefData(), H = t => hiStr(String(t||""));
-  const money = "वसूली "+inr(B.coll)+(Object.keys(B.byMode).length ? " ("+Object.keys(B.byMode).map(m=>H(m)+" "+inr(B.byMode[m])).join(", ")+")" : "")+"\nरिप के पास कैश "+inr(B.held)+"\nबकाया "+inr(B.od)+(B.upi ? "\n"+B.upi+" UPI/NEFT मिलाने बाकी" : "");
+  const money = "वसूली "+inr(B.coll)+(Object.keys(B.byMode).length ? " ("+Object.keys(B.byMode).map(m=>H(m)+" "+inr(B.byMode[m])).join(", ")+")" : "")+"\nरिप के पास कैश "+inr(B.held)+"\n"+(short ? "*बकाया "+inr(B.od)+"*" : "बकाया "+inr(B.od))+(B.upi ? "\n"+B.upi+" UPI/NEFT मिलाने बाकी" : "");
   const off = B.office.map(({p,x})=>repNameFor(p, true)+" "+(x.a ? fmt(x.a.m)+(x.k!=="ok"?" ("+H(OAK[x.k])+")":"") : H(x.label||OAK[x.k]))+(x.out ? "–"+fmt(x.out.m) : "")).join("\n");
   const dsp = p => bagsN(B.disp[p.id].bags)+(B.disp[p.id].tgt ? " / "+bagsN(B.disp[p.id].tgt) : "")+" बैग"+pctOf(B.disp[p.id].bags, B.disp[p.id].tgt);
   const field = B.list.map(({p,s})=>"• "+nmHi(p)+": "+(s.i.inE ? s.i.visits.length+" विज़िट" : "कोई चेक-इन नहीं")+" · "+dsp(p)).join("\n");
