@@ -6169,16 +6169,26 @@ function briefData(){
   const office = faceStaff().map(p=>({p, x:oaDay(p,TODAY)}));
   return {list, act, bags:act.reduce((t,o)=>t+qtyOf(o,"cement"),0), bdl:act.reduce((t,o)=>t+qtyOf(o,"steel"),0), rev:ORD.filter(o=>oVisible(o) && o.d===TODAY && o.status==="review").length,
     pays, byMode, coll:pays.reduce((t,q)=>t+q.amt,0), held, od, upi:PAY.filter(q=>q.ver==="unverified" && q.status==="ok" && payVisible(q)).length,
-    office, overdueT:TASKS.filter(t=>tVisible(t) && tState(t).st==="overdue").length, unread:rptCount((TEAM.find(z=>z.role==="admin")||{}).id)};
+    office, overdueT:TASKS.filter(t=>tVisible(t) && tState(t).st==="overdue").length, unread:rptCount((TEAM.find(z=>z.role==="admin")||{}).id),
+    /* due today or already late, oldest first per person */
+    undone:TASKS.filter(t=>tVisible(t) && !t.closed && ["overdue","today"].includes(tState(t).st)).map(t=>{ const x = tState(t); return {t, who:person(t.to)||{name:"?"}, late:x.st==="overdue" ? dayDiff(x.due, TODAY) : 0}; })
+      .sort((a,b)=>a.who.name.localeCompare(b.who.name) || b.late-a.late),
+    /* each rep: cement bags dispatched since the 1st of this month, against the month's cement target */
+    disp:Object.fromEntries(reps().map(p=>[p.id, {bags:ORD.filter(o=>o.uid===p.id && oVisible(o) && dhsStat(o)==="dispatched" && o.dhs.disp.d>=MSD() && o.dhs.disp.d<=TODAY).reduce((t,o)=>t+qtyOf(o,"cement"),0), tgt:(TGT[p.id]||{}).bags||0}]))};
 }
+const bagsN = n => Math.round(+n||0).toLocaleString("en-IN");
+const pctOf = (a,b) => b ? " ("+Math.round(a*100/b)+"%)" : "";
 function briefText(short){ return S.lang==="hi" ? briefTextHi(short) : briefText0(short); }
 function briefText0(short){
   const B = briefData();
   const money = "Collected "+inr(B.coll)+(Object.keys(B.byMode).length ? " ("+Object.keys(B.byMode).map(m=>m+" "+inr(B.byMode[m])).join(", ")+")" : "")+" · cash with reps "+inr(B.held)+" · overdue "+inr(B.od)+(B.upi ? " · "+B.upi+" UPI/NEFT to match" : "");
   const off = B.office.map(({p,x})=>p.name.split(" ")[0]+" "+(x.a ? fmt(x.a.m)+(x.k!=="ok"?" ("+OAK[x.k].toLowerCase()+")":"") : (x.label||OAK[x.k]).toLowerCase())+(x.out ? "–"+fmt(x.out.m) : "")).join(", ");
-  if(short) return "Dhaam · "+fdate(TODAY)+"\nBooked "+B.act.length+" orders: "+B.bags+" bags, "+B.bdl+" bundles"+(B.rev?" ("+B.rev+" waiting approval)":"")+"\n"+money+"\nOffice: "+off+(B.overdueT ? "\n"+B.overdueT+" overdue task"+(B.overdueT===1?"":"s") : "");
-  const team = B.list.map(({p,s})=>"• "+p.name+": "+(s.i.inE ? "started "+fmt(s.i.inE.m)+" ("+ATT[attOf(s.i.inE.m, p.id, TODAY)].toLowerCase()+"), "+s.i.visits.length+" visits, "+(s.i.home?"home "+fmt(s.i.home.m):"not home yet") : "no check-in")).join("\n");
-  return "Orders booked: "+B.act.length+" · "+B.bags+" bags cement · "+B.bdl+" bundles steel\nWaiting approval: "+B.rev+"\n\nMoney today:\n"+money+"\n\nField team:\n"+team+"\n\nOffice:\n"+off+"\n\nTasks: "+B.overdueT+" overdue"+(B.unread ? " · "+B.unread+" report"+(B.unread===1?"":"s")+" for the Owner to read" : "")+"\n\nOpen the app for details.";
+  const field = B.list.map(({p,s})=>"• "+p.name+": "+(s.i.inE ? s.i.visits.length+" visit"+(s.i.visits.length===1?"":"s") : "no check-in")+" · "+bagsN(B.disp[p.id].bags)+(B.disp[p.id].tgt ? " of "+bagsN(B.disp[p.id].tgt) : "")+" bags"+pctOf(B.disp[p.id].bags, B.disp[p.id].tgt)).join("\n");
+  const undone = "Unfinished tasks: "+B.undone.length+(B.undone.length ? "\n"+B.undone.slice(0,15).map(r=>"• "+fname(r.who)+": "+r.t.title+" · "+(r.late ? r.late+" day"+(r.late===1?"":"s")+" late" : "due today")).join("\n")+(B.undone.length>15 ? "\n…and "+(B.undone.length-15)+" more in the app" : "") : "\nNone. Everyone is up to date.");
+  if(short) return "Dhaam · "+fdate(TODAY)+"\nBooked "+B.act.length+" orders: "+B.bags+" bags, "+B.bdl+" bundles"+(B.rev?" ("+B.rev+" waiting approval)":"")+"\n"+money+"\nOffice: "+off
+    +"\n\nField team (today's visits · bags dispatched this month vs target):\n"+(field || "No field reps.")+"\n\n"+undone;
+  const team = B.list.map(({p,s})=>"• "+p.name+": "+(s.i.inE ? "started "+fmt(s.i.inE.m)+" ("+ATT[attOf(s.i.inE.m, p.id, TODAY)].toLowerCase()+"), "+s.i.visits.length+" visits, "+(s.i.home?"home "+fmt(s.i.home.m):"not home yet") : "no check-in")+" · "+bagsN(B.disp[p.id].bags)+(B.disp[p.id].tgt ? " of "+bagsN(B.disp[p.id].tgt) : "")+" bags dispatched this month"+pctOf(B.disp[p.id].bags, B.disp[p.id].tgt)).join("\n");
+  return "Orders booked: "+B.act.length+" · "+B.bags+" bags cement · "+B.bdl+" bundles steel\nWaiting approval: "+B.rev+"\n\nMoney today:\n"+money+"\n\nField team:\n"+team+"\n\nOffice:\n"+off+"\n\n"+undone+(B.unread ? "\n\n"+B.unread+" report"+(B.unread===1?"":"s")+" for the Owner to read" : "")+"\n\nOpen the app for details.";
 }
 function mailPreview(){ return '<div class="mail"><div class="subj">Dhaam Buniyaad · '+fdate(TODAY)+' · daily summary</div>'+esc(briefText(false))+'</div>'; }
 
@@ -9172,9 +9182,13 @@ function briefTextHi(short){
   const B = briefData(), H = t => hiStr(String(t||""));
   const money = "वसूली "+inr(B.coll)+(Object.keys(B.byMode).length ? " ("+Object.keys(B.byMode).map(m=>H(m)+" "+inr(B.byMode[m])).join(", ")+")" : "")+" · रिप के पास कैश "+inr(B.held)+" · बकाया "+inr(B.od)+(B.upi ? " · "+B.upi+" UPI/NEFT मिलाने बाकी" : "");
   const off = B.office.map(({p,x})=>repNameFor(p, true)+" "+(x.a ? fmt(x.a.m)+(x.k!=="ok"?" ("+H(OAK[x.k])+")":"") : H(x.label||OAK[x.k]))+(x.out ? "–"+fmt(x.out.m) : "")).join(", ");
-  if(short) return "Dhaam · "+H(fdate(TODAY))+"\n"+B.act.length+" ऑर्डर बुक: "+B.bags+" बैग, "+B.bdl+" बंडल"+(B.rev?" ("+B.rev+" मंज़ूरी बाकी)":"")+"\n"+money+"\nऑफ़िस: "+off+(B.overdueT ? "\n"+B.overdueT+" टास्क की आख़िरी तारीख निकल गई" : "");
-  const team = B.list.map(({p,s})=>"• "+nmHi(p)+": "+(s.i.inE ? fmt(s.i.inE.m)+" पर शुरू ("+H(ATT[attOf(s.i.inE.m, p.id, TODAY)])+"), "+s.i.visits.length+" विज़िट, "+(s.i.home ? "घर "+fmt(s.i.home.m) : "अभी घर नहीं पहुँचे") : "कोई चेक-इन नहीं")).join("\n");
-  return "बुक हुए ऑर्डर: "+B.act.length+" · "+B.bags+" बैग सीमेंट · "+B.bdl+" बंडल सरिया\nमंज़ूरी बाकी: "+B.rev+"\n\nआज का पैसा:\n"+money+"\n\nफ़ील्ड टीम:\n"+team+"\n\nऑफ़िस:\n"+off+"\n\nटास्क: "+B.overdueT+" की आख़िरी तारीख निकल गई"+(B.unread ? " · मालिक के पढ़ने के लिए "+B.unread+" रिपोर्ट" : "")+"\n\nपूरी जानकारी के लिए ऐप खोलें।";
+  const dsp = p => bagsN(B.disp[p.id].bags)+(B.disp[p.id].tgt ? " / "+bagsN(B.disp[p.id].tgt) : "")+" बैग"+pctOf(B.disp[p.id].bags, B.disp[p.id].tgt);
+  const field = B.list.map(({p,s})=>"• "+nmHi(p)+": "+(s.i.inE ? s.i.visits.length+" विज़िट" : "कोई चेक-इन नहीं")+" · "+dsp(p)).join("\n");
+  const undone = "अधूरे टास्क: "+B.undone.length+(B.undone.length ? "\n"+B.undone.slice(0,15).map(r=>"• "+repNameFor(r.who, true)+": "+H(r.t.title)+" · "+(r.late ? r.late+" दिन देर" : "आज की आख़िरी तारीख")).join("\n")+(B.undone.length>15 ? "\n…और "+(B.undone.length-15)+" ऐप में" : "") : "\nकुछ नहीं। सबका काम पूरा है।");
+  if(short) return "Dhaam · "+H(fdate(TODAY))+"\n"+B.act.length+" ऑर्डर बुक: "+B.bags+" बैग, "+B.bdl+" बंडल"+(B.rev?" ("+B.rev+" मंज़ूरी बाकी)":"")+"\n"+money+"\nऑफ़िस: "+off
+    +"\n\nफ़ील्ड टीम (आज की विज़िट · इस महीने डिस्पैच बैग / टारगेट):\n"+(field || "कोई फ़ील्ड रिप नहीं।")+"\n\n"+undone;
+  const team = B.list.map(({p,s})=>"• "+nmHi(p)+": "+(s.i.inE ? fmt(s.i.inE.m)+" पर शुरू ("+H(ATT[attOf(s.i.inE.m, p.id, TODAY)])+"), "+s.i.visits.length+" विज़िट, "+(s.i.home ? "घर "+fmt(s.i.home.m) : "अभी घर नहीं पहुँचे") : "कोई चेक-इन नहीं")+" · इस महीने डिस्पैच "+dsp(p)).join("\n");
+  return "बुक हुए ऑर्डर: "+B.act.length+" · "+B.bags+" बैग सीमेंट · "+B.bdl+" बंडल सरिया\nमंज़ूरी बाकी: "+B.rev+"\n\nआज का पैसा:\n"+money+"\n\nफ़ील्ड टीम:\n"+team+"\n\nऑफ़िस:\n"+off+"\n\n"+undone+(B.unread ? "\n\nमालिक के पढ़ने के लिए "+B.unread+" रिपोर्ट" : "")+"\n\nपूरी जानकारी के लिए ऐप खोलें।";
 }
 function amTextHi(){
   const A = amData(), H = t => hiStr(String(t||""));
