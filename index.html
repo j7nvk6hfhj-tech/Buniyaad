@@ -605,11 +605,11 @@ button.av{border:0;cursor:pointer;font:inherit;font-weight:600;font-size:13px}
 .pnames input{width:auto;max-width:190px;padding:6px 10px;font-size:13.5px}
 .ptab td,.ptab th{padding:6px 10px}
 /* steel rates */
-.rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.rgrid div{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:1px}
-.rgrid span{font-size:11px;color:var(--muted);letter-spacing:.04em}
-.rgrid b{font-weight:600;font-variant-numeric:tabular-nums;font-size:14.5px}
-.rgrid small{font-size:11px;font-variant-numeric:tabular-nums}
+.rgrid:not(table){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rgrid:not(table) div{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:1px}
+.rgrid:not(table) span{font-size:11px;color:var(--muted);letter-spacing:.04em}
+.rgrid:not(table) b{font-weight:600;font-variant-numeric:tabular-nums;font-size:14.5px}
+.rgrid:not(table) small{font-size:11px;font-variant-numeric:tabular-nums}
 .up{color:var(--accent-ink)}.down{color:var(--done)}
 .rtab input{max-width:150px;font-variant-numeric:tabular-nums}
 .rtab td{vertical-align:middle}
@@ -7989,7 +7989,7 @@ function ledList(rows, kind){
   const q = (S.lq||"").trim(), cap = q || S.lgAll ? rows.length : 10, R = rows.slice(0, cap);
   const list = '<div class="dl lglist">'+R.map(r=>{ const rp = person(ownerOf(r.x));
     return '<div class="drow"><div class="nm"><b>'+catChip(catOf(r.x))+' '+esc(r.x.name)+'</b><span>'+(rp ? esc(fname(rp))+' · ' : '')+'Balance <b style="color:var(--ink)">'+inr(r.st.out)+'</b>'+(r.st.overdue ? ' · <span class="bad">'+inr(r.st.overdue)+' overdue</span>' : '')+(r.w ? ' · cheque '+inr(r.w)+' waiting' : '')+'</span></div><div class="actions"><button class="btn sm" type="button" data-ledger="'+r.x.id+'">'+(S.ledFor===r.x.id ? 'Showing' : 'Ledger')+'</button>'+(kind==="admin" ? '<button class="btn sm" type="button" data-opay="'+r.x.id+'">Payment</button>' : '')+'</div></div>'; }).join("")+'</div>';
-  const table = kind==="admin" ? '<div class="tscroll lgtable"><table><thead><tr><th>Dealer or site</th><th class="num">Balance</th><th>Overdue</th><th class="num">Cheques waiting</th><th>Last entry</th><th></th></tr></thead><tbody>'+R.map(r=>'<tr><td class="wrapc">'+catChip(catOf(r.x))+' <b>'+esc(r.x.name)+'</b><small>'+esc((person(ownerOf(r.x))||{}).name||"")+(r.x.area?' · '+esc(r.x.area):'')+'</small></td>'
+  const table = (kind==="admin" || kind==="acc") ? '<div class="tscroll lgtable"><table><thead><tr><th>Dealer or site</th><th class="num">Balance</th><th>Overdue</th><th class="num">Cheques waiting</th><th>Last entry</th><th></th></tr></thead><tbody>'+R.map(r=>'<tr><td class="wrapc">'+catChip(catOf(r.x))+' <b>'+esc(r.x.name)+'</b><small>'+esc((person(ownerOf(r.x))||{}).name||"")+(r.x.area?' · '+esc(r.x.area):'')+'</small></td>'
     + '<td class="num"><b>'+inr(r.st.out)+'</b></td><td>'+(r.st.overdue?'<span class="bad">'+inr(r.st.overdue)+'</span><small>up to '+r.st.oldest+' days late</small>':'<span class="ok">None</span>')+'</td>'
     + '<td class="num">'+(r.w?inr(r.w):'—')+'</td><td>'+(r.last?fdate(r.last.d)+'<small>'+esc(r.last.k==="bill"?"Order":r.last.k==="open"?"Opening":r.last.k==="pay"?"Payment":r.last.k==="pend"?"Cheque waiting":"Bounced")+'</small>':'<span class="hint">No entries</span>')+'</td>'
     + '<td><div class="actions"><button class="btn sm" type="button" data-ledger="'+r.x.id+'">'+(S.ledFor===r.x.id?'Showing':'Open ledger')+'</button><button class="btn sm" type="button" data-opay="'+r.x.id+'">Add payment</button></div></td></tr>').join("")+'</tbody></table></div>' : '';
