@@ -2483,8 +2483,9 @@ const isAdmin = () => !!(me() && STAFF_ROLES[me().role]); // Supervisors have ev
 const dname = x => x.name+(x.area?", "+x.area:"");
 const pinned = x => x.lat!=null;
 /* Dealers brought in by the opening-ledger upload stay Unassigned until the office picks their marketing person */
-const ownerOf = x => x.rep || (x.src==="upload" ? "" : x.by);
-const unassigned = x => !!x && x.src==="upload" && !x.rep;
+const NOOWN = {upload:1, offorder:1};   // dealers that wait for the office to pick their marketing person
+const ownerOf = x => x.rep || (NOOWN[x.src] ? "" : x.by);
+const unassigned = x => !!x && !!NOOWN[x.src] && !x.rep;
 /* Who can look after dealers: the field team and the Supervisor */
 const dealerKeepers = () => reps().concat(TEAM.filter(p=>p.role==="supervisor" && !p.gone));
 /* The Admin and the Supervisor may book an order for any dealer; it counts for that dealer's marketing person */
@@ -2492,7 +2493,7 @@ const canOrderAny = () => isAdmin();
 const seeDealer = x => dealerVisible(x) && (isAdmin() || ownerOf(x)===S.as);
 const KIND = {dealer:"Dealer", site:"Site"};
 const kindOf = x => KIND[x.kind||"dealer"];
-const SRCD = {visit:"added at the spot", order:"from an order", office:"added by the office", once:"kept from a one-time visit", upload:"from the opening ledger"};
+const SRCD = {visit:"added at the spot", order:"from an order", office:"added by the office", once:"kept from a one-time visit", upload:"from the opening ledger", offorder:"from an office order"};
 function kindPick(name, cur){ return '<div class="kindseg" role="radiogroup" aria-label="Dealer or site">'+Object.keys(KIND).map(k=>'<label><input type="radio" name="'+name+'" value="'+k+'"'+((cur||"dealer")===k?" checked":"")+'>'+KIND[k]+'</label>').join("")+'</div>'; }
 const label = e => e.type==="visit" && e.isNew ? "New dealer added" : e.type==="visit" && e.pinnedNew ? "Pin saved, first visit" : TYPES[e.type];
 
@@ -4230,7 +4231,7 @@ function partyMatch(name){ const n = String(name||"").trim().toLowerCase(); retu
 function otherMatch(name){ const n = String(name||"").trim().toLowerCase(); return n ? DEALERS.find(x=>dealerVisible(x) && ownerOf(x)!==S.as && x.name.toLowerCase()===n) : null; }
 function newPartyNote(){
   const N = S.no; if(!N || !N.party.trim()) return "";
-  if(canOrderAny()){ const x = partyMatch(N.party); if(!x) return '<div class="pendnote" style="margin-top:6px"><span>'+LX("Pick a dealer or site from the list. New ones are added on Dealers &amp; sites.","सूची से डीलर या साइट चुनें। नए डीलर Dealers &amp; sites पर जोड़ें।")+'</span></div>';
+  if(canOrderAny()){ const x = partyMatch(N.party); if(!x) return '<div class="pendnote" style="margin-top:6px"><span>'+LX("<b>New party.</b> It's added to Dealers &amp; sites as <b>Unassigned</b>, and this order counts for you. Pick its marketing person there afterwards.","<b>नई पार्टी।</b> यह Dealers &amp; sites में <b>बिना रेप</b> जुड़ेगी, और यह ऑर्डर आपके नाम गिना जाएगा। बाद में वहाँ इसका रेप चुनें।")+'</span></div>';
     const r = person(ownerOf(x)); return '<div class="pendnote" style="margin-top:6px"><span>'+LX("Counts for <b>"+esc(r?r.name:"you")+"</b>, who looks after "+esc(x.name)+". They're told about it.","यह <b>"+esc(r?r.name:"आप")+"</b> के नाम गिना जाएगा, जो "+esc(x.name)+" देखते हैं। उन्हें सूचना जाएगी।")+'</span></div>'; }
   if(partyMatch(N.party)) return "";
   if(otherMatch(N.party)) return '<div class="pendnote" style="margin-top:6px"><span><b>This name is on another rep\'s list.</b> It won\'t be added again. The order goes through, but it counts as booked and towards your target only after the office approves it.</span></div>';
@@ -10592,13 +10593,12 @@ document.addEventListener("submit", e=>{
     const dup = ORD.find(o=>(o.uid===p.id || o.byOff===p.id || canOrderAny()) && o.d===TODAY && o.status!=="stopped" && o.party.toLowerCase()===party.toLowerCase() && sig(o.lines)===sig(lines) && S.now - o.m <= 240);
     if(dup && N.dupOk!==dup.id){ N.dup = dup.id; render(); const w = $("dupWarn"); if(w) w.scrollIntoView({block:"center"}); return; }
     const off = canOrderAny();
-    if(off && !partyMatch(party)){ toast("Pick a dealer or site from the list. Add a new one on Dealers & sites first."); $("noParty").focus(); return; }
     const ou = off ? (()=>{ const x = partyMatch(party), r = x && person(ownerOf(x)); return r && !r.gone ? r.id : p.id; })() : p.id;
     const m = nextMinute(ou), gps = off ? null : phoneGps();
     let dl = partyMatch(party), made = null;
     const other = !off && !dl && otherMatch(party);
     if(other) dl = other;
-    if(!dl){ made = dl = {id:"d"+Date.now(), name:party, area:"", kind:N.kind||"dealer", lat:null, lng:null, pending:true, src:"order", by:p.id, rep:p.id, on:TODAY, onM:m}; DEALERS.push(made); }
+    if(!dl){ made = dl = {id:"d"+Date.now(), name:party, area:"", kind:N.kind||"dealer", lat:null, lng:null, pending:true, src:off ? "offorder" : "order", by:p.id, rep:off ? "" : p.id, on:TODAY, onM:m}; DEALERS.push(made); }
     const below = belowRate(lines), value = Math.round(linesValue(lines));
     if(made) Object.assign(made, {cat:SET.crNew, catSince:TODAY, catLog:[{d:TODAY, to:SET.crNew, by:p.id, why:"New party from an order"}]});
     const credit = creditCheck(dl, value);
@@ -10610,7 +10610,7 @@ document.addEventListener("submit", e=>{
     if(off && ou!==p.id && !o.queued) notify("dispatch", [ou], "Order placed for you: "+party, p.name+" booked "+totalsTxt(o)+" for "+party+" in your name.");
     if(o.status==="review" && !o.queued) notify("approval", officeIds().filter(id=>id!==p.id), "Order waiting for approval", (off ? p.name+" for "+person(ou).name : p.name)+": "+party+", "+totalsTxt(o)+", "+inr(value)+" ("+whyR+")");
     if(credit && credit.kind==="warn" && !o.queued) notify("credit", officeIds(), "Credit warning: "+party, credit.text);
-    toast((o.deliverOn!==TODAY ? "Scheduled for "+whenLow(o.deliverOn)+". " : "") + (other ? "Order placed. "+party+" is on another rep's list, so it counts once the office approves it." : o.status==="review" ? "Sent for approval ("+whyR+"). It counts once approved." : "Order placed: "+party+", "+totalsTxt(o)+".") + (made ? " "+party+" added as a new "+(made.kind==="site"?"site":"dealer")+", pin pending." : ""));
+    toast((o.deliverOn!==TODAY ? "Scheduled for "+whenLow(o.deliverOn)+". " : "") + (other ? "Order placed. "+party+" is on another rep's list, so it counts once the office approves it." : o.status==="review" ? "Sent for approval ("+whyR+"). It counts once approved." : "Order placed: "+party+", "+totalsTxt(o)+".") + (made ? " "+party+" added as a new "+(made.kind==="site"?"site":"dealer")+(off ? ", Unassigned: pick its marketing person on Dealers & sites." : ", pin pending.") : ""));
     return;
   }
   if(e.target.id==="tkForm"){
