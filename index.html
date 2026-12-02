@@ -803,7 +803,9 @@ img,video{max-width:100%}
 .cat.big{width:30px;height:30px;border-radius:9px;font-size:15px}
 .cat.c-A{background:#3F5F37}.cat.c-B{background:#6C8A4E}.cat.c-C{background:#9A8F4A}.cat.c-D{background:#B9852E}.cat.c-E{background:#B8603C}.cat.c-F{background:#8E2E22}
 .catrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.catk{display:flex;gap:10px;align-items:center;background:var(--surface);border-radius:14px;padding:10px 12px;box-shadow:var(--sh)}
+.catk{display:flex;gap:10px;align-items:center;background:var(--surface);border-radius:14px;padding:10px 12px;box-shadow:var(--sh);border:1.5px solid transparent;font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}
+.catk:hover{border-color:var(--line)}
+.catk.on{border-color:var(--ink)}
 .catk span{display:grid;gap:1px;min-width:0}.catk b{font-size:13.5px;font-weight:600}.catk small{font-size:11.5px;color:var(--muted)}
 .recrow{display:grid;gap:8px;padding:12px 14px;border-radius:14px;background:var(--surface-2)}
 .recrow.down{box-shadow:inset 3px 0 0 var(--accent)}.recrow.up{box-shadow:inset 3px 0 0 var(--done)}
@@ -1051,6 +1053,41 @@ button.hchip:hover{filter:brightness(.97)}
 @keyframes sheetup{from{transform:translateY(40px);opacity:.4}}
 @media (min-width:700px){.sheetbg{align-items:center}.sheet{border-radius:22px}}
 .sheet h3{display:flex;align-items:center;gap:8px;margin:0}
+/* tappable names and the dealer / person pages (3 Dec 2026) */
+.lk{all:unset;display:inline;cursor:pointer;color:inherit;font:inherit;text-decoration:underline dotted;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent);text-underline-offset:3px;text-decoration-thickness:1.5px;border-radius:4px;overflow-wrap:anywhere}
+.lk:hover{text-decoration-style:solid;text-decoration-color:currentColor}
+.lk:focus-visible{outline:2px solid var(--brand,#B5372A);outline-offset:2px}
+.lpg{display:grid;gap:14px;width:min(620px,100%)}
+.lpg .lph{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:flex-start;gap:12px;margin:0}
+.lpg .lph > .btn{flex:none}
+.lpg .lpa .btn{height:auto;min-height:36px;padding:6px 14px}
+.lpg .lph h3{flex-wrap:wrap;font-size:20px;line-height:1.25;overflow-wrap:anywhere}
+.lpg .lph h3 .av{width:34px;height:34px;font-size:13px}
+.lpg .lph .sub{margin:4px 0 0}
+.lpg .lpa{margin:0;flex-wrap:wrap}
+.lpk{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.lpk > div{background:var(--surface-2,#F6F1EA);border-radius:14px;padding:10px 12px;display:grid;gap:2px}
+.lpk span{font-size:12.5px;color:var(--muted)}
+.lpk b{font-size:19px}
+.lpk small{font-size:12px;color:var(--muted)}
+.lpk .bad b{color:var(--bad,#B42318)}
+.lps{display:grid;gap:2px}
+.lps h4{margin:0 0 4px;font-size:14px;letter-spacing:.01em}
+.lps h4 small{font-weight:500;color:var(--muted);font-size:12px}
+.lpr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid var(--line,#E8E1D8)}
+.lpr:first-of-type{border-top:0}
+.lpr > span{display:grid;gap:1px;min-width:0}
+.lpr > span b{font-weight:600;font-size:14.5px;overflow-wrap:anywhere}
+.lpr > span small{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.lpr > em{font-style:normal;font-weight:700;white-space:nowrap;flex:none}
+.lpr > em svg{width:16px;height:16px;color:var(--muted)}
+.lpr[role=button]{cursor:pointer;border-radius:10px}
+.lpr[role=button]:hover{background:var(--surface-2,#F6F1EA)}
+.lpk2 .lpr > em{font-weight:600}
+.jmp{cursor:pointer;border-radius:12px;transition:background .15s}
+.jmp:hover{background:color-mix(in srgb,var(--surface-2,#F6F1EA) 70%,transparent)}
+.jmp:focus-visible{outline:2px solid var(--brand,#B5372A);outline-offset:2px}
+.pg.jmp{padding:4px 6px;margin:-4px -6px}
 .sheet h3 svg{width:19px;height:19px;color:#B07E22;flex:none}
 .kpre{display:flex;flex-wrap:wrap;gap:7px}
 .kpre button{appearance:none;border:1px solid var(--line-2);background:var(--surface-2);border-radius:99px;padding:7px 12px;font:500 13px/1.3 var(--f-body);color:var(--ink);cursor:pointer;text-align:left}
@@ -3340,7 +3377,7 @@ function taskRing(p){
   const st = taskStats(p.id), mp = st.total ? st.done/st.total : 0, tp = st.today ? st.todayDone/st.today : 0, mo = dobj(TODAY).toLocaleDateString("en-IN",{month:"long"});
   return '<div class="tring tkring" role="img" aria-label="Outer ring, today: '+st.todayDone+' of '+st.today+' tasks done. Inner ring, '+mo+': '+Math.round(mp*100)+'% of task deadlines done. '+st.overdue+' overdue.">'
     + '<span class="rg">'+ring2Svg(tp, mp, st.today>0)+'<span class="key"><span><i class="o"></i>Outer: today</span><span><i class="n"></i>Inner: '+mo+'</span></span></span>'
-    + '<span class="t"><span class="big">'+(st.today ? '<b>'+st.todayDone+'</b><span>/ '+st.today+' done today</span>' : '<b>0</b><span>tasks due today</span>')+'</span>'
+    + '<span class="t"><span class="big jmp" role="button" tabindex="0" data-jump="tasks:open">'+(st.today ? '<b>'+st.todayDone+'</b><span>/ '+st.today+' done today</span>' : '<b>0</b><span>tasks due today</span>')+'</span>'
     + '<span class="rows"><span>'+mo+' <b>'+st.done+'</b> / '+st.total+' done ('+Math.round(mp*100)+'%)</span><span>Open <b>'+st.open+'</b></span><span>Overdue <b'+(st.overdue?' class="bad"':'')+'>'+st.overdue+'</b></span></span></span>'
     + '<span class="wline">'+(st.overdue ? '<span class="need"><b>'+st.overdue+'</b> overdue. Finish '+(st.overdue===1?'it':'them')+' first</span>' : st.today>st.todayDone ? '<span class="need"><b>'+(st.today-st.todayDone)+'</b> still due today</span>' : '<span class="ok">'+(st.today?'All of today\'s tasks are done':'Nothing due today')+'</span>')+'</span></div>';
 }
@@ -4416,11 +4453,11 @@ function adminCredit(){
   const over = r => (isFinite(r.lim) && r.lim>0 && r.st.out > r.lim) || (r.c==="A" && r.st.out > SET.cr.Awarn);
   const F = {rec:r=>!!r.rec, over, overdue:r=>r.st.overdue>0, adv:r=>r.c==="F"};
   const q = (S.cq||"").trim().toLowerCase();
-  const list = rows.filter(r=>!S.kf.cr || F[S.kf.cr](r)).filter(r=>!q || (r.x.name+" "+(r.x.area||"")).toLowerCase().includes(q))
+  const list = rows.filter(r=>!S.kf.cr || (String(S.kf.cr).startsWith("cat:") ? r.c===S.kf.cr.slice(4) : F[S.kf.cr] ? F[S.kf.cr](r) : true)).filter(r=>!q || (r.x.name+" "+(r.x.area||"")).toLowerCase().includes(q))
     .sort((a,b)=>CATS.indexOf(a.c)-CATS.indexOf(b.c) || b.st.out-a.st.out);
   const n = k => rows.filter(F[k]).length;
   const recs = rows.filter(r=>r.rec).sort((a,b)=>(a.rec.dir==="down"?0:1)-(b.rec.dir==="down"?0:1));
-  const legend = '<div class="catrow">'+CATS.map(c=>'<div class="catk">'+catChip(c,true)+'<span><b>'+(c==="F"?"Advance only":c==="A"?"No limit":lakh(SET.cr[c]))+'</b><small>'+(c==="A"?"warning above "+lakh(SET.cr.Awarn):c==="F"?"pay before dispatch":dispTxt(c))+' · '+rows.filter(r=>r.c===c).length+' dealer'+(rows.filter(r=>r.c===c).length===1?'':'s')+'</small></span></div>').join("")+'</div>';
+  const legend = '<div class="catrow">'+CATS.map(c=>'<button type="button" class="catk'+(S.kf.cr==="cat:"+c?' on':'')+'" data-kf="cr" data-kv="cat:'+c+'" aria-pressed="'+(S.kf.cr==="cat:"+c)+'">'+catChip(c,true)+'<span><b>'+(c==="F"?"Advance only":c==="A"?"No limit":lakh(SET.cr[c]))+'</b><small>'+(c==="A"?"warning above "+lakh(SET.cr.Awarn):c==="F"?"pay before dispatch":dispTxt(c))+' · '+rows.filter(r=>r.c===c).length+' dealer'+(rows.filter(r=>r.c===c).length===1?'':'s')+'</small></span></button>').join("")+'</div>';
   const recP = '<div class="panel keep"><div class="head"><div><h3>Suggestions from the 7-day review</h3><p class="sub">Every dealer is studied for 7 days after its category is set. If it has paid on time and used most of its limit, the app suggests a step up; overdue bills, bounced cheques or going over the limit suggest a step down. Nothing changes until you accept.</p></div></div>'
     + (recs.length ? '<div class="dl">'+recs.map(r=>'<div class="recrow '+r.rec.dir+'"><div class="rh"><b>'+esc(r.x.name)+'</b><span class="mv">'+catChip(r.rec.from)+'<i>'+(r.rec.dir==="up"?"↑":"↓")+'</i>'+catChip(r.rec.to)+'<em>'+(r.rec.dir==="up"?"Upgrade":"Downgrade")+'</em></span></div>'
         + '<ul>'+r.rec.why.map(w=>'<li>'+esc(w)+'</li>').join("")+'</ul>'
@@ -4442,7 +4479,7 @@ function adminCredit(){
     return out; }).join("");
   return '<section class="view"><div class="head"><div><h2>Credit</h2><p class="sub">Each dealer has a credit category from A (best) to F (advance only). An order that takes a dealer over its limit, or any order for a category F dealer, waits for your approval and doesn\'t count until approved. Bills are due '+SET.crDays+' days after delivery; payments, entered by reps, clear the oldest bills first. Cheques count once the Supervisor marks them credited.</p></div><button class="btn" type="button" data-gosettings="crE">Change limits</button></div>'
     + '<div class="kpis">'+kpi("cr","rec","Suggestions",n("rec"),"from the 7-day review",n("rec"))+kpi("cr","over","Over limit",n("over"),"",n("over"))+kpi("cr","overdue","Overdue",n("overdue"),inr(rows.reduce((t,r)=>t+r.st.overdue,0)))+kpi("cr","adv","Advance only",n("adv"),"category F")+'</div>'
-    + kfNote("cr", {rec:"dealers with a suggestion", over:"dealers over their limit", overdue:"dealers with overdue bills", adv:"category F dealers"})
+    + kfNote("cr", Object.assign({rec:"dealers with a suggestion", over:"dealers over their limit", overdue:"dealers with overdue bills", adv:"category F dealers"}, Object.fromEntries(CATS.map(c=>["cat:"+c, "category "+c+" dealers"]))))
     + legend + recP
     + '<div class="filters"><div class="fld"><label for="cq">Search dealers</label><input id="cq" type="search" value="'+esc(S.cq||"")+'" placeholder="Name or area"></div></div>'
     + (tr ? '<div class="tscroll"><table class="crt ctab"><thead><tr><th>Dealer or site</th><th>Category</th><th class="num">Outstanding</th><th>Room</th><th>Overdue</th><th>Last payment</th><th></th></tr></thead><tbody>'+tr+'</tbody></table></div>' : '<div class="empty"><b>No dealers here</b>Tap the tile again to see all.</div>')
@@ -4906,7 +4943,7 @@ function prog(label, val, tgt, unit, sm, o){
   o = o || {};
   const pf = o.pf!=null ? o.pf : paceFrac(), pct = tgt ? val/tgt : 0, exp = Math.round(tgt*pf), diff = val - exp;
   const cls = pct>=1 ? "ok" : diff>=0 ? "" : "behind";
-  return '<div class="pg'+(sm?' sm':'')+'"><div class="pgh"><span>'+label+'</span><b>'+val.toLocaleString("en-IN")+'</b><small>of '+tgt.toLocaleString("en-IN")+' '+unit+'</small></div>'
+  return '<div class="pg'+(sm?' sm':'')+(o.jump?' jmp" role="button" tabindex="0" data-jump="'+o.jump+'" title="'+LX("See the details","ब्योरा देखें"):'')+'"><div class="pgh"><span>'+label+'</span><b>'+val.toLocaleString("en-IN")+'</b><small>of '+tgt.toLocaleString("en-IN")+' '+unit+'</small></div>'
     + '<div class="bar" role="img" aria-label="'+label+': '+Math.round(pct*100)+'% of target, '+(diff>=0?'ahead of':'behind')+' pace"><i class="'+cls+'" style="width:'+Math.min(100,pct*100).toFixed(1)+'%"></i><em style="left:'+(pf*100).toFixed(1)+'%" title="Where you should be by today: '+exp.toLocaleString("en-IN")+'"></em></div>'
     + '<div class="pgf"><span>'+Math.round(pct*100)+'%'+(o.tn!=null?' · '+tTxt(o.tn):'')+'</span>'+(pct>=1?'<span class="ok">Target reached</span>':diff>=0?'<span class="ok">Ahead by '+diff.toLocaleString("en-IN")+'</span>':'<span class="bad">Behind by '+(-diff).toLocaleString("en-IN")+'</span>')+'</div></div>';
 }
@@ -4919,16 +4956,16 @@ function repSummary(){
   return '<section class="view"><div class="repwrap"><div><h2>'+LX("My "+MON(), "मेरा "+MONH())+'</h2><p class="sub">Working day '+done+' of '+w.length+(HOL.some(h=>h.d.slice(0,7)===TODAY.slice(0,7))?' (holidays left out)':'')+'. '+(lvD?'You have '+lvD+' day'+(lvD===1?'':'s')+' of leave this month; your targets stay the same, so the line on each bar moves a little faster on the days you work. ':'')+'The line on each bar shows where you should be by today.</p></div>'
     + '<h4>My numbers</h4>'
     + targetBar(p).replace('<button class="tbars" type="button" data-gosum', '<div class="tbars"').replace(/<\/button>$/, '</div>')
-    + '<div class="pgs">'+prog("Visits", st.visits, visTgt(p.id), "visits", false, {pf})+'</div>'
+    + '<div class="pgs">'+prog("Visits", st.visits, visTgt(p.id), "visits", false, {pf, jump:"go:history"})+'</div>'
     + (()=>{ const w = windowTarget(p.id,"bags"); return '<div class="notice soft" style="background:var(--surface);color:var(--ink);box-shadow:var(--sh)"><span><b>'+w.W.name+'</b> ('+dRange(w.W.start,w.W.end)+'): <b>'+w.done.toLocaleString("en-IN")+'</b> of '+w.tgt.toLocaleString("en-IN")+' bags. The window target is what\'s left of your monthly target, shared across the days left, so it resets '+(SET.win==="10"?"every 10 days":"every Monday")+'.</span></div>'; })()
-    + '<div class="daysum"><span>Visits: <em>'+st.dVisits+'</em> at dealers and sites</span><span><em>'+st.once+'</em> one-time</span>'+(st.onceWait?'<span><em>'+st.onceWait+'</em> one-time waiting for the office</span>':'')+(st.held?'<span><em>'+st.held+'</em> held for a location check</span>':'')+'</div>'
+    + '<div class="daysum jmp" role="button" tabindex="0" data-jump="go:history"><span>Visits: <em>'+st.dVisits+'</em> at dealers and sites</span><span><em>'+st.once+'</em> one-time</span>'+(st.onceWait?'<span><em>'+st.onceWait+'</em> one-time waiting for the office</span>':'')+(st.held?'<span><em>'+st.held+'</em> held for a location check</span>':'')+'</div>'
     + ((st.waitBags||st.waitBundles) ? '<div class="notice soft">'+[st.waitBags?st.waitBags+' bags':'', st.waitBundles?st.waitBundles+' bundles':''].filter(Boolean).join(' and ')+' waiting for approval, not counted yet.</div>' : '')
     + ((st.outBags||st.outBundles) ? '<div class="notice soft">'+[st.outBags?st.outBags+' bags':'', st.outBundles?st.outBundles+' bundles':''].filter(Boolean).join(' and ')+' booked, not dispatched yet. They count towards your target the day they are dispatched.</div>' : '')
     + goalCard() + scoreLine(p) + awardLine(p)
     + (()=>{ const r = ranking().find(x=>x.p.id===p.id); return r ? '<div class="notice soft" style="background:var(--surface);color:var(--ink);border:1px solid var(--line)"><span>You\'re <b>'+ordinal(r.rank)+'</b> in the team this month, at '+Math.round(r.pct*100)+'% of your cement target.</span></div>' : ''; })()
     + rankPanel(p.id)
     + myPayCard(p) + pbCard(p) + incPanel(p.id) + reportCard(p)
-    + '<div class="daysum"><span>Today: <em>'+st.today.visits+'</em> visits</span><span><em>'+st.today.bags+'</em> bags</span><span><em>'+st.today.bundles+'</em> bundles</span></div>'
+    + '<div class="daysum jmp" role="button" tabindex="0" data-jump="go:day"><span>Today: <em>'+st.today.visits+'</em> visits</span><span><em>'+st.today.bags+'</em> bags</span><span><em>'+st.today.bundles+'</em> bundles</span></div>'
     + '<div class="panel"><div class="head"><h3>Dealers left this month</h3><span class="hint">'+st.visitedMine+' of '+st.mine.length+' of your dealers visited</span></div>'
     + (st.left.length ? '<div class="dl">'+st.left.map(o=>'<div class="drow"><div class="nm"><b>'+esc(o.x.name)+'</b><span>'+esc(o.x.area)+' · '+(o.last?'last visit '+fdate(o.last):'never visited')+(o.x.phone?' · <span class="tel">'+esc(o.x.phone)+'</span>':'')+'</span></div>'+(pinned(o.x)?'<a class="btn sm map" href="'+dirUrl(o.x)+'" target="_blank" rel="noopener">Directions</a>':'<span class="chip warn">Pin needed</span>')+'</div>').join("")+'</div>' : '<p class="ok">You\'ve visited all your dealers this month.</p>')+'</div>'
     + '<div class="panel"><h3>Booked by product</h3><div class="cols"><div><h4>Cement by type</h4>'+(byT("cement").length?'<div class="tscroll"><table class="sumt"><tbody>'+byT("cement").map(x=>'<tr><td>'+esc(x.ty)+'</td><td class="num"><b>'+x.q.toLocaleString("en-IN")+'</b> bags</td></tr>').join("")+'</tbody></table></div>':'<p class="hint">No cement yet.</p>')+'</div>'
@@ -4943,7 +4980,7 @@ function adminSummary(){
   const tot = k => rs.reduce((a,x)=>a+x.st[k],0), tt = k => rs.reduce((a,x)=>a+x.t[k],0);
   const rk = Object.fromEntries(ranking().map(r=>[r.p.id, r.rank]));
   const cards = rs.map(({p,st,t})=>'<article class="rcard"><div class="who"><span class="av">'+esc(initials(p.name))+'</span><div><b>'+esc(p.name)+'<span class="rchip'+(rk[p.id]===1?' p1':'')+'">'+ordinal(rk[p.id])+'</span></b><small>'+st.orders+' orders · '+st.visitedMine+' of '+st.mine.length+' dealers visited</small></div></div>'
-    + '<div class="pgs">'+prog("Cement", st.bags, t.bags, "bags", true, {pf:paceFrac(p.id), tn:st.tC})+prog("Steel", st.bundles, t.bundles, "bundles", true, {pf:paceFrac(p.id), tn:st.tS})+prog("Visits", st.visits, t.visits, "", true, {pf:paceFrac(p.id)})+'</div>'
+    + '<div class="pgs">'+prog("Cement", st.bags, t.bags, "bags", true, {pf:paceFrac(p.id), tn:st.tC, jump:"ord:"+p.id})+prog("Steel", st.bundles, t.bundles, "bundles", true, {pf:paceFrac(p.id), tn:st.tS, jump:"ord:"+p.id})+prog("Visits", st.visits, t.visits, "", true, {jump:"log:"+p.id, pf:paceFrac(p.id)})+'</div>'
     + (()=>{ const w = windowTarget(p.id,"bags"); return '<div class="oline">'+w.W.name+': <b style="color:var(--ink)">'+w.done.toLocaleString("en-IN")+'</b> of '+w.tgt.toLocaleString("en-IN")+' bags'+(w.done>=w.tgt?' · <span class="ok">reached</span>':'')+'</div>'; })()
     + '<div class="oline">Visits: '+st.dVisits+' dealers and sites · '+st.once+' one-time'+(st.onceWait?' · '+st.onceWait+' waiting':'')+(st.visits>=10 && st.once/st.visits>.4?' · <span class="bad">high share of one-time</span>':'')+'</div>'
     + ((st.outBags||st.outBundles)?'<div class="oline">Booked, not dispatched yet: '+[st.outBags?st.outBags+' bags':'', st.outBundles?st.outBundles+' bundles':''].filter(Boolean).join(', ')+'</div>':'')
@@ -4956,7 +4993,7 @@ function adminSummary(){
       + '</tbody></table></div><div class="actions"><button class="btn primary" type="submit">Save targets</button><button class="btn" type="button" data-tgt>Cancel</button></div></form>' : '';
   return '<section class="view"><div class="head"><button class="btn primary" type="button" data-xlsx style="order:2">Download Excel</button><div><h2>'+LX("Targets · "+MON(), "लक्ष्य · "+MONH())+'</h2><p class="sub">Working day '+done+' of '+w.length+'. Bags and bundles count booked orders only; stopped orders and orders waiting approval for their price are left out. The line on each bar is where the target says you should be by today.</p></div>'
     + (S.tgtEdit?'':'<button class="btn" type="button" data-tgt>Edit targets</button>')+'</div>'
-    + '<div class="pgs">'+prog("Team cement", tot("bags"), tt("bags"), "bags", false, {tn:tot("tC")})+prog("Team steel", tot("bundles"), tt("bundles"), "bundles", false, {tn:tot("tS")})+prog("Team visits", tot("visits"), tt("visits"), "visits")+'</div>'
+    + '<div class="pgs">'+prog("Team cement", tot("bags"), tt("bags"), "bags", false, {tn:tot("tC"), jump:"ord:all"})+prog("Team steel", tot("bundles"), tt("bundles"), "bundles", false, {tn:tot("tS"), jump:"ord:all"})+prog("Team visits", tot("visits"), tt("visits"), "visits", false, {jump:"log:all"})+'</div>'
     + tg + rankPanel(null) + '<div class="pgrid">'+cards+'</div>'
     + '<div class="panel"><h3>All numbers in a table</h3><div class="tscroll"><table><thead><tr><th>Person</th><th class="num">Cement</th><th class="num">Target</th><th class="num">Steel</th><th class="num">Target</th><th class="num">Tonnes</th><th class="num">Visits</th><th class="num">Target</th><th class="num">One-time</th><th class="num">Dealers left</th></tr></thead><tbody>'
     + rs.map(({p,st,t})=>'<tr><td>'+esc(p.name)+'</td><td class="num"><b>'+st.bags.toLocaleString("en-IN")+'</b></td><td class="num">'+t.bags.toLocaleString("en-IN")+'</td><td class="num"><b>'+st.bundles+'</b></td><td class="num">'+t.bundles+'</td><td class="num"><b>'+tTxt(st.tC+st.tS)+'</b><small>'+tTxt(st.tC)+' cement · '+tTxt(st.tS)+' steel</small></td><td class="num"><b>'+st.visits+'</b></td><td class="num">'+t.visits+'</td><td class="num">'+st.once+'</td><td class="num'+(st.left.length?' red':'')+'">'+st.left.length+'</td></tr>').join("")
@@ -5042,7 +5079,8 @@ function notify(rule, toIds, title, body){
   el.innerHTML = mine
     ? '<img alt="" src="'+ICON_PNG+'"><div><div class="ph"><span>Dhaam Buniyaad · '+LX('now','अभी')+'</span><span>'+(names.length>1?LX('to you and '+(names.length-1)+' more', 'आपको और '+(names.length-1)+' और को'):LX('to you','आपको'))+'</span></div><b>'+esc(title)+'</b></div><span class="bd">'+esc(body)+'</span>'
     : '<img alt="" src="'+ICON_PNG+'"><div><div class="ph"><span>Sent to '+esc(names.length>2?names.length+" people":names.join(", "))+'</span><span>now</span></div><b>'+esc(title)+'</b></div>';
-  el.addEventListener("click", ()=>el.remove());
+  el.addEventListener("click", ()=>{ el.remove(); if(mine) try{ goRule(rule); }catch(_){} });
+  if(mine) el.title = LX("Tap to open","खोलने के लिए छुएँ");
   box.prepend(el); while(box.children.length>3) box.lastChild.remove();
   setTimeout(()=>{ el.remove(); }, mine ? 6000 : 3500);
 }
@@ -5609,7 +5647,7 @@ function kudosSheet(){
     + '<p class="hint" style="margin:0">'+(p ? esc(fname(p))+LX(" gets a notification, and it stays on the team wall for a week."," को नोटिफ़िकेशन मिलेगा, और यह एक हफ़्ते टीम वॉल पर रहेगा।") : LX("They get a notification, and it stays on the team wall for a week.","उन्हें नोटिफ़िकेशन मिलेगा, और यह एक हफ़्ते टीम वॉल पर रहेगा।"))+'</p>'
     + '<button class="bigbtn in" type="button" data-kdsend>'+HX.star+LX("Send","भेजें")+'</button></div></div>';
 }
-document.addEventListener("keydown", e=>{ if(e.key==="Escape" && S && (S.kd || S.rview)){ S.kd = null; S.rview = null; render(); }
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && S && (S.dpg || S.ppg)){ S.dpg = S.ppg = null; render(); return; } if(e.key==="Escape" && S && (S.kd || S.rview)){ S.kd = null; S.rview = null; render(); }
   if(e.key==="Enter" && e.target.id && e.target.id.indexOf("tkc-")===0){ e.preventDefault(); const b = document.querySelector('[data-tkcsend="'+e.target.id.slice(4)+'"]'); if(b) b.click(); } });
 /* Confetti and a banner. Nothing to tap, nothing blocked; reduced-motion phones get the banner only */
 function celebrate(title, sub){
@@ -6996,7 +7034,7 @@ function weekOf(p, W){
     const coll = PAY.filter(q=>q.by===p.id && inW(q.d) && q.status==="ok").reduce((t,q)=>t+q.amt,0);
     const late = days.filter(d=>["late","half"].includes(status(p, d).att)).length, noHome = days.filter(d=>status(p, d).i.inE && !status(p, d).i.home && d < TODAY).length;
     const short = days.reduce((t,d)=>t+shortVisits(p.id, d),0), best = Object.keys(byDay).sort((a,b)=>byDay[b]-byDay[a])[0];
-    nums.push(["Visits", vis.length], ["Bags booked", bags.toLocaleString("en-IN")], ["Collected", inr(coll)]);
+    nums.push(["Visits", vis.length, "log:"+p.id], ["Bags booked", bags.toLocaleString("en-IN"), "ord:"+p.id], ["Collected", inr(coll), "go:cash"]);
     if(best) wins.push("Best day "+fdate(best)+": "+byDay[best]+" visits");
     if(!late) wins.push("On time every day"); else miss.push(late+" late start"+(late===1?"":"s"));
     if(short) miss.push(short+" visit"+(short===1?"":"s")+" under "+(+SET.minVisit||5)+" minutes");
@@ -7005,7 +7043,7 @@ function weekOf(p, W){
     let n = 0, ok = 0, lateT = 0; TASKS.filter(t=>tVisible(t) && t.to===p.id).forEach(t=>deadlinesIn(t, W.from, W.to).forEach(P=>{ const m = lastMark(t, P.key); if(m && m.what==="skipped") return; n++; if(m && m.what==="done"){ if(m.d <= P.due) ok++; else lateT++; } }));
     const late = needsFace(p) ? days.filter(d=>["late","half"].includes(oaDay(p, d).k)).length : 0;
     const kd = KUDOS.filter(k=>k.to===p.id && inW(k.d)).length;
-    nums.push(["Tasks on time", n ? ok+" of "+n : "None due"], ["Late starts", late], ["Well done notes", kd]);
+    nums.push(["Tasks on time", n ? ok+" of "+n : "None due", "tasks:"+p.id], ["Late starts", late, "go:month"], ["Well done notes", kd, "ppg:"+p.id]);
     if(n && ok===n) wins.push("Every task on time"); if(kd) wins.push(kd+" well done note"+(kd===1?"":"s"));
     if(lateT) miss.push(lateT+" task"+(lateT===1?"":"s")+" done late"); if(n-ok-lateT > 0) miss.push((n-ok-lateT)+" task"+(n-ok-lateT===1?"":"s")+" not done");
     if(late) miss.push(late+" late start"+(late===1?"":"s"));
@@ -7016,7 +7054,7 @@ function reviewView(){
   const W = lastWeek(), L = scoreBoard(), can = isAdmin();
   const card = x => { const p = x.p, K = weekOf(p, W), N = (ONE||[]).filter(z=>z.uid===p.id).slice(-2), add = S.oneFor===p.id;
     return '<article class="panel keep rvp"><div class="head"><div><h3>'+esc(p.name)+'</h3><span class="hint">'+esc(roleName(p))+' · score '+x.score+', #'+x.rank+' of '+L.length+'</span></div>'+(x.rank<=3 ? medalSvg(x.rank, 26) : '')+'</div>'
-      + '<div class="rvnums">'+K.nums.map(([a,b])=>'<span><b>'+esc(String(b))+'</b><small>'+esc(a)+'</small></span>').join("")+'</div>'
+      + '<div class="rvnums">'+K.nums.map(([a,b,j])=>'<span'+(j && isAdmin() ? ' class="jmp" role="button" tabindex="0" data-jump="'+j+'"' : '')+'><b>'+esc(String(b))+'</b><small>'+esc(a)+'</small></span>').join("")+'</div>'
       + (K.wins.length ? '<div class="rvw ok">'+K.wins.map(w=>'<span>'+RX.tick+esc(w)+'</span>').join("")+'</div>' : '')
       + (K.miss.length ? '<div class="rvw bad">'+K.miss.map(w=>'<span>'+esc(w)+'</span>').join("")+'</div>' : '')
       + (p.role==="rep" ? '<div class="onen"><b>1:1 notes</b>'+(N.length ? N.map(z=>'<div class="cmlast"><b>'+fdate(z.d)+', '+esc(fname(person(z.by)))+':</b> '+esc(z.text)+(z.goal ? ' <span class="goal">Goal: '+esc(z.goal)+'</span>' : '')+'</div>').join("") : '<span class="hint">No notes yet.</span>')
@@ -9822,6 +9860,134 @@ function toggleFold(H){
   const P = H.parentElement, k = P.dataset.fold, open = P.classList.toggle("closed") ? false : true;
   S.open[k] = open; H.setAttribute("aria-expanded", String(open));
 }
+
+/* ===== 3 Dec 2026: tap any dealer or person's name, anywhere, to see their details =====
+   After each render, names of dealers and sites, and of team members, become small links. A dealer opens one page
+   with the balance, orders, payments, visits and open tasks; a person opens their day. Forms and buttons are left alone. */
+const dpFull = x => !!x && dealerVisible(x) && (isAdmin() || isAcc() || ownerOf(x)===S.as);
+const telOf = ph => String(ph||"").replace(/\D/g,"").slice(-10);
+const lpgCall = ph => { const d = telOf(ph); return d.length===10 ? '<a class="btn sm" href="tel:+91'+d+'">'+LX("Call","कॉल करें")+'</a><a class="btn sm" href="https://wa.me/91'+d+'" target="_blank" rel="noopener">WhatsApp</a>' : ''; };
+const lpgRow = (a, b, c, attr) => '<div class="lpr"'+(attr||'')+'><span><b>'+a+'</b>'+(b ? '<small>'+b+'</small>' : '')+'</span>'+(c ? '<em>'+c+'</em>' : '')+'</div>';
+const lpgSec = (h, n, rows, none) => '<div class="lps"><h4>'+h+(n > rows.length ? ' <small>'+LX("latest "+rows.length+" of "+n, n+" में से नए "+rows.length)+'</small>' : '')+'</h4>'+(rows.length ? rows.join("") : '<p class="hint">'+none+'</p>')+'</div>';
+const lpgWrap = (cls, title, sub, body) => '<div class="sheetbg" data-lpgbg><div class="sheet lpg '+cls+'" role="dialog" aria-modal="true" aria-labelledby="lpgT"><div class="head lph"><div style="min-width:0"><h3 id="lpgT" class="lpgt">'+title+'</h3>'+(sub ? '<p class="sub">'+sub+'</p>' : '')+'</div><button class="btn sm" type="button" data-lpgx>'+LX("Close","बंद करें")+'</button></div>'+body+'</div></div>';
+const OSTL = {review:"Waiting for approval", refused:"Not approved", stopped:"Stopped", short:"Short supply"};
+const lpgSort = (a,b) => b.d.localeCompare(a.d) || (b.m||0)-(a.m||0);
+const dwhen = (d, m) => (d===TODAY ? LX("Today","आज") : fdate(d))+(m!=null ? ", "+fmt(m) : "");
+function tkLine(t){ const x = tState(t), late = x.st==="overdue" ? dayDiff(x.due, TODAY) : 0, w = person(t.to);
+  return lpgRow(esc(t.title), (w ? esc(w.name)+" · " : "")+(late ? '<span class="bad">'+LX(late+' day'+(late===1?'':'s')+' late', late+' दिन देर')+'</span>' : x.st==="today" ? '<span>'+LX('due today','आज तक')+'</span>' : '<span>'+LX('due '+fdate(x.due), fdate(x.due)+' तक')+'</span>'), HX.chev, ' role="button" tabindex="0" data-tkopen="'+t.id+'"'); }
+function dpgSheet(){
+  const x = dealer(S.dpg); if(!x){ S.dpg = null; return ""; }
+  const full = dpFull(x), rp = person(ownerOf(x)), st = full ? creditState(x, TODAY) : null;
+  const ords = full ? ORD.filter(o=>o.dealer===x.id && oVisible(o)).sort(lpgSort) : [];
+  const pays = full ? PAY.filter(q=>q.dealer===x.id && payVisible(q)).sort(lpgSort) : [];
+  const vis = EV.filter(e=>e.type==="visit" && e.dealer===x.id && visible(e)).concat(MV.filter(v=>v.dealer===x.id && mvVis(v))).sort(lpgSort);
+  const tks = TASKS.filter(t=>tVisible(t) && !t.closed && (t.dealer===x.id || String(t.title||"").includes(x.name) || String(t.note||"").includes(x.name)) && (isAdmin() || t.to===S.as || t.by===S.as) && ["overdue","today","open"].includes(tState(t).st));
+  const wN = full ? chequesWaiting(x).reduce((t,q)=>t+q.amt,0) : 0;
+  const ost = o => o.status==="active" ? (DST[dhsStat(o)] || LX("Booked","बुक")) : (OSTL[o.status] || o.status);
+  const sub = [x.area ? esc(x.area) : "", x.contact ? esc(x.contact) : "", rp ? LX("Looked after by ","देखरेख: ")+esc(rp.name) : (unassigned(x) ? LX("Unassigned","किसी को नहीं सौंपा") : "")].filter(Boolean).join(" · ");
+  const acts = lpgCall(x.phone) + (x.lat && x.lng ? '<a class="btn sm map" href="'+mapUrl(x)+'" target="_blank" rel="noopener">'+ICON.pin+LX("Map","नक्शा")+'</a>' : '')
+    + (full ? (isAdmin() || isAcc() ? '<button class="btn sm" type="button" data-ledger="'+x.id+'">'+LX("Open ledger","लेजर खोलें")+'</button>' : '<button class="btn sm" type="button" data-dpled="'+x.id+'">'+LX("Open ledger","लेजर खोलें")+'</button>') : '')
+    + (isAdmin() && full ? '<button class="btn sm" type="button" data-opay="'+x.id+'">'+LX("Add payment","भुगतान जोड़ें")+'</button>' : '');
+  const money = full ? '<div class="lpk"><div><span>'+LX("Balance","बकाया")+'</span><b>'+inr(st.out)+'</b></div><div'+(st.overdue?' class="bad"':'')+'><span>'+LX("Overdue","ओवरड्यू")+'</span><b>'+inr(st.overdue)+'</b>'+(st.overdue ? '<small>'+LX("up to "+st.oldest+" days late","अधिकतम "+st.oldest+" दिन देर")+'</small>' : '')+'</div>'+(wN ? '<div><span>'+LX("Cheques waiting","रुके चेक")+'</span><b>'+inr(wN)+'</b></div>' : '')+'</div>' : '';
+  const oRows = ords.slice(0, 8).map(o=>lpgRow(dwhen(o.d, o.m)+' · '+esc(totalsTxt(o)||"—"), '<span>'+esc(ost(o))+'</span>'+(person(o.uid) ? ' · '+esc(person(o.uid).name) : ''), inr(orderValue(o))));
+  const pRows = pays.slice(0, 8).map(q=>lpgRow(dwhen(q.d, q.m)+' · '+esc(q.mode), '<span'+(q.status==="bounced"?' class="bad"':'')+'>'+(q.status==="pending" ? LX("waiting for the Supervisor","सुपरवाइज़र की मंज़ूरी बाकी") : q.status==="bounced" ? LX("bounced","बाउंस") : LX("received","मिला"))+'</span>'+(person(q.by) ? ' · '+esc(person(q.by).name) : ''), inr(q.amt)));
+  const vRows = vis.slice(0, 8).map(v=>lpgRow(dwhen(v.d, v.m), person(v.uid) ? esc(person(v.uid).name) : '', ''));
+  const body = '<div class="actions lpa">'+acts+'</div>' + money
+    + (tks.length ? lpgSec(LX("Open tasks","खुले टास्क"), tks.length, tks.slice(0, 6).map(tkLine), '') : '')
+    + (full ? lpgSec(LX("Orders","ऑर्डर"), ords.length, oRows, LX("No orders yet.","अभी कोई ऑर्डर नहीं।")) : '')
+    + (full ? lpgSec(LX("Payments","भुगतान"), pays.length, pRows, LX("No payments yet.","अभी कोई भुगतान नहीं।")) : '')
+    + lpgSec(LX("Visits","विज़िट"), vis.length, vRows, LX("No visits yet.","अभी कोई विज़िट नहीं।"))
+    + (full ? '' : '<p class="hint">'+LX("Balance, orders and payments show for the person who looks after this dealer, the office and accounts.","बकाया, ऑर्डर और भुगतान सिर्फ़ इस डीलर को देखने वाले, ऑफ़िस और अकाउंट्स को दिखते हैं।")+'</p>');
+  return lpgWrap("dpg", catChip(catOf(x))+' '+esc(x.name), sub, body);
+}
+const OAL = {ok:"On time", late:"Late", half:"Half day", review:"Waiting for approval", out:"Out on work", leave:"On leave", notyet:"Not marked in yet", absent:"Absent"};
+function ppgSheet(){
+  const p = person(S.ppg); if(!p){ S.ppg = null; return ""; }
+  const adm = isAdmin(), self = p.id===S.as, rows = [], extra = [];
+  if(p.role==="rep" && (adm || self)){ const s = status(p, TODAY), i = s.i;
+    rows.push(lpgRow(LX("Today","आज"), '', esc(s.label)));
+    if(i.inE) rows.push(lpgRow(LX("First check-in","पहला चेक-इन"), '', fmt(i.inE.m)));
+    rows.push(lpgRow(LX("Dealer visits","डीलर विज़िट"), '', String(i.visits.length)));
+    const td = ORD.filter(o=>o.uid===p.id && o.d===TODAY && oVisible(o) && o.status==="active");
+    rows.push(lpgRow(LX("Orders today","आज के ऑर्डर"), td.length ? esc(td.map(totalsTxt).filter(Boolean).join(", ")) : '', String(td.length)));
+    if(i.home) rows.push(lpgRow(LX("Reached home","घर पहुँचे"), '', fmt(i.home.m)));
+    const tg = targetOf(p);
+    if(tg && tg.tgt[0]) rows.push(lpgRow(LX("This month","इस महीने"), LX("cement bags booked against target","सीमेंट बैग बुक / टारगेट"), num0(tg.got[0])+" / "+num0(tg.tgt[0])));
+    const vv = i.visits.slice().reverse().slice(0, 8);
+    if(vv.length) extra.push(lpgSec(LX("Today's visits","आज की विज़िट"), i.visits.length, vv.map(v=>{ const d = dealer(v.dealer); return lpgRow(fmt(v.m)+' · '+esc(d ? d.name : (v.place||"")), '', ''); }), ''));
+  } else if(needsFace(p) && (adm || self)){ const a = oaDay(p, TODAY);
+    rows.push(lpgRow(LX("Today","आज"), '', esc(a.label || OAL[a.k] || "")));
+    if(a.a) rows.push(lpgRow(LX("Marked in","आए"), '', fmt(a.a.m)));
+    if(a.out) rows.push(lpgRow(LX("Checked out","गए"), '', fmt(a.out.m)));
+  }
+  const tks = TASKS.filter(t=>tVisible(t) && !t.closed && t.to===p.id && (adm || self || t.by===S.as) && ["overdue","today"].includes(tState(t).st));
+  if(tks.length) extra.unshift(lpgSec(LX("Tasks due today or late","आज के या देर वाले टास्क"), tks.length, tks.slice(0, 6).map(tkLine), ''));
+  const acts = lpgCall(p.phone)
+    + (adm && p.role==="rep" ? '<button class="btn sm" type="button" data-log="'+p.id+'">'+LX("Day log","दिन का लॉग")+'</button><button class="btn sm" type="button" data-ppgo="orders:'+p.id+'">'+LX("Orders","ऑर्डर")+'</button>' : '')
+    + (adm ? '<button class="btn sm" type="button" data-ppgo="tasks:'+p.id+'">'+LX("Tasks","टास्क")+'</button>' : '')
+    + (adm && needsFace(p) && navValid("office") ? '<button class="btn sm" type="button" data-go="office">'+LX("Office check-ins","ऑफ़िस चेक-इन")+'</button>' : '');
+  const body = (acts ? '<div class="actions lpa">'+acts+'</div>' : '') + (rows.length ? '<div class="lps lpk2">'+rows.join("")+'</div>' : '') + extra.join("");
+  return lpgWrap("ppg", '<span class="av">'+esc(initials(p.name))+'</span>'+esc(p.name), esc(roleName(p))+(p.phone ? ' · '+esc(p.phone) : ''), body);
+}
+const num0 = n => Math.round(+n||0).toLocaleString("en-IN");
+
+/* Numbers and summary lines that open the list behind them (3 Dec 2026) */
+function jumpTo(j){
+  const [k, a] = String(j).split(":"), key = tabKey(); S.dpg = S.ppg = null;
+  if(k==="ppg"){ S.ppg = a; render(); return; }
+  if(k==="ord"){ if(isAdmin()){ S.tab.admin = "orders"; S.oWho = a || "all"; S.oDay = "all"; S.oStat = "all"; } else S.tab[key] = "history"; }
+  else if(k==="log"){ if(isAdmin()){ S.tab.admin = "log"; S.logWho = a || "all"; S.logDate = TODAY; } else S.tab[key] = "history"; }
+  else if(k==="tasks"){ S.tab[key] = "tasks"; if(a==="open" || a==="overdue"){ S.tkSt = a; } else if(a){ S.tkWho = a; S.tkSt = "all"; } }
+  else if(k==="go"){ if(isAdmin() && !navValid(a)) return; S.tab[key] = a; }
+  render(); window.scrollTo(0,0);
+}
+document.addEventListener("click", e=>{ const j = e.target.closest && e.target.closest("[data-jump]"); if(!j || e.target.closest("button,a,input,select,label,textarea")) return; jumpTo(j.dataset.jump); });
+document.addEventListener("keydown", e=>{ if(e.key!=="Enter" && e.key!==" ") return; const j = e.target.closest && e.target.closest("[data-jump],.lpg [data-tkopen][role=button]"); if(!j || j.tagName==="BUTTON") return; e.preventDefault(); j.click(); });
+
+/* Tapping a notification (in the app, or on the phone) opens the screen it's about (3 Dec 2026) */
+function goRule(rule){
+  if(!S.as || S.login || !TEAM.length){ S.goPend = rule; return; } const key = tabKey(); S.dpg = S.ppg = null;
+  const A = {task:"tasks", cash:"cash", cheque:"ledgers", upiver:"ledgers", credit:"credit", approval:"live", decision:"orders", rates:"rates", norates:"rates", dispatch:"orders",
+             audit:"audits", oatt:"office", leave:"leave", home:"live", nothome:"live", where:"live", phone:"live", kudos:"live", rules:"live", quiet:"dealers"};
+  const R = {task:"tasks", decision:"history", dispatch:"history", approval:"history", rates:"history", norates:"history", credit:"dealers", cheque:"dealers", upiver:"dealers", leave:"me", quiet:"dealers"};
+  const C = {task:"tasks", cash:"cash", cheque:"ledgers", upiver:"ledgers", credit:"ledgers", leave:"me"};
+  if(isAdmin()){ const v = A[rule] || "live"; S.tab.admin = navValid(v) ? v : "live"; if(rule==="quiet") S.kf.dl = "quiet"; }
+  else if(isAcc()) S.tab.acc = C[rule] || "home";
+  else { S.tab.rep = R[rule] || "day"; if(["credit","cheque","upiver"].includes(rule)) S.rdv = "led"; }
+  render(); window.scrollTo(0,0);
+  if(!isAdmin() && !isAcc() && rule==="cash"){ const c = document.querySelector("#main .cashc"); if(c) c.scrollIntoView({block:"start"}); }
+}
+try{ if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e=>{ const d = e.data || {};
+  if(d.messageType==="notification-clicked" || d.type==="notification-clicked"){ const r = (d.data && d.data.rule) || d.rule || ""; setTimeout(()=>goRule(r), 400); } }); }catch(_){}
+let LNK = null;
+function lnkIndex(){
+  const key = S.as+"|"+S.lang+"|"+DEALERS.length+"|"+TEAM.length+"|"+DEALERS.reduce((t,x)=>t+String(x.name||"").length+(dealerVisible(x)?1:0),0)+"|"+TEAM.reduce((t,p)=>t+String(p.name||"").length+(p.gone?1:0),0);
+  if(LNK && LNK.key===key) return LNK;
+  const m = new Map(), add = (n, v) => { n = String(n||"").trim(); if(n.length >= 3 && !m.has(n)) m.set(n, v); };
+  DEALERS.forEach(x=>{ if(x && dealerVisible(x)) add(x.name, "d:"+x.id); });
+  TEAM.forEach(p=>{ if(p && !p.gone){ add(p.name, "p:"+p.id); add(p.nameHi, "p:"+p.id); } });
+  const firsts = {}; TEAM.forEach(p=>{ if(!p || p.gone) return; [fname(p), String(p.nameHi||"").trim().split(/\s+/)[0]].forEach(f=>{ if(f && f.length >= 3) (firsts[f] = firsts[f] || new Set()).add(p.id); }); });
+  Object.entries(firsts).forEach(([f, ids])=>{ if(ids.size===1) add(f, "p:"+[...ids][0]); });
+  const names = [...m.keys()].sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  return LNK = {key, m, re: names.length ? new RegExp("(^|[^\\p{L}\\p{M}\\p{N}])("+names.join("|")+")(?![\\p{L}\\p{M}\\p{N}])", "gu") : null};
+}
+const LNK_SKIP = "button,a,label,select,option,textarea,input,summary,script,style,svg,canvas,.lpgt,[data-nolk],.fld,[contenteditable],.pvbar,.pvonly,.cvmap,.cvwrap,.mapbox,[data-map],.push";
+function linkNames(root){
+  if(!root || S.login || !S.as) return;
+  const L = lnkIndex(); if(!L.re) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), todo = [], here = S.dpg ? "d:"+S.dpg : S.ppg ? "p:"+S.ppg : "";
+  for(let n; (n = w.nextNode());){ const v = n.nodeValue; if(v.length < 3 || !/\S/.test(v)) continue; const pe = n.parentElement; if(!pe || pe.closest(LNK_SKIP)) continue; L.re.lastIndex = 0; if(L.re.test(v)) todo.push(n); }
+  todo.forEach(n=>{
+    const v = n.nodeValue, f = document.createDocumentFragment(); let last = 0, mm; L.re.lastIndex = 0;
+    const inPg = here && n.parentElement.closest(".lpg");
+    while((mm = L.re.exec(v))){ const at = mm.index + mm[1].length, nm = mm[2], tg = L.m.get(nm); if(!tg || (inPg && tg===here)) continue;
+      if(at > last) f.appendChild(document.createTextNode(v.slice(last, at)));
+      const b = document.createElement("button"); b.type = "button"; b.className = "lk"; b.textContent = nm; b.setAttribute("data-noh", "");
+      b.setAttribute(tg[0]==="d" ? "data-dpg" : "data-ppg", tg.slice(2)); f.appendChild(b); last = at + nm.length; }
+    if(last < v.length) f.appendChild(document.createTextNode(v.slice(last)));
+    n.parentNode.replaceChild(f, n);
+  });
+}
 function render(){
   if(render.busy){ render.again = true; return; }
   render.busy = true;
@@ -9859,6 +10025,7 @@ function renderNow0(){
   const top = admin && cur==="live" ? adminHello(u) + greetCard() + reviewBanner(u) + awayBanner(u) + awayReview(u) + todayTiles(u) + consentCard(u) + myAtt : myAtt;
   if(admin && cur==="live") html = homeGrid(u, html);
   $("main").innerHTML = ((sub || top) ? html.replace('<section class="view">', '<section class="view">'+sub+top) : html) + (S.kd ? kudosSheet() : "") + (S.rview ? rviewSheet() : "") + (S.surv && SURV.find(z=>z.id===S.surv.id) ? survForm(SURV.find(z=>z.id===S.surv.id), S.surv.mode) : "");
+  if(S.dpg) $("main").insertAdjacentHTML("beforeend", dpgSheet()); else if(S.ppg) $("main").insertAdjacentHTML("beforeend", ppgSheet());
   collapsify($("main"), cur); if(admin && cur==="settings") setSections();
   const sn = document.querySelector(".subnav"), sa = sn && sn.querySelector('[aria-selected="true"]');
   if(sn && sa && sn.scrollWidth > sn.clientWidth) sn.scrollLeft = Math.max(0, sa.offsetLeft - sn.clientWidth/2 + sa.offsetWidth/2);
@@ -9867,6 +10034,8 @@ function renderNow0(){
   whereAuto();
   renderReads();
   translate();
+  try{ linkNames($("main")); }catch(e){ console.warn("links", e); }
+  if(S.goPend && S.as && !S.login){ const r = S.goPend; S.goPend = null; setTimeout(()=>goRule(r), 0); }
   renderPv();
   checkWins();
 }
@@ -9955,7 +10124,19 @@ document.addEventListener("click", e=>{
     if(key!=="ok"){ const k0 = TASKS.find(x=>x.id===tid), x0 = k0.log[+ix].inputs[+key.split(".")[0]], lk = key.endsWith(".l"); S.rview = {name: lk ? x0.link : x0.file.name, req:x0.req, link:lk}; }
     render(); return; }
   if(S.rview && e.target.hasAttribute && e.target.hasAttribute("data-rvbg")){ S.rview = null; render(); return; }
+  if((S.dpg || S.ppg) && e.target.hasAttribute && e.target.hasAttribute("data-lpgbg")){ S.dpg = S.ppg = null; render(); return; }
+  const tkr = e.target.closest && e.target.closest(".lpg [data-tkopen]");
+  if(tkr && !e.target.closest("button")){ S.dpg = S.ppg = null; const k = TASKS.find(x=>x.id===tkr.dataset.tkopen); if(k){ S.tab[tabKey()] = "tasks"; if(isAdmin()) S.tkWho = k.to; S.tkSt = "all"; render(); window.scrollTo(0,0); } return; }
   const t = e.target.closest("button"); if(!t) return;
+  if(t.dataset.dpg){ S.dpg = t.dataset.dpg; S.ppg = null; render(); return; }
+  if(t.dataset.ppg){ S.ppg = t.dataset.ppg; S.dpg = null; render(); return; }
+  if(t.hasAttribute("data-lpgx")){ S.dpg = S.ppg = null; render(); return; }
+  if(t.closest(".lpg")){ S.dpg = S.ppg = null;   /* anything else in the page goes somewhere: close it first */
+    if(t.dataset.dpled){ S.tab.rep = "dealers"; S.rdv = "led"; S.rled = t.dataset.dpled; render(); const L = document.querySelector(".ledger"); if(L) L.scrollIntoView({block:"start"}); else window.scrollTo(0,0); return; }
+    if(t.dataset.ppgo){ const [w, id] = t.dataset.ppgo.split(":");
+      if(w==="orders"){ S.tab.admin = "orders"; S.oWho = id; S.oDay = "today"; S.oStat = "all"; }
+      else { S.tab[tabKey()] = "tasks"; S.tkWho = id; S.tkSt = "all"; }
+      render(); window.scrollTo(0,0); return; } }
   const key = tabKey();
   if(t.matches(".tab")){ S.tab[key] = t.dataset.v; S.del=null; S.ddel=null; S.rpPop = true; render(); window.scrollTo(0,0); return; }
   if(t.hasAttribute("data-rvclose")){ S.rview = null; render(); return; }
