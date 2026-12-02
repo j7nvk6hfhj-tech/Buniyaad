@@ -3292,7 +3292,7 @@ function taskForm(){
        : T.kind==="every" ? (()=>{ const n = Math.min(365, Math.max(2, +T.n || 10)), st = T.start || addDays(TODAY, n);
            const L = [0,1,2].map(i=>{ const a = addDays(st, i*n), b = nextWork(a), why = isHol(a) ? LX("holiday","छुट्टी") : LX("weekly off","साप्ताहिक छुट्टी");
              return a===b ? LX(fdate(b), fdH(b)) : LX(fdate(b)+" (moved from "+fdate(a)+", "+why+")", fdH(b)+" ("+fdH(a)+" "+why+" थी, इसलिए आगे)"); });
-           return '<div class="fld"><label for="tkN">Every how many days</label><input id="tkN" data-tk="n" data-tkre type="number" inputmode="numeric" min="2" max="365" step="1" value="'+esc(T.n||10)+'"></div>'
+           return '<div class="fld"><label for="tkN">Every how many days</label><input id="tkN" data-tk="n" data-tkre type="number" inputmode="numeric" min="2" max="365" step="any" value="'+esc(T.n||10)+'"></div>'
              + '<div class="fld"><label for="tkStart">First one done by</label><input id="tkStart" data-tk="start" data-tkre type="date" min="'+TODAY+'" value="'+esc(st)+'"></div>'
              + '<p class="hint" style="margin:0;grid-column:1/-1" data-noh>'+LX("Deadlines: "+L.join(", ")+" and so on, every "+n+" days. A deadline on a weekly off or holiday moves to the next working day.", "आख़िरी तारीखें: "+L.join(", ")+" और आगे भी, हर "+n+" दिन में। साप्ताहिक छुट्टी या त्योहार की छुट्टी पड़े तो तारीख अगले कामकाजी दिन पर चली जाती है।")+'</p>'; })()
        : T.kind==="weekly" ? '<div class="fld"><label for="tkWd">By this day each week</label><select id="tkWd" data-tk="wd">'+beatDays().map(w=>'<option value="'+w+'"'+(+T.wd===w?' selected':'')+'>'+WDN[w]+'</option>').join("")+'</select></div>'
@@ -3475,7 +3475,7 @@ function adminOffice(){
       + '<div class="fld"><label for="ofn'+i+'">Name</label><input id="ofn'+i+'" data-ofc="'+i+':name" value="'+esc(o.name)+'"></div>'
       + '<div class="fld"><label for="ofla'+i+'">Latitude</label><input id="ofla'+i+'" data-ofc="'+i+':lat" inputmode="decimal" value="'+o.lat+'"></div>'
       + '<div class="fld"><label for="oflo'+i+'">Longitude</label><input id="oflo'+i+'" data-ofc="'+i+':lng" inputmode="decimal" value="'+o.lng+'"></div>'
-      + '<div class="fld"><label for="ofr'+i+'">Within (m)</label><input id="ofr'+i+'" data-ofc="'+i+':r" type="number" min="30" max="1000" step="10" value="'+o.r+'"></div></div>'
+      + '<div class="fld"><label for="ofr'+i+'">Within (m)</label><input id="ofr'+i+'" data-ofc="'+i+':r" type="number" min="30" max="1000" step="any" value="'+o.r+'"></div></div>'
       + '<div class="actions"><button class="btn sm" type="button" data-ofhere="'+i+'">'+ICON.pin+'Use this phone\'s location</button><a class="btn sm map" href="'+mapUrl(o)+'" target="_blank" rel="noopener">See on map</a>'+((SET.offices||[]).length>1?'<button class="btn sm danger" type="button" data-ofdel="'+i+'">Remove</button>':'')+'</div></div>').join("");
   const dayOpts = []; for(let dd=0; dd<35; dd++){ const d = addDays(TODAY,-dd); dayOpts.push('<option value="'+d+'"'+(d===day?' selected':'')+'>'+fdate(d)+(d===TODAY?' (today)':'')+'</option>'); }
   return '<section class="view"><div class="head"><div><h2>Office attendance</h2><p class="sub">Office staff scan their face in the app when they reach the office, and again when they leave. Scans work only within the set distance of an office, and the face must match the one registered here. Admins don\'t mark attendance. On time until '+fmt(SET.oLate)+'; after '+fmt(SET.oHalf)+' is a half day; the office closes at '+fmt(SET.oEnd)+'. Only the Admin can change a time.</p></div></div>'
@@ -3678,10 +3678,10 @@ function adminSettings0(){
     +'<div class="fld"><label for="sHomeBy">Home reminder at</label><input id="sHomeBy" type="time" value="'+hhmm(SET.homeBy)+'"></div>'
     +'<div class="fld"><label for="sOff">Weekly off</label><select id="sOff">'+offOpts+'</select></div></div></div>'
     +'<div class="panel"><div><h3>Dealer visit and audit rules</h3><p class="sub">A visit is allowed only when the phone is this close to the dealer\'s saved pin, and the GPS reading is at least this accurate. Weak readings indoors are refused rather than guessed.</p></div><div class="sgrid">'
-    +'<div class="fld"><label for="sRadius">Must be within (m)</label><input id="sRadius" type="number" min="25" max="500" step="5" value="'+SET.radius+'"></div>'
-    +'<div class="fld"><label for="sAcc">GPS accuracy needed (m)</label><input id="sAcc" type="number" min="10" max="200" step="5" value="'+SET.acc+'"></div>'
+    +'<div class="fld"><label for="sRadius">Must be within (m)</label><input id="sRadius" type="number" min="25" max="500" step="any" value="'+SET.radius+'"></div>'
+    +'<div class="fld"><label for="sAcc">GPS accuracy needed (m)</label><input id="sAcc" type="number" min="10" max="200" step="any" value="'+SET.acc+'"></div>'
     +'<div class="fld"><label for="sAuMin">Audit photo due in (min)</label><input id="sAuMin" type="number" min="5" max="120" value="'+SET.auditMin+'"></div>'
-    +'<div class="fld"><label for="sAuR">Audit photo within (±m)</label><input id="sAuR" type="number" min="25" max="500" step="5" value="'+SET.auditR+'"></div>'
+    +'<div class="fld"><label for="sAuR">Audit photo within (±m)</label><input id="sAuR" type="number" min="25" max="500" step="any" value="'+SET.auditR+'"></div>'
     +'<div class="fld"><label for="sRandOn">Random audits</label><select id="sRandOn"><option value="1"'+(SET.randOn?" selected":"")+'>On</option><option value="0"'+(SET.randOn?"":" selected")+'>Off</option></select></div>'
     +'<div class="fld"><label for="sRandPct">Chance per visit (%)</label><input id="sRandPct" type="number" min="1" max="100" value="'+SET.randPct+'"></div>'
     +'<div class="fld"><label for="sAuUp">Audit photos</label><select id="sAuUp"><option value="0"'+(SET.auditUpload?"":" selected")+'>In-app camera only</option><option value="1"'+(SET.auditUpload?" selected":"")+'>Also allow a GPS camera app upload</option></select></div>'
@@ -3692,12 +3692,12 @@ function adminSettings0(){
     +'<div class="panel"><div><h3>Location checks</h3><p class="sub">Catches readings that look like they come from a location-faking app: an impossible jump between check-ins, a reading sitting exactly on the shop\'s pin, a suspiciously perfect GPS accuracy, a reading that repeats an earlier one exactly, or a phone clock that doesn\'t match the server. When any of these happens, the visit is held and the rep must take a counter photo straight away; it counts once you mark the photo OK on Audits.</p></div><div class="sgrid">'
     +'<div class="fld"><label for="sGpsHold">Hold suspicious visits</label><select id="sGpsHold"><option value="1"'+(SET.gpsHold?" selected":"")+'>On</option><option value="0"'+(SET.gpsHold?"":" selected")+'>Off</option></select></div>'
     +'<div class="fld"><label for="sGpsMin">Counter photo due in (min)</label><input id="sGpsMin" type="number" min="2" max="30" value="'+SET.gpsMin+'"></div>'
-    +'<div class="fld"><label for="sGpsSpeed">Fastest believable travel (km/h)</label><input id="sGpsSpeed" type="number" min="20" max="150" step="5" value="'+SET.gpsSpeed+'"></div></div>'
+    +'<div class="fld"><label for="sGpsSpeed">Fastest believable travel (km/h)</label><input id="sGpsSpeed" type="number" min="20" max="150" step="any" value="'+SET.gpsSpeed+'"></div></div>'
     +'<p class="hint" style="margin:0">As a web app it can\'t see whether a fake-location app is installed. An Android app could detect one directly.</p></div>'
     +'<div class="panel"><div><h3>Dealers gone quiet</h3><p class="sub">A dealer is flagged when it hasn\'t ordered for a number of times its usual gap between orders, never less than the minimum, or is buying well below its usual amount this month. Flagged dealers go to the top of the rep\'s route and are listed on Dealers.</p></div><div class="sgrid">'
     +'<div class="fld"><label for="sQMin">No order for at least (days)</label><input id="sQMin" type="number" min="7" max="90" value="'+SET.quietMin+'"></div>'
-    +'<div class="fld"><label for="sQX">Times the usual gap</label><input id="sQX" type="number" min="1.5" max="5" step="0.5" value="'+SET.quietX+'"></div>'
-    +'<div class="fld"><label for="sQPct">Buying less than (% of usual)</label><input id="sQPct" type="number" min="10" max="90" step="5" value="'+SET.quietPct+'"></div></div></div>'
+    +'<div class="fld"><label for="sQX">Times the usual gap</label><input id="sQX" type="number" min="1.5" max="5" step="any" value="'+SET.quietX+'"></div>'
+    +'<div class="fld"><label for="sQPct">Buying less than (% of usual)</label><input id="sQPct" type="number" min="10" max="90" step="any" value="'+SET.quietPct+'"></div></div></div>'
     +'<div class="panel"><div><h3>Office staff</h3><p class="sub">Supervisors can do everything the Admin can for now: see the live board and day logs, manage dealers, change rules and add people.</p></div>'
     +'<div class="tscroll"><table><thead><tr><th>Name</th><th>Phone</th><th>Role</th><th></th></tr></thead><tbody>'
     +TEAM.filter(p=>STAFF_ROLES[p.role]).map(p=>{
@@ -4264,7 +4264,7 @@ function newOrderBlock(p){
       + '<div class="r2b"><select aria-label="Brand for product '+(ix+1)+'" data-nl="'+ix+'" data-k="brand">'+BR[l.cat].map(b=>'<option value="'+b.id+'"'+(b.id===l.brand?" selected":"")+'>'+esc(b.name)+'</option>').join("")+'</select>'
       + '<select aria-label="'+(l.cat==="steel"?"Diameter":"Cement type")+' for product '+(ix+1)+'" data-nl="'+ix+'" data-k="type">'+CAT[l.cat].types.map(t=>'<option'+(t===l.type?" selected":"")+'>'+esc(t)+'</option>').join("")+'</select></div>'
       + '<div class="r3"><div class="qty"><input type="number" min="1" step="1" inputmode="numeric" placeholder="0" aria-label="Number of '+CAT[l.cat].unit+' for product '+(ix+1)+'" data-nl="'+ix+'" data-k="qty" value="'+esc(l.qty)+'"><span>'+CAT[l.cat].unit+'</span></div>'
-      + '<div class="money"><i>₹</i><input type="number" min="0" step="'+CAT[l.cat].step+'" inputmode="decimal" aria-label="Agreed rate in rupees per '+CAT[l.cat].per+' for product '+(ix+1)+'" data-nl="'+ix+'" data-k="rate" value="'+esc(l.rate)+'"></div></div>'
+      + '<div class="money"><i>₹</i><input type="number" min="0" step="any" inputmode="decimal" aria-label="Agreed rate in rupees per '+CAT[l.cat].per+' for product '+(ix+1)+'" data-nl="'+ix+'" data-k="rate" value="'+esc(l.rate)+'"></div></div>'
       + '<div class="rate" id="nh-'+ix+'">Rate per '+CAT[l.cat].per+' · '+lineHint(l)+'</div>'
       + '</div>').join("");
   return '<form class="nof" id="newOrder" autocomplete="off"><div class="head" style="align-items:center"><h3>New order</h3><button class="btn sm" type="button" data-nclose>Cancel</button></div>'
@@ -4576,7 +4576,7 @@ function officePayForm(L){
   const P = S.opay, chq = P.mode==="Cheque";
   return '<form class="upv" id="offPay" autocomplete="off"><div class="head"><b>Payment from '+esc(L.name)+', entered at the office</b></div>'
     + '<div class="fld"><label>Paid by</label><div class="when" role="group" aria-label="Payment mode">'+["NEFT","UPI","Cheque","Cash"].map(m=>'<button type="button" data-opmode="'+m+'" aria-pressed="'+(P.mode===m)+'">'+m+'</button>').join("")+'</div></div>'
-    + '<div class="payf"><div class="fld"><label for="opAmt">Amount (₹) <span class="req">*</span></label><input id="opAmt" data-op="amt" type="number" min="1" step="1" inputmode="numeric" value="'+esc(P.amt||"")+'" placeholder="e.g. 50000"></div>'
+    + '<div class="payf"><div class="fld"><label for="opAmt">Amount (₹) <span class="req">*</span></label><input id="opAmt" data-op="amt" type="number" min="1" step="any" inputmode="numeric" value="'+esc(P.amt||"")+'" placeholder="e.g. 50000"></div>'
     + '<div class="fld"><label for="opDate">Received on</label><input id="opDate" data-op="d" type="date" value="'+esc(P.d||TODAY)+'" max="'+TODAY+'"></div>'
     + (chq ? '<div class="fld"><label for="opChq">Cheque number <span class="req">*</span></label><input id="opChq" data-op="chq" inputmode="numeric" maxlength="6" value="'+esc(P.chq||"")+'" placeholder="6 digits"></div>'
         + '<div class="fld"><label for="opBank">Bank <span class="req">*</span></label><input id="opBank" data-op="bank" value="'+esc(P.bank||"")+'" placeholder="e.g. SBI"></div>'
@@ -4738,7 +4738,7 @@ function payPanel(p){
     + '<div class="fld"><label for="pfDealer">Dealer or site <span class="req">*</span></label><select id="pfDealer" data-pf="dealer"><option value="">Pick the dealer</option>'+list.map(d=>'<option value="'+d.id+'"'+(d.id===P.dealer?' selected':'')+'>'+esc(d.name)+(recent.includes(d.id)?' · visited today':'')+'</option>').join("")+'</select>'
     + (x ? '<div class="crnote" style="margin-top:6px">'+catChip(catOf(x))+'<span>Balance <b>'+inr(cs.out)+'</b>'+(cs.overdue?' · <span class="bad">'+inr(cs.overdue)+' overdue</span>':'')+(w?' · '+inr(w)+' in cheques waiting':'')+'</span></div>' : '')+'</div>'
     + '<div class="fld"><label>Paid by</label><div class="when" role="group" aria-label="Payment mode">'+["Cash","UPI","NEFT","Cheque"].map(m=>'<button type="button" data-pmode="'+m+'" aria-pressed="'+(P.mode===m)+'">'+m+'</button>').join("")+'</div></div>'
-    + '<div class="fgrid"><div class="fld"><label for="pfAmt">Amount (₹) <span class="req">*</span></label><input id="pfAmt" data-pf="amt" type="number" min="1" step="1" inputmode="numeric" value="'+esc(P.amt||"")+'" placeholder="e.g. 25000"></div>'
+    + '<div class="fgrid"><div class="fld"><label for="pfAmt">Amount (₹) <span class="req">*</span></label><input id="pfAmt" data-pf="amt" type="number" min="1" step="any" inputmode="numeric" value="'+esc(P.amt||"")+'" placeholder="e.g. 25000"></div>'
     + (chq ? '<div class="fld"><label for="pfChq">Cheque number <span class="req">*</span></label><input id="pfChq" data-pf="chq" inputmode="numeric" maxlength="6" value="'+esc(P.chq||"")+'" placeholder="6 digits"></div>'
         + '<div class="fld"><label for="pfBank">Bank <span class="req">*</span></label><input id="pfBank" data-pf="bank" value="'+esc(P.bank||"")+'" placeholder="e.g. SBI"></div>'
         + '<div class="fld"><label for="pfCdate">Cheque date</label><input id="pfCdate" data-pf="cdate" type="date" value="'+esc(P.cdate||TODAY)+'"></div>'
@@ -4762,7 +4762,7 @@ function myPayments(p){
     + '<div class="dl">'+L.map(q=>'<div class="drow"><div class="nm"><b>'+inr(q.amt)+' · '+esc((dealer(q.dealer)||{}).name||"")+'</b><span>'+esc(q.mode==="Cheque"?"Cheque "+q.chq+", "+q.bank:q.mode)+' · '+fdate(q.d)+', '+fmt(q.m)+'</span>'+(q.status!=="bounced" && q.ver!=="notfound" ? '<a class="linkbtn rcl" href="'+rcptHref(q)+'" target="_blank" rel="noopener" data-rcpt="'+q.id+'">'+(q.rcpt ? 'Receipt sent · send again' : 'Send receipt on WhatsApp')+'</a>' : '')+'</div><span class="res '+(q.status==="bounced"||q.ver==="notfound"?"bad":q.status==="pending"||q.ver==="unverified"?"review":"ok")+'">'+(q.status==="bounced"?"Bounced":q.ver==="notfound"?"Not in bank":q.status==="pending"?"Waiting":q.mode==="Cheque"?"Credited":q.ver==="unverified"?"Counted · not matched yet":q.ver==="verified"?"Matched":"Counted")+'</span></div>').join("")+'</div></div>';
 }
 function creditPanel(){
-  const inp = (k, lbl) => '<div class="fld"><label for="cr'+k+'">'+lbl+'</label><div class="money"><i>₹</i><input id="cr'+k+'" data-crset="'+k+'" type="number" min="0" step="1000" inputmode="numeric" value="'+SET.cr[k]+'"></div></div>';
+  const inp = (k, lbl) => '<div class="fld"><label for="cr'+k+'">'+lbl+'</label><div class="money"><i>₹</i><input id="cr'+k+'" data-crset="'+k+'" type="number" min="0" step="any" inputmode="numeric" value="'+SET.cr[k]+'"></div></div>';
   return '<div class="panel"><div><h3>Credit limits</h3><p class="sub">The most each category can owe at once. Category F pays in advance; A has no limit but shows a warning above the amount set.</p></div><div class="sgrid">'
     + inp("E","E · 1 dispatch") + inp("D","D") + inp("C","C") + inp("B","B") + inp("Awarn","A · warning above")
     + '<div class="fld"><label for="crDays">Credit days (bill due after)</label><input id="crDays" data-crset="days" type="number" min="0" max="120" value="'+SET.crDays+'"></div>'
@@ -4829,8 +4829,8 @@ function brandCard(cat, b){
     + '<div class="bstat">'+stat+'</div>'
     + '<div class="tscroll" style="border:0;background:none"><table class="btab"><thead><tr><th>Product</th><th>Difference</th><th>'+(cat==="steel"?"Today":"Benchmark")+' ₹/'+CAT[cat].per+'</th><th class="num">'+(cat==="steel"?"Last":"Now")+'</th></tr></thead><tbody>'
     + CAT[cat].types.map((t,ix)=>{ const dv = b.diff[t]||0, v = base==="" ? "" : rnd(cat, +base + dv);
-        return '<tr><td class="'+(dv===0?'base':'')+'"><b>'+esc(t)+'</b></td><td><input class="df" type="number" step="'+CAT[cat].step+'" inputmode="decimal" value="'+dv+'" data-df="'+cat+':'+b.id+':'+ix+'" aria-label="'+esc(b.name)+' '+esc(t)+' difference from the base product"></td>'
-          + '<td><input class="rv" type="number" step="'+CAT[cat].step+'" min="0" inputmode="decimal" value="'+v+'" data-rv="'+cat+':'+b.id+':'+ix+'" id="rv-'+cat+'-'+b.id+'-'+ix+'" aria-label="'+esc(b.name)+' '+esc(t)+' rate"></td>'
+        return '<tr><td class="'+(dv===0?'base':'')+'"><b>'+esc(t)+'</b></td><td><input class="df" type="number" step="any" inputmode="decimal" value="'+dv+'" data-df="'+cat+':'+b.id+':'+ix+'" aria-label="'+esc(b.name)+' '+esc(t)+' difference from the base product"></td>'
+          + '<td><input class="rv" type="number" step="any" min="0" inputmode="decimal" value="'+v+'" data-rv="'+cat+':'+b.id+':'+ix+'" id="rv-'+cat+'-'+b.id+'-'+ix+'" aria-label="'+esc(b.name)+' '+esc(t)+' rate"></td>'
           + '<td class="num last">'+(r && r.r[t]!=null ? rateTxt(cat, r.r[t]) : '—')+'</td></tr>'; }).join("")
     + '</tbody></table></div>'
     + '<div class="actions"><button class="btn primary" type="button" data-rup="'+cat+':'+b.id+'">'+(cat==="steel" ? (fresh?"Update today's rates":"Approve today's rates") : "Save benchmark")+'</button>'
@@ -4845,7 +4845,7 @@ function adminRates(){
     + '<div class="bcards">'+BR[cat].map(b=>brandCard(cat,b)).join("")+'</div>'
     + '<div class="cols"><form class="panel" id="addBrand" autocomplete="off"><h3>Add a '+CAT[cat].label.toLowerCase()+' brand</h3><div class="fld"><label for="nbName">Brand name</label><input id="nbName" required placeholder="'+(cat==="steel"?"e.g. SAIL":"e.g. Shree Cement")+'"></div><p class="hint" style="margin:0">It starts with the same differences as '+esc((BR[cat][0]||{name:"the first brand"}).name)+'. Change them after adding.</p><button class="btn primary" type="submit">Add brand</button></form>'
     + '<form class="panel" id="addProd" autocomplete="off"><h3>'+(cat==="steel"?"Diameters":"Cement types")+'</h3><p class="hint" style="margin:0">Shared by every '+CAT[cat].label.toLowerCase()+' brand. Renaming one also renames it on past orders.</p><div class="pnames">'
-    + CAT[cat].types.map((t,ix)=>cat==="steel" ? '<span class="pnrow"><input value="'+esc(t)+'" data-pn="'+cat+'" data-ix="'+ix+'" aria-label="Diameter '+(ix+1)+'"><span class="kg"><input type="number" min="1" step="0.1" inputmode="decimal" value="'+bkg(t)+'" data-bkg="'+esc(t)+'" aria-label="Kg per bundle for '+esc(t)+'">kg/bundle</span></span>' : '<input value="'+esc(t)+'" data-pn="'+cat+'" data-ix="'+ix+'" aria-label="'+CAT[cat].label+' product '+(ix+1)+'">').join("")+'</div>'
+    + CAT[cat].types.map((t,ix)=>cat==="steel" ? '<span class="pnrow"><input value="'+esc(t)+'" data-pn="'+cat+'" data-ix="'+ix+'" aria-label="Diameter '+(ix+1)+'"><span class="kg"><input type="number" min="1" step="any" inputmode="decimal" value="'+bkg(t)+'" data-bkg="'+esc(t)+'" aria-label="Kg per bundle for '+esc(t)+'">kg/bundle</span></span>' : '<input value="'+esc(t)+'" data-pn="'+cat+'" data-ix="'+ix+'" aria-label="'+CAT[cat].label+' product '+(ix+1)+'">').join("")+'</div>'
     + (cat==="steel" ? '<p class="hint" style="margin:0">Kg per bundle turns bundles into rupees for order values and credit limits.</p>' : '')
     + '<div class="fld"><label for="npName">Add a '+(cat==="steel"?"diameter":"cement type")+'</label><div class="actions"><input id="npName" style="flex:1;min-width:120px" placeholder="'+(cat==="steel"?"e.g. 32 mm":"e.g. PSC")+'"><button class="btn" type="submit">Add</button></div></div></form></div>'
     + '<div class="panel"><h3>Recent '+(cat==="steel"?"steel uploads":"benchmark changes")+'</h3><div class="tscroll"><table><thead><tr><th>Day</th><th>Brand</th><th>By</th>'+CAT[cat].types.map(t=>'<th class="num">'+esc(t)+'</th>').join("")+'</tr></thead><tbody>'
@@ -4950,7 +4950,7 @@ function adminSummary(){
     + (st.left.length?'<div><h4 style="margin-bottom:6px">Dealers left this month</h4><div class="left">'+st.left.map(o=>'<span>'+esc(o.x.name)+'</span>').join("")+'</div></div>':'<div class="oline ok">All dealers visited this month</div>')
     + '</article>').join("");
   const tg = S.tgtEdit ? '<form class="panel" id="tgtForm" autocomplete="off"><h3>'+LX("Targets for "+MON(), MONH()+" के लक्ष्य")+'</h3><div class="tscroll"><table class="tgt"><thead><tr><th>Person</th><th>Cement (bags)</th><th>Steel (bundles)</th><th>Visits</th></tr></thead><tbody>'
-      + rs.map(({p,t})=>'<tr><td><b>'+esc(p.name)+'</b></td>'+['bags','bundles','visits'].map(k=>'<td><input type="number" min="0" step="'+(k==="bags"?50:k==="bundles"?5:5)+'" id="tg-'+p.id+'-'+k+'" data-tg="'+p.id+'" data-k="'+k+'" value="'+t[k]+'" aria-label="'+esc(p.name)+' '+k+' target"></td>').join("")+'</tr>').join("")
+      + rs.map(({p,t})=>'<tr><td><b>'+esc(p.name)+'</b></td>'+['bags','bundles','visits'].map(k=>'<td><input type="number" min="0" step="any" id="tg-'+p.id+'-'+k+'" data-tg="'+p.id+'" data-k="'+k+'" value="'+t[k]+'" aria-label="'+esc(p.name)+' '+k+' target"></td>').join("")+'</tr>').join("")
       + '</tbody></table></div><div class="actions"><button class="btn primary" type="submit">Save targets</button><button class="btn" type="button" data-tgt>Cancel</button></div></form>' : '';
   return '<section class="view"><div class="head"><button class="btn primary" type="button" data-xlsx style="order:2">Download Excel</button><div><h2>'+LX("Targets · "+MON(), "लक्ष्य · "+MONH())+'</h2><p class="sub">Working day '+done+' of '+w.length+'. Bags and bundles count booked orders only; stopped orders and orders waiting approval for their price are left out. The line on each bar is where the target says you should be by today.</p></div>'
     + (S.tgtEdit?'':'<button class="btn" type="button" data-tgt>Edit targets</button>')+'</div>'
@@ -5862,14 +5862,14 @@ function incPanel0(uid){
     + '<p class="hint" style="margin:0">Counts what has been dispatched this month. The final amount is worked out on the month\'s last day.</p></div>';
 }
 function incSettings(){
-  const I = SET.inc, row = (c, i, u) => '<div class="fld"><label for="inc-'+c+i+'">'+I[c][i].p+'% of target · ₹ a '+u+'</label><input id="inc-'+c+i+'" data-inc="'+c+':'+i+'" type="number" min="0" step="0.5" inputmode="decimal" value="'+I[c][i].r+'"></div>';
+  const I = SET.inc, row = (c, i, u) => '<div class="fld"><label for="inc-'+c+i+'">'+I[c][i].p+'% of target · ₹ a '+u+'</label><input id="inc-'+c+i+'" data-inc="'+c+':'+i+'" type="number" min="0" step="any" inputmode="decimal" value="'+I[c][i].r+'"></div>';
   const L = SET.supLim;
   return '<div class="panel"><div><h3>Incentive and approval limits</h3><p class="sub">Reps earn a rate per bag or bundle on everything dispatched in the month, once they reach a slab of their target. Below the first slab there is no incentive.</p></div>'
     + '<div class="fld"><label class="chk"><input type="checkbox" data-incon'+(I.on?' checked':'')+'> Show reps their incentive</label></div>'
     + '<div class="fld"><label class="chk"><input type="checkbox" data-rankfull'+(SET.rankView==="full"?' checked':'')+'> Reps see the full team ranking</label><span class="hint">Off: each rep sees their own progress and who\'s on top.</span></div>'
     + '<h4>Cement</h4><div class="sgrid">'+[0,1,2].map(i=>row("cement", i, "bag")).join("")+'</div><h4>Steel</h4><div class="sgrid">'+[0,1,2].map(i=>row("steel", i, "bundle")).join("")+'</div>'
-    + '<h4>What the Supervisor can approve alone</h4><div class="sgrid"><div class="fld"><label for="slC">Cement: up to ₹ a bag below the rate</label><input id="slC" data-slim="cement" type="number" min="0" step="0.5" value="'+L.cement+'"></div>'
-    + '<div class="fld"><label for="slS">Steel: up to ₹ a kg below the rate</label><input id="slS" data-slim="steel" type="number" min="0" step="0.05" value="'+L.steel+'"></div>'
+    + '<h4>What the Supervisor can approve alone</h4><div class="sgrid"><div class="fld"><label for="slC">Cement: up to ₹ a bag below the rate</label><input id="slC" data-slim="cement" type="number" min="0" step="any" value="'+L.cement+'"></div>'
+    + '<div class="fld"><label for="slS">Steel: up to ₹ a kg below the rate</label><input id="slS" data-slim="steel" type="number" min="0" step="any" value="'+L.steel+'"></div>'
     + '<div class="fld"><label for="slH">Remind the Owner after (hours waiting)</label><input id="slH" data-slim="escH" type="number" min="1" max="24" value="'+SET.escH+'"></div></div>'
     + '<p class="hint" style="margin:0">Anything lower goes to the Owner. Changes to targets, credit limits and dealer categories made by the Supervisor wait for the Owner\'s OK.</p></div>';
 }
@@ -5927,7 +5927,7 @@ function adjForm(L){
   const A = S.adj;
   return '<form class="upv" id="adjForm" autocomplete="off"><div class="head"><b>Adjustment for '+esc(L.name)+'</b></div><div class="payf">'
     + '<div class="fld"><label for="adjK">Type</label><select id="adjK">'+Object.keys(ADJK).map(k=>'<option value="'+k+'"'+(A.kind===k?' selected':'')+'>'+ADJK[k][0]+(ADJK[k][1]<0?' (lowers the balance)':' (adds to the balance)')+'</option>').join("")+'</select></div>'
-    + '<div class="fld"><label for="adjAmt">Amount (₹) <span class="req">*</span></label><input id="adjAmt" type="number" min="1" step="1" inputmode="numeric"></div>'
+    + '<div class="fld"><label for="adjAmt">Amount (₹) <span class="req">*</span></label><input id="adjAmt" type="number" min="1" step="any" inputmode="numeric"></div>'
     + '<div class="fld"><label for="adjD">Date</label><input id="adjD" type="date" value="'+TODAY+'" max="'+TODAY+'"></div>'
     + '<div class="fld"><label for="adjRef">Note or document no. <span class="req">*</span></label><input id="adjRef" placeholder="e.g. CN-104, 20 bags returned damaged"></div></div>'
     + '<div class="actions"><button class="btn primary" type="submit">Save adjustment</button><button class="btn" type="button" data-adjno>Cancel</button></div></form>';
@@ -6843,7 +6843,7 @@ function leavingPanel(){
 /* Settings for these controls */
 function controlSettings(){
   return '<div class="panel"><div><h3>Money controls</h3><p class="sub">Checks that protect money and make sure work is really done.</p></div><div class="sgrid">'
-    + '<div class="fld"><label for="cAdj">Adjustments need the Owner\'s OK above (₹)</label><input id="cAdj" type="number" min="0" step="100" inputmode="numeric" data-ctl="adjLim" value="'+(+SET.adjLim||0)+'"><span class="hint">0 means every one does.</span></div>'
+    + '<div class="fld"><label for="cAdj">Adjustments need the Owner\'s OK above (₹)</label><input id="cAdj" type="number" min="0" step="any" inputmode="numeric" data-ctl="adjLim" value="'+(+SET.adjLim||0)+'"><span class="hint">0 means every one does.</span></div>'
     + '<div class="fld"><label for="cHold">Hold incentive when bills are overdue (days)</label><input id="cHold" type="number" min="15" max="180" inputmode="numeric" data-ctl="holdDays" value="'+(+SET.holdDays||60)+'"></div>'
     + '<div class="fld"><label for="cMin">A visit is short under (minutes)</label><input id="cMin" type="number" min="1" max="30" inputmode="numeric" data-ctl="minVisit" value="'+(+SET.minVisit||5)+'"></div></div></div>';
 }
@@ -6979,8 +6979,8 @@ function paySettings(){
   if(!isOwner(me())) return "";
   const L = TEAM.filter(z=>z.role!=="admin" && !z.gone);
   return '<div class="panel"><div><h3>Salary and basic pay</h3><p class="sub">Basic is always paid. For reps (their own target) and the Supervisor (the team\'s target), the rest of the salary is cut by the shortfall. Accounts get their full salary, less leave and lates. Only you see this.</p></div>'
-    + '<div class="paylist">'+L.map(z=>{ const P = z.pay || {}; return '<div class="payline"><b>'+esc(z.name)+'<small>'+esc(roleName(z))+'</small></b><div class="fld"><label for="pg-'+z.id+'">Salary ₹</label><input id="pg-'+z.id+'" type="number" min="0" step="500" inputmode="numeric" data-pay="'+z.id+':gross" value="'+(P.gross||"")+'"></div>'
-      + '<div class="fld"><label for="pb-'+z.id+'">Basic ₹</label><input id="pb-'+z.id+'" type="number" min="0" step="500" inputmode="numeric" data-pay="'+z.id+':basic" value="'+(P.basic||"")+'"'+(z.role==="accounts"?' disabled title="Accounts have no target cut"':'')+'></div></div>'; }).join("")+'</div></div>';
+    + '<div class="paylist">'+L.map(z=>{ const P = z.pay || {}; return '<div class="payline"><b>'+esc(z.name)+'<small>'+esc(roleName(z))+'</small></b><div class="fld"><label for="pg-'+z.id+'">Salary ₹</label><input id="pg-'+z.id+'" type="number" min="0" step="any" inputmode="numeric" data-pay="'+z.id+':gross" value="'+(P.gross||"")+'"></div>'
+      + '<div class="fld"><label for="pb-'+z.id+'">Basic ₹</label><input id="pb-'+z.id+'" type="number" min="0" step="any" inputmode="numeric" data-pay="'+z.id+':basic" value="'+(P.basic||"")+'"'+(z.role==="accounts"?' disabled title="Accounts have no target cut"':'')+'></div></div>'; }).join("")+'</div></div>';
 }
 
 /* 14. The Monday review pack: one page per person, plus the Supervisor's 1:1 notes */
@@ -7377,7 +7377,7 @@ function goalSettings(){
   return '<div class="panel"><div><h3>Team goal</h3><p class="sub">One goal for the whole team this month, shown on everyone\'s home with a progress bar. Field and office win it together.</p></div><div class="sgrid">'
     + '<div class="fld"><label class="chk"><input type="checkbox" data-goal="on"'+(G.on?' checked':'')+'> Show a team goal</label></div>'
     + '<div class="fld"><label for="gK">Goal</label><select id="gK" data-goal="kind"><option value="bags"'+(G.kind==="bags"?' selected':'')+'>Cement bags dispatched</option><option value="coll"'+(G.kind==="coll"?' selected':'')+'>Money collected (₹)</option></select></div>'
-    + '<div class="fld"><label for="gT">Target</label><input id="gT" type="number" min="0" step="100" inputmode="numeric" data-goal="target" value="'+(G.target||"")+'"></div>'
+    + '<div class="fld"><label for="gT">Target</label><input id="gT" type="number" min="0" step="any" inputmode="numeric" data-goal="target" value="'+(G.target||"")+'"></div>'
     + '<div class="fld"><label for="gR">Reward</label><input id="gR" data-goal="reward" value="'+esc(G.reward||"")+'" placeholder="e.g. Team lunch"></div></div></div>';
 }
 
@@ -8137,7 +8137,7 @@ function awaySettings(){
   return '<div class="panel keep awayp"><div class="head"><h3>When you\'re away</h3>'+(on ? '<span class="st duty">On now</span>' : A.on && A.from > TODAY ? '<span class="st idle">From '+fdate(A.from)+'</span>' : '')+'</div>'
     + '<p class="hint" style="margin:0">For these dates '+esc(sup ? sup.name : "the Supervisor")+' approves what normally waits for you: balance changes and salary advances up to the limit, rates further below the posted rate, and counting office cash. He can\'t approve his own changes or his own advance; those still wait for you. When you\'re back, Home lists everything he decided, for you to look over.</p>'
     + '<div class="fgrid"><div class="fld"><label for="awFrom">From</label><input id="awFrom" type="date" value="'+esc(A.from||"")+'" min="'+TODAY+'"></div><div class="fld"><label for="awTo">To</label><input id="awTo" type="date" value="'+esc(A.to||"")+'" min="'+TODAY+'"></div>'
-    + '<div class="fld"><label for="awLim">Balance changes up to (₹)</label><input id="awLim" type="number" min="0" inputmode="numeric" value="'+(+A.lim||10000)+'"></div><div class="fld"><label for="awRate">Cement below rate, up to (₹ a bag)</label><input id="awRate" type="number" min="0" step="0.5" inputmode="decimal" value="'+((A.rate||{}).cement!=null ? A.rate.cement : SET.supLim.cement*2)+'"></div></div>'
+    + '<div class="fld"><label for="awLim">Balance changes up to (₹)</label><input id="awLim" type="number" min="0" inputmode="numeric" value="'+(+A.lim||10000)+'"></div><div class="fld"><label for="awRate">Cement below rate, up to (₹ a bag)</label><input id="awRate" type="number" min="0" step="any" inputmode="decimal" value="'+((A.rate||{}).cement!=null ? A.rate.cement : SET.supLim.cement*2)+'"></div></div>'
     + '<div class="actions"><button class="btn sm primary" type="button" data-awaysave>'+(A.on ? 'Save dates' : 'Hand over for these dates')+'</button>'+(A.on ? '<button class="btn sm" type="button" data-awayoff>I\'m back</button>' : '')+'</div></div>';
 }
 function awayBanner(u){
@@ -9623,7 +9623,7 @@ function advCard(u){
   const a = advOpen(u.id), F = S.advF, mx = advMax(u), mine = ADV.filter(z=>z.uid===u.id && advVis(z)).sort((x,y)=>y.d.localeCompare(x.d)||y.m-x.m);
   let body = "";
   if(F && !a){
-    body = '<div class="advform"><div class="fgrid"><div class="fld"><label for="advAmt">'+LX("Amount (₹)","रकम (₹)")+'</label><input id="advAmt" type="number" inputmode="numeric" min="500" step="500" max="'+mx+'" value="'+esc(F.amt||"")+'" placeholder="'+LX("Up to ","ज़्यादा से ज़्यादा ")+inr(mx)+'"></div>'
+    body = '<div class="advform"><div class="fgrid"><div class="fld"><label for="advAmt">'+LX("Amount (₹)","रकम (₹)")+'</label><input id="advAmt" type="number" inputmode="numeric" min="500" step="any" max="'+mx+'" value="'+esc(F.amt||"")+'" placeholder="'+LX("Up to ","ज़्यादा से ज़्यादा ")+inr(mx)+'"></div>'
       + '<div class="fld"><label for="advMon">'+LX("Pay back over","कितने महीने में लौटाएँ")+'</label><select id="advMon">'+[1,2,3].map(n=>'<option value="'+n+'"'+(+F.months===n?' selected':'')+'>'+LX(n+" month"+(n>1?"s":""), n+" महीने")+'</option>').join("")+'</select></div>'
       + '<div class="fld wide"><label for="advWhy">'+LX("What is it for?","किस लिए?")+'</label><input id="advWhy" value="'+esc(F.why||"")+'" placeholder="'+LX("e.g. Bike repair, medical, family function","जैसे बाइक की मरम्मत, इलाज, परिवार का कार्यक्रम")+'"></div></div>'
       + '<p class="hint" style="margin:0">'+LX("Up to half a month's salary ("+inr(mx)+"). It comes back in equal parts from your next salaries. Only you, the Owner and Accounts see it, and the Supervisor only if he decides it while the Owner is away.", "आधी महीने की तनख़्वाह ("+inr(mx)+") तक। अगली तनख़्वाहों से बराबर हिस्सों में कटेगा। इसे सिर्फ़ आप, मालिक और अकाउंट्स देखते हैं; मालिक के बाहर होने पर फ़ैसला करने वाले सुपरवाइज़र भी।")+'</p>'
