@@ -18,6 +18,10 @@ self.BUNIYAAD_CONFIG = {
   // Firebase console → Project settings → Cloud Messaging → Web Push certificates → "Generate key pair". Copy the key here.
   vapidKey: "BGTD0m9mAc5kafHRb2QT5ZCO8wTc0elSgXF9VBINn9RaiNKnn6lQGXOmvxxVPW5YHre95eaRT6FUkVCpJND0q0U",
 
+  // Google Maps for the Coverage and My visits maps (Google Cloud → APIs & Services → Credentials). Limited to this website
+  // and the Maps JavaScript API, so it is safe to show here. Remove it to go back to the plain map.
+  mapsKey: "AIzaSyAtTSN9lGVhO8RtWiwWsMDYxIxE6Uv4XZc",
+
   // How far back each phone loads attendance, visits, selfies and location records (older ones stay in the database).
   daysStaff: 120,
   daysOthers: 70
