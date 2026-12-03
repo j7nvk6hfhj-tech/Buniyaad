@@ -1088,6 +1088,38 @@ button.hchip:hover{filter:brightness(.97)}
 .lpr[role=button]{cursor:pointer;border-radius:10px}
 .lpr[role=button]:hover{background:var(--surface-2,#F6F1EA)}
 .lpk2 .lpr > em{font-weight:600}
+.cvchips{display:grid;gap:8px}
+.chiprow{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.chiprow::-webkit-scrollbar{display:none}
+.fchip{appearance:none;flex:none;display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);border-radius:99px;padding:7px 13px;font:500 13.5px var(--f-body);cursor:pointer;white-space:nowrap}
+.fchip i{width:10px;height:10px;border-radius:50%;flex:none}
+.fchip b{font-weight:700}
+.fchip[aria-pressed="true"]{background:var(--graphite);border-color:var(--graphite);color:var(--on-graphite)}
+.fchip.ty[aria-pressed="false"]{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line-2)}
+.fchip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cvmap.gmwrap{position:relative;background:#E8E4DE}
+.cvmap.gmwrap > svg{display:none}
+.gmslot,.gmcanvas{position:absolute;inset:0;overflow:hidden;border-radius:inherit}
+.gmload{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:13px}
+.gmall{appearance:none;margin:10px;border:0;border-radius:2px;background:#fff;color:#222;font:500 14px Roboto,Arial,sans-serif;padding:0 14px;height:40px;box-shadow:rgba(0,0,0,.3) 0 1px 4px -1px;cursor:pointer}
+.gmall:hover{background:#ebebeb}
+.gmhi,.gmlo{position:absolute;left:0;top:0}
+.gmpin{position:absolute;transform:translate(-50%,-50%);appearance:none;border:0;background:none;padding:7px;margin:0;cursor:pointer;line-height:0}
+.cvmap .gmpin svg{display:block;width:18px;height:18px;overflow:visible;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.45));transition:transform .12s;cursor:pointer}
+.cvmap .gmpin.sel svg{transform:scale(1.5)}
+.gmpin.mydim{opacity:.25}
+.gmpin:focus-visible{outline:2px solid #111;border-radius:50%}
+.gmcell{position:absolute;box-sizing:border-box;border:1px solid rgba(42,42,45,.16)}
+.gmcell.covered{background:rgba(77,122,94,.28)}
+.gmcell.neglected{background:rgba(169,67,61,.30)}
+.gmcell.unexplored{background:repeating-linear-gradient(45deg,rgba(95,91,86,.30) 0 1.5px,transparent 1.5px 7px)}
+.gmcell.ov{border:2px dashed #2A2A2D}
+.gmcell.sel{border:3px solid #111}
+.gmcell.dim{opacity:.12}
+.gmheat{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(rgba(169,67,61,.42),rgba(169,67,61,.14) 60%,rgba(169,67,61,0) 72%)}
+.gmoffice{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center}
+.gmoffice span{width:15px;height:15px;border-radius:4px;background:var(--graphite);border:2px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.gmoffice b{position:absolute;top:-19px;font:600 11px var(--f-body);color:#111;text-shadow:0 0 3px #fff,0 0 3px #fff;white-space:nowrap}
 .jmp{cursor:pointer;border-radius:12px;transition:background .15s}
 .jmp:hover{background:color-mix(in srgb,var(--surface-2,#F6F1EA) 70%,transparent)}
 .jmp:focus-visible{outline:2px solid var(--brand,#B5372A);outline-offset:2px}
@@ -2840,8 +2872,6 @@ function adminCoverage0(){
   const sel = (id, opts, cur) => '<select id="'+id+'">'+opts.map(([v,l])=>'<option value="'+v+'"'+(v===cur?" selected":"")+'>'+l+'</option>').join("")+'</select>';
   const filters = '<div class="filters cvf">'
     + '<div class="fld"><label for="cvPeriod">Period</label>'+sel("cvPeriod", [["week","Last 7 days"],["month","This month"],["3m","Last 3 months"]], C.period)+'</div>'
-    + '<div class="fld"><label for="cvWho">Rep</label>'+sel("cvWho", [["all","Everyone"]].concat(reps().map(p=>[p.id, esc(p.name)])), C.who)+'</div>'
-    + '<div class="fld"><label>Show</label><div class="kindseg">'+[["dealer","Dealers"],["site","Sites"],["once","One-time"],["mine",LX("Owner's customers","मालिक के ग्राहक")]].map(([k,l])=>'<label><input type="checkbox" data-cvt="'+k+'"'+(C.types[k]!==false?" checked":"")+'>'+l+'</label>').join("")+'</div></div>'
     + '<div class="fld"><label>View</label><div class="kindseg" role="radiogroup" aria-label="Map view">'+[["pins","Pins"],["heat","Heat"]].map(([k,l])=>'<label><input type="radio" name="cvView" value="'+k+'"'+(C.view===k?" checked":"")+'>'+l+'</label>').join("")+'</div></div>'
     + '<div class="fld"><label>Orders</label><div class="kindseg"><label><input type="checkbox" id="cvOrd"'+(C.orders?" checked":"")+'>Only places with orders</label></div></div></div>';
   const legend = '<div class="legend cvleg">'
@@ -2860,7 +2890,7 @@ function adminCoverage0(){
   return '<section class="view"><div class="head"><div><h2>Coverage map</h2><p class="sub">Every dealer, site and one-time visit, coloured by rep. The map is split into 1 km squares: covered (visited in the period), neglected (places saved there but no visit), and unexplored (empty gaps with the team\'s places on three or more sides). Hollow pins had no visit in the period.</p></div></div>'
     + '<div class="kpis">'+kpi("cv","covered","Covered",n("covered"),"squares visited")+kpi("cv","neglected","Neglected",n("neglected"),"places, no visit",n("neglected"))+kpi("cv","unexplored","Unexplored",n("unexplored"),"empty gaps in your areas")+kpi("cv","overlap","Overlap",n("overlap"),"squares 2+ reps visit")+'</div>'
     + kfNote("cv", {covered:"covered squares", neglected:"neglected squares", unexplored:"unexplored squares", overlap:"squares two or more reps visit"})
-    + filters
+    + filters + cvChips(C)
     + '<div class="cvwrap"><div class="cvmap'+(S.cvNoTiles?' plain':'')+'">'+svg
     + '<div class="cvz"><button type="button" data-cvz="in" aria-label="Zoom in">+</button><button type="button" data-cvz="out" aria-label="Zoom out">−</button><button type="button" data-cvz="fit" aria-label="Show the whole area" style="font-size:12px">All</button></div>'
     + '<div class="cvattr">'+(S.cvNoTiles ? 'Street map not available in this preview' : '© OpenStreetMap contributors')+'</div></div>'
@@ -7757,7 +7787,7 @@ function nvPanel(D){
       + (L.length > 5 ? '<button class="linkbtn" type="button" data-nvall>'+(all ? 'Show fewer' : 'Show all '+L.length)+'</button>' : '') : '<p class="ok" style="margin:0">Every dealer has had a visit in this period.</p>')
     + '</div>';
 }
-function adminCoverage(){ const h = adminCoverage0(), i = h.indexOf('<div class="cvwrap">'); return i > 0 ? h.slice(0, i) + nvPanel(cvData()) + h.slice(i) : h; }
+function adminCoverage(){ const h = gmSwap(adminCoverage0()), i = h.indexOf('<div class="cvchips">') > 0 ? h.indexOf('<div class="cvchips">') : h.indexOf('<div class="cvwrap">'); return i > 0 ? h.slice(0, i) + nvPanel(cvData()) + h.slice(i) : h; }
 document.addEventListener("input", ev=>{ if(ev.target.id!=="mvq") return; S.mvq = ev.target.value; const pos = ev.target.selectionStart; render(); const f = $("mvq"); if(f){ f.focus(); try{ f.setSelectionRange(pos, pos); }catch(_){} } });
 document.addEventListener("click", ev=>{
   const t = ev.target.closest("[data-mvopen],[data-mvclose],[data-mvin],[data-nvall]"); if(!t) return;
@@ -7944,7 +7974,7 @@ function myVisitsView(){
   return '<section class="view"><div class="head"><div><h2>'+LX("My visits","मेरी विज़िट")+'</h2><p class="sub">'+LX("Everyone you go to meet: the team's dealers and sites, your own customers, and people in categories only you can see. Make lists and visit everyone on each list at least once a month. Your check-ins here mark a dealer as visited; they don't count towards anyone's score or target.","आप जिनसे भी मिलने जाते हैं: टीम के डीलर और साइट, आपके अपने ग्राहक, और वे लोग जिनकी कैटेगरी सिर्फ़ आप देखते हैं। लिस्ट बनाएँ और हर लिस्ट में हर किसी से महीने में कम से कम एक बार मिलें। यहाँ का चेक-इन डीलर को विज़िट हुआ दिखाता है; यह किसी के स्कोर या टारगेट में नहीं गिना जाता।")+'</p></div>'
     + (own ? '<div class="actions"><button class="btn primary" type="button" data-myform="new">+ '+LX("Add your own customer","अपना ग्राहक जोड़ें")+'</button><button class="btn" type="button" data-mycats>'+LX("Categories","कैटेगरी")+'</button></div>' : '')+'</div>'
     + nearBtn() + chips + (own ? myForm(M) + myCats(M) : '') + head
-    + hlSel + '<div class="cvwrap">'+myMap(M, M.sel)+'<div class="cvside">'+myInfo(M)+myLegend()+'</div></div>' + people
+    + hlSel + '<div class="cvwrap">'+gmSwap(myMap(M, M.sel))+'<div class="cvside">'+myInfo(M)+myLegend()+'</div></div>' + people
     + '<p class="hint">'+LX(mine+" of your own customers · "+DEALERS.filter(x=>dealerVisible(x)&&!x.gone).length+" team dealers and sites", "आपके अपने "+mine+" ग्राहक · टीम के "+DEALERS.filter(x=>dealerVisible(x)&&!x.gone).length+" डीलर और साइट")+'</p></section>';
 }
 function myAddPanel(M, L){
@@ -9972,6 +10002,117 @@ function goRule(rule){
 }
 try{ if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e=>{ const d = e.data || {};
   if(d.messageType==="notification-clicked" || d.type==="notification-clicked"){ const r = (d.data && d.data.rule) || d.rule || ""; setTimeout(()=>goRule(r), 400); } }); }catch(_){}
+
+/* ===== Map filters as chips, right above the map (3 Dec 2026) ===== */
+function cvChips(C){
+  const on = k => C.types[k]!==false, ty = [["dealer","Dealers"],["site","Sites"],["once","One-time visits"],["mine",LX("Owner's customers","मालिक के ग्राहक")]];
+  return '<div class="cvchips"><div class="chiprow" role="group" aria-label="'+LX("Show pins for","किसके पिन")+'">'
+    + '<button type="button" class="fchip" data-cvrep="all" aria-pressed="'+(C.who==="all")+'">'+LX("All reps","सभी रिप")+'</button>'
+    + reps().map(p=>'<button type="button" class="fchip" data-cvrep="'+p.id+'" aria-pressed="'+(C.who===p.id)+'"><i style="background:'+repColor(p.id)+'"></i>'+esc(p.name)+'</button>').join("")
+    + '</div><div class="chiprow" role="group" aria-label="'+LX("Kinds of places","जगहों के प्रकार")+'">'
+    + ty.map(([k,l])=>'<button type="button" class="fchip ty" data-cvtype="'+k+'" aria-pressed="'+on(k)+'">'+(on(k)?'<b aria-hidden="true">✓</b>':'')+l+'</button>').join("")
+    + '</div></div>';
+}
+document.addEventListener("click", e=>{ const t = e.target.closest && e.target.closest("[data-cvrep],[data-cvtype]"); if(!t || !S.cv) return;
+  if(t.dataset.cvrep){ S.cv.who = t.dataset.cvrep; S.cvSel = null; }
+  else { const k = t.dataset.cvtype; S.cv.types[k] = S.cv.types[k]===false; S.cvSel = null; }
+  if(typeof GM!=="undefined") GM.vb = null; render(); });
+
+/* ===== Google Maps (3 Dec 2026) =====
+   With a key in firebase-config.js (mapsKey), the Coverage and My visits maps show on Google Maps. The page still
+   draws its own map (kept hidden); the pins, squares and heat spots are read from it and laid over one Google map that
+   lives for the whole session, so each app opening costs at most one map load. No key, or Google fails: the old map. */
+const GMKEY = () => { try{ return String((window.BUNIYAAD_CONFIG||{}).mapsKey || "").trim(); }catch(_){ return ""; } };
+const GM = {state:"", el:null, map:null, ov:null, vb:null, feats:null, sig:""};
+const gmOn = () => !!GMKEY() && GM.state!=="failed";
+const unmx = X => X/(TS*Math.pow(2,MZ))*360-180;
+const unmy = Y => Math.atan(Math.sinh(Math.PI*(1-2*Y/(TS*Math.pow(2,MZ)))))*180/Math.PI;
+function gmLoad(){
+  if(GM.state) return; GM.state = "loading";
+  const fail = () => { if(GM.state==="failed") return; GM.state = "failed"; try{ render(); }catch(_){} };
+  window.gm_authFailure = () => { GM.authErr = true; fail(); };
+  window.__gmReady = () => { if(GM.state==="failed") return; GM.state = "ready"; try{ render(); }catch(_){} };
+  const sc = document.createElement("script"); sc.async = true; sc.onerror = fail;
+  sc.src = "https://maps.googleapis.com/maps/api/js?key="+encodeURIComponent(GMKEY())+"&v=weekly&loading=async&callback=__gmReady";
+  document.head.appendChild(sc);
+  setTimeout(()=>{ if(GM.state==="loading") fail(); }, 20000);
+}
+const GM_RE = /<div class="cvmap(?: plain)?">(<svg id="cvSvg"[\s\S]*?<\/svg>)<div class="cvz">[\s\S]*?<\/div><div class="cvattr">[\s\S]*?<\/div><\/div>/;
+function gmSwap(html){
+  if(!gmOn()) return html;
+  return html.replace(GM_RE, (m, svg) => { const h = +((svg.match(/style="height:(\d+)px"/)||[])[1]) || 420, kind = /data-vb="myVB"/.test(svg) ? "my" : "cv";
+    svg = svg.replace(/<g class="cvtiles">[\s\S]*?<\/g>/, '<g class="cvtiles"></g>');   // the hidden drawing needs no street tiles
+    return '<div class="cvmap gmwrap" style="height:'+Math.max(320, h)+'px">'+svg+'<div class="gmslot" data-gmslot="'+kind+'"></div>'
+      + (GM.state!=="ready" ? '<div class="gmload">'+LX("Loading Google map…","Google नक्शा खुल रहा है…")+'</div>' : '')+'</div>'; });
+}
+/* what the hidden drawing holds: pins, squares, heat spots, and the area it is showing */
+function gmRead(svg){
+  const num = (el, a) => +el.getAttribute(a), P = (X, Y) => ({lat:unmy(Y), lng:unmx(X)}), F = {pins:[], cells:[], heat:[]};
+  const vb = svg.getAttribute("viewBox").split(" ").map(Number); F.vb = vb.map(v=>v.toFixed(0)).join(" ");
+  F.box = {n:unmy(vb[1]), s:unmy(vb[1]+vb[3]), w:unmx(vb[0]), e:unmx(vb[0]+vb[2])};
+  svg.querySelectorAll("rect[data-cvcell]").forEach(r=>{ const x = num(r,"x"), y = num(r,"y"), w = num(r,"width"), h = num(r,"height");
+    F.cells.push({k:r.dataset.cvcell, cls:r.getAttribute("class")||"", n:unmy(y), s:unmy(y+h), w:unmx(x), e:unmx(x+w), t:(r.querySelector("title")||{}).textContent||""}); });
+  svg.querySelectorAll("circle.ht").forEach(c=>F.heat.push(P(num(c,"cx"), num(c,"cy"))));
+  svg.querySelectorAll("g.pin[data-cvpin]").forEach(g=>{
+    const sh = [...g.children].find(c=>c.tagName!=="title" && !c.classList.contains("halo") && c.getAttribute("fill")!=="transparent"); if(!sh) return;
+    let X, Y, kind = "dot";
+    if(sh.tagName==="circle"){ X = num(sh,"cx"); Y = num(sh,"cy"); }
+    else if(sh.tagName==="rect"){ X = num(sh,"x")+num(sh,"width")/2; Y = num(sh,"y")+num(sh,"height")/2; kind = "site"; }
+    else { const n = (sh.getAttribute("d")||"").match(/-?\d+(\.\d+)?/g).map(Number), xs = n.filter((_,i)=>i%2===0), ys = n.filter((_,i)=>i%2===1);
+      X = (Math.min(...xs)+Math.max(...xs))/2; Y = (Math.min(...ys)+Math.max(...ys))/2; kind = n.length > 10 ? "star" : "once"; }
+    const fill = sh.getAttribute("fill")||"#333", stroke = sh.getAttribute("stroke")||"#fff";
+    F.pins.push({id:g.dataset.cvpin, ...P(X, Y), kind, fill, stroke, sel:g.classList.contains("sel"), dim:g.classList.contains("mydim"), t:(g.querySelector("title")||{}).textContent||""});
+  });
+  return F;
+}
+const GM_SHAPE = {dot:'<circle cx="9" cy="9" r="6.5"/>', site:'<rect x="2.5" y="2.5" width="13" height="13" rx="2.5"/>', once:'<path d="M9 0.8 17.2 9 9 17.2 0.8 9Z"/>',
+  star:'<path d="M9 0.6 11.2 6.4 17.4 6.6 12.5 10.4 14.3 16.4 9 12.9 3.7 16.4 5.5 10.4 0.6 6.6 6.8 6.4Z"/>'};
+function gmPinHtml(p){ const hollow = String(p.fill).toUpperCase()==="#FFFFFF";
+  return '<button type="button" class="gmpin'+(p.sel?' sel':'')+(p.dim?' mydim':'')+'" data-cvpin="'+esc(p.id)+'" aria-label="'+esc(p.t)+'" title="'+esc(p.t)+'"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><g fill="'+esc(p.fill)+'" stroke="'+esc(p.stroke)+'" stroke-width="'+(hollow?2.6:1.6)+'">'+GM_SHAPE[p.kind]+'</g></svg></button>'; }
+function gmOverlayClass(){
+  const g = google.maps;
+  return class extends g.OverlayView {
+    constructor(){ super(); this.F = {pins:[], cells:[], heat:[]}; this.lo = document.createElement("div"); this.hi = document.createElement("div"); this.lo.className = "gmlo"; this.hi.className = "gmhi"; }
+    onAdd(){ this.getPanes().overlayLayer.appendChild(this.lo); this.getPanes().overlayMouseTarget.appendChild(this.hi); }
+    onRemove(){ this.lo.remove(); this.hi.remove(); }
+    set(F){ this.F = F;
+      this.lo.innerHTML = F.cells.map(c=>'<div class="gmcell '+esc(c.cls.replace(/\bcc\b/,""))+'"></div>').join("") + F.heat.map(()=>'<div class="gmheat"></div>').join("")
+        + '<div class="gmoffice" title="Dhaam office"><span></span><b>'+LX("Office","ऑफ़िस")+'</b></div>';
+      this.hi.innerHTML = F.pins.map(gmPinHtml).join("");
+      this.hi.querySelectorAll(".gmpin").forEach(b=>g.OverlayView.preventMapHitsAndGesturesFrom(b));
+      this.draw(); }
+    draw(){ const pr = this.getProjection(); if(!pr) return; const px = (lat, lng) => pr.fromLatLngToDivPixel(new g.LatLng(lat, lng)), F = this.F;
+      const cs = this.lo.children; let i = 0;
+      F.cells.forEach(c=>{ const a = px(c.n, c.w), b = px(c.s, c.e), d = cs[i++]; Object.assign(d.style, {left:a.x+"px", top:a.y+"px", width:Math.max(1,b.x-a.x)+"px", height:Math.max(1,b.y-a.y)+"px"}); });
+      const m = px(OFFICE.lat, OFFICE.lng), m2 = px(OFFICE.lat, OFFICE.lng+0.0078), R = Math.abs(m2.x-m.x);   // 750 m
+      F.heat.forEach(h=>{ const p = px(h.lat, h.lng), d = cs[i++]; Object.assign(d.style, {left:p.x+"px", top:p.y+"px", width:2*R+"px", height:2*R+"px"}); });
+      const o = cs[i]; if(o) Object.assign(o.style, {left:m.x+"px", top:m.y+"px"});
+      [...this.hi.children].forEach((b, j)=>{ const p = F.pins[j], q = px(p.lat, p.lng); b.style.left = q.x+"px"; b.style.top = q.y+"px"; });
+    }
+  };
+}
+function gmMount(){
+  const slot = document.querySelector("[data-gmslot]"); if(!slot || !gmOn()) return;
+  if(GM.state!=="ready"){ gmLoad(); return; }
+  const g = window.google && google.maps; if(!g || !g.Map){ GM.state = "failed"; render(); return; }
+  if(!GM.el){ GM.el = document.createElement("div"); GM.el.className = "gmcanvas"; GM.el.setAttribute("data-noh", ""); GM.el.setAttribute("data-nolk", ""); }
+  if(GM.el.parentNode!==slot) slot.appendChild(GM.el);
+  if(!GM.map){
+    GM.map = new g.Map(GM.el, {center:OFFICE, zoom:12, gestureHandling:"cooperative", clickableIcons:false, streetViewControl:false, fullscreenControl:true,
+      mapTypeControl:true, mapTypeControlOptions:{position:g.ControlPosition.TOP_LEFT, mapTypeIds:["roadmap","hybrid"]},
+      styles:[{featureType:"poi.business", stylers:[{visibility:"off"}]}, {featureType:"poi.attraction", stylers:[{visibility:"off"}]}]});
+    const OV = gmOverlayClass(); GM.ov = new OV(); GM.ov.setMap(GM.map);
+    const all = document.createElement("button"); all.type = "button"; all.className = "gmall"; all.dataset.cvz = "fit"; all.textContent = LX("Show all", "सब दिखाएँ");
+    all.setAttribute("aria-label", LX("Show the whole area", "पूरा इलाका दिखाएँ")); GM.map.controls[g.ControlPosition.RIGHT_TOP].push(all);
+    GM.map.addListener("click", e=>{ const F = GM.feats; if(!F || !e.latLng) return; const lat = e.latLng.lat(), lng = e.latLng.lng();
+      const c = F.cells.find(c=>lat<=c.n && lat>=c.s && lng>=c.w && lng<=c.e); if(!c) return; const id = "c:"+c.k; S.cvSel = S.cvSel===id ? null : id; render(); });
+  }
+  const svg = slot.parentNode.querySelector("svg#cvSvg"); if(!svg) return;
+  const F = gmRead(svg), sig = JSON.stringify([F.pins, F.cells.map(c=>c.k+c.cls), F.heat.length]);
+  GM.feats = F;
+  if(sig!==GM.sig){ GM.sig = sig; GM.ov.set(F); }
+  if(F.vb!==GM.vb){ GM.vb = F.vb; GM.map.fitBounds({north:F.box.n, south:F.box.s, east:F.box.e, west:F.box.w}, 8); }
+}
 let LNK = null;
 function lnkIndex(){
   const key = S.as+"|"+S.lang+"|"+DEALERS.length+"|"+TEAM.length+"|"+DEALERS.reduce((t,x)=>t+String(x.name||"").length+(dealerVisible(x)?1:0),0)+"|"+TEAM.reduce((t,p)=>t+String(p.name||"").length+(p.gone?1:0),0);
@@ -9984,7 +10125,7 @@ function lnkIndex(){
   const names = [...m.keys()].sort((a,b)=>b.length-a.length).map(n=>n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   return LNK = {key, m, re: names.length ? new RegExp("(^|[^\\p{L}\\p{M}\\p{N}])("+names.join("|")+")(?![\\p{L}\\p{M}\\p{N}])", "gu") : null};
 }
-const LNK_SKIP = "button,a,label,select,option,textarea,input,summary,script,style,svg,canvas,.lpgt,[data-nolk],.fld,[contenteditable],.pvbar,.pvonly,.cvmap,.cvwrap,.mapbox,[data-map],.push";
+const LNK_SKIP = "button,a,label,select,option,textarea,input,summary,script,style,svg,canvas,.lpgt,.gmcanvas,[data-nolk],.fld,[contenteditable],.pvbar,.pvonly,.cvmap,.cvwrap,.mapbox,[data-map],.push";
 function linkNames(root){
   if(!root || S.login || !S.as) return;
   const L = lnkIndex(); if(!L.re) return;
@@ -10048,6 +10189,7 @@ function renderNow0(){
   renderReads();
   translate();
   try{ linkNames($("main")); }catch(e){ console.warn("links", e); }
+  try{ gmMount(); }catch(e){ console.warn("map", e); }
   if(S.goPend && S.as && !S.login){ const r = S.goPend; S.goPend = null; setTimeout(()=>goRule(r), 0); }
   renderPv();
   checkWins();
@@ -10365,7 +10507,7 @@ document.addEventListener("click", e=>{
     DEALERS.push(x); ev.kept = x.id; render(); toast(ev.name+" is now a site on "+p2.name+"'s list, pinned where the visit was."); return; }
   if(t.hasAttribute("data-goonce")){ S.tab.admin = "once"; S.kf.ot = ""; render(); window.scrollTo(0,0); return; }
   if(t.hasAttribute("data-cvclose")){ S.cvSel = null; render(); return; }
-  if(t.dataset.cvz){ const svg = $("cvSvg"), K = (svg && svg.dataset.vb) || "cvVB"; if(t.dataset.cvz==="fit"){ S[K] = null; render(); return; }
+  if(t.dataset.cvz){ const svg = $("cvSvg"), K = (svg && svg.dataset.vb) || "cvVB"; if(t.dataset.cvz==="fit"){ S[K] = null; GM.vb = null; render(); return; }
     const v = svg.getAttribute("viewBox").split(" ").map(Number), k = t.dataset.cvz==="in" ? .6 : 1/.6;
     if(k>1 && v[2]>9000) return; if(k<1 && v[2]<120) return;
     S[K] = [v[0]+v[2]/2-v[2]*k/2, v[1]+v[3]/2-v[3]*k/2, v[2]*k, v[3]*k]; render(); return; }
