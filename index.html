@@ -5168,6 +5168,7 @@ function notifPanel(){
 }
 function notifCard(){
   if(S.notifOn || S.notifHide) return "";
+  try{ const h = +localStorage.getItem("bnyNotifHide") || 0; if(h && Date.now() - h < 3*864e5) return ""; }catch(_){}
   return '<div class="instcard"><div class="r"><b>Turn on notifications</b><button class="btn sm" type="button" data-nothide>Not now</button></div><span class="hint">Get the 8 PM reminder, audit requests and order approvals on your phone, even when the app is closed.</span><div class="actions"><button class="btn sm primary" type="button" data-notifon>Turn on</button></div></div>';
 }
 
@@ -10180,6 +10181,7 @@ function renderNow0(){
   if(admin && cur==="live") html = homeGrid(u, html);
   $("main").innerHTML = ((sub || top) ? html.replace('<section class="view">', '<section class="view">'+sub+top) : html) + (S.kd ? kudosSheet() : "") + (S.rview ? rviewSheet() : "") + (S.surv && SURV.find(z=>z.id===S.surv.id) ? survForm(SURV.find(z=>z.id===S.surv.id), S.surv.mode) : "");
   if(S.dpg) $("main").insertAdjacentHTML("beforeend", dpgSheet()); else if(S.ppg) $("main").insertAdjacentHTML("beforeend", ppgSheet());
+  if(["day","live","home"].includes(cur)){ const nc = notifCard(), v = nc && $("main").querySelector("section.view"); if(v){ const hd = v.querySelector(":scope > .head"); if(hd) hd.insertAdjacentHTML("afterend", nc); else v.insertAdjacentHTML("afterbegin", nc); } }
   collapsify($("main"), cur); if(admin && cur==="settings") setSections();
   const sn = document.querySelector(".subnav"), sa = sn && sn.querySelector('[aria-selected="true"]');
   if(sn && sa && sn.scrollWidth > sn.clientWidth) sn.scrollLeft = Math.max(0, sa.offsetLeft - sn.clientWidth/2 + sa.offsetWidth/2);
@@ -10412,7 +10414,7 @@ document.addEventListener("click", e=>{
   if(t.hasAttribute("data-insthide")){ S.installHide = true; render(); return; }
   if(t.hasAttribute("data-install")){ S.help = "install"; S.hq = ""; render(); toast("On a phone, this opens the install prompt. Steps are below for reference."); return; }
   if(t.hasAttribute("data-notifon")){ if(S.notifOn){ S.umenu = false; userMenu(); toast("Notifications are already on for this phone."); return; } S.umenu = false; S.notifOn = true; render(); toast("Notifications on for this phone."); notify("home", [S.as], "Notifications are on", "You'll get reminders and updates from the office here."); return; }
-  if(t.hasAttribute("data-nothide")){ S.notifHide = true; render(); return; }
+  if(t.hasAttribute("data-nothide")){ S.notifHide = true; try{ localStorage.setItem("bnyNotifHide", String(Date.now())); }catch(_){} render(); return; }
   if(t.hasAttribute("data-ntest")){ const was = NOTIF.home; NOTIF.home = true; notify("home", [S.as], "Test notification", "This is how notifications from Dhaam Buniyaad look on your phone."); NOTIF.home = was; return; }
   if(t.dataset.otime){ S.oTime = t.dataset.otime; render(); const f = $("oTimeIn"); if(f) f.focus(); return; }
   if(t.hasAttribute("data-otno")){ S.oTime = null; render(); return; }
