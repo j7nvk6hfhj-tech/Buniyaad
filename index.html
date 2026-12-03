@@ -2847,7 +2847,7 @@ function adminCoverage0(){
   if(!S.cvNoTiles){ const tx0 = Math.floor(X0/TS)-1, tx1 = Math.floor(X1/TS)+1, ty0 = Math.floor(Y0/TS)-3, ty1 = Math.floor(Y1/TS)+3;
     for(let x=tx0; x<=tx1; x++) for(let y=ty0; y<=ty1; y++) tiles += '<image href="https://tile.openstreetmap.org/'+MZ+'/'+x+'/'+y+'.png" x="'+x*TS+'" y="'+y*TS+'" width="'+TS+'" height="'+TS+'"/>'; }
   const cellR = c => { const x = mx(D.box.lng0+c.c*CELL.lng), x2 = mx(D.box.lng0+(c.c+1)*CELL.lng), y = my(D.box.lat0+(c.r+1)*CELL.lat), y2 = my(D.box.lat0+c.r*CELL.lat); return [x, y, x2-x, y2-y]; };
-  const grid = C.view==="heat" ? "" : D.cells.map(c=>{ const [x,y,ww,hh] = cellR(c), dim = f && !(f==="overlap" ? c.overlap : c.s===f);
+  const grid = C.view==="heat" || !C.squares ? "" : D.cells.map(c=>{ const [x,y,ww,hh] = cellR(c), dim = f && !(f==="overlap" ? c.overlap : c.s===f);
     return '<rect class="cc '+c.s+(c.overlap?' ov':'')+(dim?' dim':'')+(S.cvSel==="c:"+c.k?' sel':'')+'" data-cvcell="'+c.k+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+ww.toFixed(1)+'" height="'+hh.toFixed(1)+'"><title>'+LX(CVS[c.s], CVSH[c.s])+' · '+esc(c.name)+'</title></rect>'; }).join("");
   const heat = C.view!=="heat" ? "" : D.visits.map(v=>'<circle class="ht" cx="'+mx(v.g.lng).toFixed(1)+'" cy="'+my(v.g.lat).toFixed(1)+'" r="'+(0.75*60.6).toFixed(1)+'"/>').join("");
   const r = 6.5*u;
@@ -2872,13 +2872,13 @@ function adminCoverage0(){
   const sel = (id, opts, cur) => '<select id="'+id+'">'+opts.map(([v,l])=>'<option value="'+v+'"'+(v===cur?" selected":"")+'>'+l+'</option>').join("")+'</select>';
   const filters = '<div class="filters cvf">'
     + '<div class="fld"><label for="cvPeriod">Period</label>'+sel("cvPeriod", [["week","Last 7 days"],["month","This month"],["3m","Last 3 months"]], C.period)+'</div>'
-    + '<div class="fld"><label>View</label><div class="kindseg" role="radiogroup" aria-label="Map view">'+[["pins","Pins"],["heat","Heat"]].map(([k,l])=>'<label><input type="radio" name="cvView" value="'+k+'"'+(C.view===k?" checked":"")+'>'+l+'</label>').join("")+'</div></div>'
+    + '<div class="fld"><label>View</label><div class="kindseg" role="radiogroup" aria-label="Map view">'+[["pins","Pins"],["heat","Heat"]].map(([k,l])=>'<label><input type="radio" name="cvView" value="'+k+'"'+(C.view===k?" checked":"")+'>'+l+'</label>').join("")+'<label title="1 km squares: covered, neglected, unexplored"><input type="checkbox" id="cvSq"'+(C.squares?" checked":"")+(C.view==="heat"?" disabled":"")+'>'+LX("Squares","चौकोर")+'</label>'+'</div></div>'
     + '<div class="fld"><label>Orders</label><div class="kindseg"><label><input type="checkbox" id="cvOrd"'+(C.orders?" checked":"")+'>Only places with orders</label></div></div></div>';
   const legend = '<div class="legend cvleg">'
     + '<span><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5" fill="var(--ink)"/></svg>Dealer</span><span><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="1" width="10" height="10" rx="2" fill="var(--ink)"/></svg>Site</span><span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0L12 6L6 12L0 6Z" fill="var(--ink)"/></svg>One-time</span><span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0.4L7.4 4.2L11.6 4.3L8.3 6.8L9.5 11L6 8.6L2.5 11L3.7 6.8L0.4 4.3L4.6 4.2Z" fill="#C28A16"/></svg>'+LX("Owner's customer","मालिक के ग्राहक")+'</span><span><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" fill="#fff" stroke="var(--ink)" stroke-width="2"/></svg>No visit in period</span>'
     + reps().map(p=>'<span><i style="background:'+repColor(p.id)+';border-radius:50%"></i>'+esc(p.name)+'</span>').join("")
     + (C.view==="heat" ? '<span><i style="background:radial-gradient(#A9433D,rgba(169,67,61,.15))"></i>More visits</span>'
-      : '<span><i class="sw covered"></i>Covered</span><span><i class="sw neglected"></i>Neglected</span><span><i class="sw unexplored"></i>Unexplored</span><span><i class="sw ov"></i>2+ reps</span>')+'</div>';
+      : C.squares ? '<span><i class="sw covered"></i>Covered</span><span><i class="sw neglected"></i>Neglected</span><span><i class="sw unexplored"></i>Unexplored</span><span><i class="sw ov"></i>2+ reps</span>' : '')+'</div>';
   const LT = {neglected:["Neglected squares","Dealers or sites here, but no visit in this period. Start here."], covered:["Covered squares","Visited in this period."], unexplored:["Unexplored squares","Empty gaps with places the team works on three or more sides. Worth sending someone to look for new dealers."], overlap:["Squares two or more reps visit","Reps crowding the same area. Check whether their areas should be split."]};
   const lf = f || "neglected", rows = D.cells.filter(c=>lf==="overlap" ? c.overlap : c.s===lf)
     .sort((a,b)=> lf==="neglected" ? b.places.length-a.places.length : lf==="unexplored" ? a.name.localeCompare(b.name) : b.visits-a.visits);
@@ -10522,7 +10522,7 @@ document.addEventListener("click", e=>{
     const v = svg.getAttribute("viewBox").split(" ").map(Number), k = t.dataset.cvz==="in" ? .6 : 1/.6;
     if(k>1 && v[2]>9000) return; if(k<1 && v[2]<120) return;
     S[K] = [v[0]+v[2]/2-v[2]*k/2, v[1]+v[3]/2-v[3]*k/2, v[2]*k, v[3]*k]; render(); return; }
-  if(t.dataset.cvshow){ S.cvSel = "c:"+t.dataset.cvshow; const c = cvData().cells.find(x=>x.k===t.dataset.cvshow), svg = $("cvSvg");
+  if(t.dataset.cvshow){ S.cvSel = "c:"+t.dataset.cvshow; if(S.cv) S.cv.squares = true; const c = cvData().cells.find(x=>x.k===t.dataset.cvshow), svg = $("cvSvg");
     if(c && svg){ const v = svg.getAttribute("viewBox").split(" ").map(Number), cx = mx(c.center.lng), cy = my(c.center.lat), w = Math.min(v[2], 900), h = v[3]*w/v[2]; S.cvVB = [cx-w/2, cy-h/2, w, h]; }
     render(); const m = document.querySelector(".cvmap"); if(m) m.scrollIntoView({block:"center", behavior:"smooth"}); return; }
   if(t.dataset.ask){ S.confirm = t.dataset.ask; render(); return; }
@@ -10538,6 +10538,7 @@ document.addEventListener("click", e=>{
   if(t.dataset.delyes){ EV = EV.filter(x=>x.id!==t.dataset.delyes); S.del=null; render(); toast("Tap removed."); return; }
   if(t.dataset.kf){
     const g = t.dataset.kf, v = t.dataset.kv;
+    if(g==="cv" && S.cv && S.kf.cv!==v) S.cv.squares = true;   // asking about squares shows them
     if(g==="o") S.oStat = S.oStat===v ? "all" : v; else S.kf[g] = S.kf[g]===v ? "" : v;
     S.oAsk = null; render(); return;
   }
@@ -10766,6 +10767,7 @@ document.addEventListener("change", e=>{
   if(t.id==="cvWho"){ S.cv.who = t.value; S.cvSel = null; render(); return; }
   if(t.dataset.cvt){ S.cv.types[t.dataset.cvt] = t.checked; S.cvSel = null; render(); return; }
   if(t.name==="cvView"){ S.cv.view = t.value; render(); return; }
+  if(t.id==="cvSq"){ S.cv.squares = t.checked; if(!t.checked && S.cvSel && S.cvSel.startsWith("c:")) S.cvSel = null; render(); return; }
   if(t.id==="cvOrd"){ S.cv.orders = t.checked; S.cvSel = null; render(); return; }
   if(t.dataset.pmail){ const p = person(t.dataset.pmail), v = t.value.trim().toLowerCase();
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || TEAM.some(x=>x.id!==p.id && (x.email||"")===v)){ t.value = p.email||""; toast("Use a valid email that isn't already registered."); return; }
