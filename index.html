@@ -10032,7 +10032,15 @@ function gmLoad(){
   if(GM.state) return; GM.state = "loading";
   const fail = () => { if(GM.state==="failed") return; GM.state = "failed"; try{ render(); }catch(_){} };
   window.gm_authFailure = () => { GM.authErr = true; fail(); };
-  window.__gmReady = () => { if(GM.state==="failed") return; GM.state = "ready"; try{ render(); }catch(_){} };
+  // with loading=async the drawing parts (OverlayView, LatLng) must be asked for: they are not all there when the script arrives
+  window.__gmReady = async () => { if(GM.state==="failed") return;
+    try{ const gm = google.maps, il = gm.importLibrary ? n => gm.importLibrary(n) : async () => gm;
+      const [m, c] = await Promise.all([il("maps"), il("core")]);
+      GM.lib = {Map:m.Map || gm.Map, OverlayView:m.OverlayView || gm.OverlayView, LatLng:c.LatLng || gm.LatLng, ControlPosition:c.ControlPosition || gm.ControlPosition};
+      if(!GM.lib.Map || !GM.lib.OverlayView || !GM.lib.LatLng) throw new Error("Google Maps parts missing");
+      GM.state = "ready"; }
+    catch(e){ console.warn("[map]", e); GM.state = "failed"; }
+    try{ render(); }catch(_){} };
   const sc = document.createElement("script"); sc.async = true; sc.onerror = fail;
   sc.src = "https://maps.googleapis.com/maps/api/js?key="+encodeURIComponent(GMKEY())+"&v=weekly&loading=async&callback=__gmReady";
   document.head.appendChild(sc);
@@ -10071,7 +10079,7 @@ const GM_SHAPE = {dot:'<circle cx="9" cy="9" r="6.5"/>', site:'<rect x="2.5" y="
 function gmPinHtml(p){ const hollow = String(p.fill).toUpperCase()==="#FFFFFF";
   return '<button type="button" class="gmpin'+(p.sel?' sel':'')+(p.dim?' mydim':'')+'" data-cvpin="'+esc(p.id)+'" aria-label="'+esc(p.t)+'" title="'+esc(p.t)+'"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><g fill="'+esc(p.fill)+'" stroke="'+esc(p.stroke)+'" stroke-width="'+(hollow?2.6:1.6)+'">'+GM_SHAPE[p.kind]+'</g></svg></button>'; }
 function gmOverlayClass(){
-  const g = google.maps;
+  const g = GM.lib;
   return class extends g.OverlayView {
     constructor(){ super(); this.F = {pins:[], cells:[], heat:[]}; this.lo = document.createElement("div"); this.hi = document.createElement("div"); this.lo.className = "gmlo"; this.hi.className = "gmhi"; }
     onAdd(){ this.getPanes().overlayLayer.appendChild(this.lo); this.getPanes().overlayMouseTarget.appendChild(this.hi); }
@@ -10095,14 +10103,15 @@ function gmOverlayClass(){
 function gmMount(){
   const slot = document.querySelector("[data-gmslot]"); if(!slot || !gmOn()) return;
   if(GM.state!=="ready"){ gmLoad(); return; }
-  const g = window.google && google.maps; if(!g || !g.Map){ GM.state = "failed"; render(); return; }
+  const g = GM.lib; if(!g || !g.Map){ GM.state = "failed"; render(); return; }
   if(!GM.el){ GM.el = document.createElement("div"); GM.el.className = "gmcanvas"; GM.el.setAttribute("data-noh", ""); GM.el.setAttribute("data-nolk", ""); }
   if(GM.el.parentNode!==slot) slot.appendChild(GM.el);
   if(!GM.map){
+    let OV; try{ OV = gmOverlayClass(); GM.ov = new OV(); }catch(e){ console.warn("[map] overlay", e); GM.state = "failed"; render(); return; }
     GM.map = new g.Map(GM.el, {center:OFFICE, zoom:12, gestureHandling:"cooperative", clickableIcons:false, streetViewControl:false, fullscreenControl:true,
       mapTypeControl:true, mapTypeControlOptions:{position:g.ControlPosition.TOP_LEFT, mapTypeIds:["roadmap","hybrid"]},
       styles:[{featureType:"poi.business", stylers:[{visibility:"off"}]}, {featureType:"poi.attraction", stylers:[{visibility:"off"}]}]});
-    const OV = gmOverlayClass(); GM.ov = new OV(); GM.ov.setMap(GM.map);
+    GM.ov.setMap(GM.map);
     const all = document.createElement("button"); all.type = "button"; all.className = "gmall"; all.dataset.cvz = "fit"; all.textContent = LX("Show all", "सब दिखाएँ");
     all.setAttribute("aria-label", LX("Show the whole area", "पूरा इलाका दिखाएँ")); GM.map.controls[g.ControlPosition.RIGHT_TOP].push(all);
     GM.map.addListener("click", e=>{ const F = GM.feats; if(!F || !e.latLng) return; const lat = e.latLng.lat(), lng = e.latLng.lng();
