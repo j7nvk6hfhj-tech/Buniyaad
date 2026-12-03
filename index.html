@@ -10084,7 +10084,7 @@ function gmOverlayClass(){
     constructor(){ super(); this.F = {pins:[], cells:[], heat:[]}; this.lo = document.createElement("div"); this.hi = document.createElement("div"); this.lo.className = "gmlo"; this.hi.className = "gmhi"; }
     onAdd(){ this.getPanes().overlayLayer.appendChild(this.lo); this.getPanes().overlayMouseTarget.appendChild(this.hi); }
     onRemove(){ this.lo.remove(); this.hi.remove(); }
-    set(F){ this.F = F;
+    setFeats(F){ this.F = F;   /* not "set": Google's OverlayView already has set(key, value) and calls it from setMap */
       this.lo.innerHTML = F.cells.map(c=>'<div class="gmcell '+esc(c.cls.replace(/\bcc\b/,""))+'"></div>').join("") + F.heat.map(()=>'<div class="gmheat"></div>').join("")
         + '<div class="gmoffice" title="Dhaam office"><span></span><b>'+LX("Office","ऑफ़िस")+'</b></div>';
       this.hi.innerHTML = F.pins.map(gmPinHtml).join("");
@@ -10120,7 +10120,7 @@ function gmMount(){
   const svg = slot.parentNode.querySelector("svg#cvSvg"); if(!svg) return;
   const F = gmRead(svg), sig = JSON.stringify([F.pins, F.cells.map(c=>c.k+c.cls), F.heat.length]);
   GM.feats = F;
-  if(sig!==GM.sig){ GM.sig = sig; GM.ov.set(F); }
+  if(sig!==GM.sig){ GM.sig = sig; GM.ov.setFeats(F); }
   if(F.vb!==GM.vb){ GM.vb = F.vb; GM.map.fitBounds({north:F.box.n, south:F.box.s, east:F.box.e, west:F.box.w}, 8); }
 }
 let LNK = null;
