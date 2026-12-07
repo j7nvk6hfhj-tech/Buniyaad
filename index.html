@@ -3155,7 +3155,7 @@ function targetRing(p){
     + (st.outBags || st.outBundles ? '<span class="wline"><span>Booked, counts once dispatched: <b>'+[st.outBags ? st.outBags.toLocaleString("en-IN")+' bags' : '', st.outBundles ? st.outBundles+' bundles' : ''].filter(Boolean).join(', ')+'</b></span></span>' : '')
     + '</button>';
 }
-function repDealers(){ const h = repDealers0(), p = me(); if(S.rdv==="led" || S.rdv==="leads" || S.rdv==="once" || (V2 && (S.rdv==="today" || !S.rdv))) return h; const k = h.indexOf('<section class="view">'); return k >= 0 ? h.slice(0, k+22) + dfPanel(p) + h.slice(k+22) : h; }
+function repDealers(){ const h = repDealers0(), p = me(); if(S.rdv==="led" || S.rdv==="leads" || S.rdv==="once" || (V2 && (S.rdv==="today" || !S.rdv))) return h; if(V2){ const c = h.indexOf('<div class="catseg"'), e = c >= 0 ? h.indexOf('</div>', c) : -1; if(e > 0) return h.slice(0, e+6) + dfPanel(p) + h.slice(e+6); } const k = h.indexOf('<section class="view">'); return k >= 0 ? h.slice(0, k+22) + dfPanel(p) + h.slice(k+22) : h; }
 function repDealers0(){
   const v = S.rdv==="led" ? "led" : S.rdv==="leads" ? "leads" : S.rdv==="once" ? "once" : V2 && (S.rdv==="today" || !S.rdv) ? "today" : "list", nd = ldDue(S.as).length;
   const seg = '<div class="catseg" role="group" aria-label="Show">'+(V2 ? '<button type="button" data-rdv="today" aria-pressed="'+(v==="today")+'">'+LX("Today","आज")+'</button>' : '')+'<button type="button" data-rdv="list" aria-pressed="'+(v==="list")+'">Dealers</button><button type="button" data-rdv="led" aria-pressed="'+(v==="led")+'">Ledgers</button><button type="button" data-rdv="leads" aria-pressed="'+(v==="leads")+'">Leads'+(nd ? ' · '+nd : '')+'</button><button type="button" data-rdv="once" aria-pressed="'+(v==="once")+'">'+LX("One-time","एक बार")+'</button></div>';
@@ -5835,7 +5835,7 @@ function celebrate(title, sub){
     bits += '<i style="left:'+x.toFixed(1)+'%;width:'+w+'px;height:'+h+'px;background:'+cols[i%cols.length]+';--dx:'+Math.round(dx)+'px;--r:'+r+'deg;animation-duration:'+d+'s;animation-delay:'+dl+'s'+(i%3===0?';border-radius:50%':'')+'"></i>'; }
   el.innerHTML = bits + '<div class="cbox">'+HX.star+'<div><b>'+esc(title)+'</b>'+(sub ? '<span>'+esc(sub)+'</span>' : '')+'</div></div>';
   document.body.appendChild(el);
-  try{ if(navigator.vibrate) navigator.vibrate([25,40,25]); }catch(_){}
+  try{ if(navigator.vibrate && !(navigator.userActivation && !navigator.userActivation.hasBeenActive)) navigator.vibrate([25,40,25]); }catch(_){}
   setTimeout(()=>el.classList.add("out"), 3600); setTimeout(()=>el.remove(), 4300);
 }
 function winsOf(p){
@@ -8965,7 +8965,7 @@ const msChip = (uid, id) => { const n = dealerBags(uid, id), m = MS.filter(v=>n 
 let actx = null;
 function successFx(big){
   if(S.sound===false) return;
-  try{ if(navigator.vibrate) navigator.vibrate(big ? [20,40,30] : 25); }catch(_){}
+  try{ if(navigator.vibrate && !(navigator.userActivation && !navigator.userActivation.hasBeenActive)) navigator.vibrate(big ? [20,40,30] : 25); }catch(_){}
   try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); const t0 = actx.currentTime;
     (big ? [660, 880, 1320] : [880, 1320]).forEach((f,i)=>{ const o = actx.createOscillator(), g = actx.createGain(); o.type = "sine"; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t0+i*.09); g.gain.exponentialRampToValueAtTime(0.06, t0+i*.09+.01); g.gain.exponentialRampToValueAtTime(0.0001, t0+i*.09+.22); o.connect(g).connect(actx.destination); o.start(t0+i*.09); o.stop(t0+i*.09+.25); });
   }catch(_){}
@@ -10049,7 +10049,7 @@ function v2Rings(p){
   const owe = beat.map(x=>({x, o:creditState(x, TODAY).overdue||0})).filter(z=>z.o>0);
   const mDone = pays.reduce((t,x)=>t+(+x.amt||0),0), onRoute = pays.filter(x=>beat.some(d=>d.id===x.dealer)).reduce((t,x)=>t+(+x.amt||0),0);
   return {
-    visits:{done:vis.length, tgt:tg.visits ? need("visits") : beat.length, list:vis, beat},
+    visits:{done:vis.length, tgt:tg.visits ? need("visits") : beat.length, list:vis, beat, held:EV.filter(e=>e.uid===p.id && e.d===TODAY && e.type==="visit" && visible(e) && !vOk(e))},
     bags:{done:ords.reduce((t,o)=>t+qtyOf(o,"cement"),0), tgt:tg.bags ? need("bags") : 0, list:ords, W, left, wt:tg.bags ? windowTarget(p.id,"bags") : null},
     money:{done:mDone, tgt:owe.reduce((t,z)=>t+z.o,0) + onRoute, list:pays, owe}
   };
@@ -10107,7 +10107,8 @@ function v2Next(p, s){
   const go = (k, txt, ico, cls) => '<button type="button" class="v2btn'+(cls?' '+cls:'')+'" data-v2go="'+k+'">'+(ico||'')+'<span>'+txt+'</span></button>';
   if(i.home) return card(LX("Day closed","दिन पूरा"), LX("Home at ","घर पहुँचे ")+fmt(i.home.m), "", '<p class="v2sub">'+LX("Your day is closed. See you tomorrow.","आपका दिन पूरा हुआ। कल मिलते हैं।")+'</p>', "", "calm");
   if(s.k==="off" || s.k==="leave") return card(s.k==="leave" ? LX("On leave","छुट्टी पर") : LX("Day off","छुट्टी"), esc(s.label||""), "", '<p class="v2sub">'+LX("Check in at a dealer only if you're working today.","सिर्फ़ तभी चेक-इन करें जब आज काम कर रहे हों।")+'</p>', go("ci", LX("Check in anyway","फिर भी चेक-इन करें"), V2I.pin, "ghost"), "calm");
-  if(i.inE && S.now > SET.homeBy && !inMeet(p.id, S.now)) return card(LX("Next","अगला"), LX("Head home and tap Reached home","घर पहुँचकर ‘घर पहुँचे’ दबाएँ"), "", "", go("home", LX("Reached home","घर पहुँचे"), V2I.home));
+  if(i.inE && S.now > SET.homeBy && !inMeet(p.id, S.now)) return card(LX("Next","अगला"), LX("Head home and tap Reached home","घर पहुँचकर ‘घर पहुँचे’ दबाएँ"), LX("past "+fmt(SET.homeBy),fmt(SET.homeBy)+" के बाद"), '<p class="v2sub">'+LX("Tap it as soon as you're in, so the office knows you're home safe.","घर पहुँचते ही दबाएँ, ताकि ऑफ़िस को पता रहे कि आप सुरक्षित पहुँच गए।")+'</p>', go("home", LX("Reached home","घर पहुँचे"), V2I.home));
+  if(!i.inE && S.now > SET.homeBy) return card(LX("Day over","दिन ख़त्म"), LX("No check-in today","आज कोई चेक-इन नहीं"), "", '<p class="v2sub">'+LX("Tomorrow starts with your first dealer check-in, on time until "+fmt(SET.late)+".","कल का दिन पहले डीलर चेक-इन से शुरू होगा, "+fmt(SET.late)+" तक समय पर।")+'</p>', "", "calm");
   const R = v2Stops(p, s), nx = R.stops[0];
   if(nx){
     const x = nx.x, cs = creditState(x, TODAY), lo = v2LastOrder(x), ago = lo.last ? Math.max(0, Math.round((dobj(TODAY)-dobj(lo.last.d))/864e5)) : null;
@@ -10139,20 +10140,21 @@ function v2Today(){
   const s = status(p, TODAY), i = s.i, R = v2Rings(p), st = v2Streak(p);
   v2Celebrate(p, R);
   let detail = "";
-  if(s.k==="idle") detail = "Your day starts with your first dealer check-in. On time until "+fmt(SET.late)+"; after "+fmt(SET.half)+" it counts as a half day.";
-  if(s.k==="absent") detail = S.now > SET.half ? "No check-in yet. Check in at your first dealer now. It counts as a half day." : "You're late. Check in at your first dealer before "+fmt(SET.half)+", or it counts as a half day.";
+  const late = !i.inE && S.now > SET.homeBy;
+  if(s.k==="idle") detail = LX("Your day starts with your first dealer check-in. On time until "+fmt(SET.late)+"; after "+fmt(SET.half)+" it counts as a half day.", "आपका दिन पहले डीलर चेक-इन से शुरू होता है। "+fmt(SET.late)+" तक समय पर; "+fmt(SET.half)+" के बाद आधा दिन गिना जाता है।");
+  if(s.k==="absent") detail = late ? LX("No check-in today.","आज कोई चेक-इन नहीं हुआ।") : S.now > SET.half ? LX("No check-in yet. Check in at your first dealer now. It counts as a half day.","अभी तक चेक-इन नहीं। अभी पहले डीलर पर चेक-इन करें। यह आधा दिन गिना जाएगा।") : LX("You're late. Check in at your first dealer before "+fmt(SET.half)+", or it counts as a half day.","आप देर से हैं। "+fmt(SET.half)+" से पहले पहले डीलर पर चेक-इन करें, नहीं तो आधा दिन गिना जाएगा।");
   if(s.k==="duty"||s.k==="over") detail = LX("Started "+fmt(i.inE.m)+(s.att!=="ok"?" ("+ATT[s.att].toLowerCase()+")":"")+" · "+i.visits.length+" dealer visit"+(i.visits.length===1?"":"s")+(i.once.length?" · "+i.once.length+" one-time":""),
     "शुरू "+fmt(i.inE.m)+(s.att!=="ok"?" ("+hiStr(ATT[s.att])+")":"")+" · "+i.visits.length+" डीलर विज़िट"+(i.once.length?" · "+i.once.length+" एक-बार की विज़िट":""));
-  if(s.k==="home") detail = "Reached at "+fmt(i.home.m)+". Your day is closed. See you tomorrow.";
+  if(s.k==="home") detail = LX("Today: "+R.visits.done+" visit"+(R.visits.done===1?"":"s")+" · "+R.bags.done+" bags · "+inr(R.money.done)+" collected", "आज: "+R.visits.done+" विज़िट · "+R.bags.done+" बैग · "+inr(R.money.done)+" वसूली");
   const hello = S.now < 720 ? LX("Good morning","सुप्रभात") : S.now < 1020 ? LX("Good afternoon","नमस्ते") : LX("Good evening","शुभ संध्या");
   const remind = i.inE && !i.home && S.now > SET.homeBy && !inMeet(p.id, S.now) ? '<div class="audit"><h3>'+ICON.home+'Reminder: it\'s past '+fmt(SET.homeBy)+'</h3><p class="sub" style="margin:0">You haven\'t marked Reached home yet. Tap it as soon as you\'re in, so the office knows you\'re home safe.</p><button class="bigbtn home" type="button" data-tap="home"'+(S.busy?' disabled':'')+'>'+(S.busy==="home"?ICON.spin+"Getting location…":ICON.home+"Reached home")+'</button></div>' : '';
-  const pill = '<button type="button" class="v2pill" data-v2open="streak">'+V2I.flame+'<span>'+(st.n >= 2 ? LX(st.n+"-day streak", st.n+" दिन लगातार") : LX("On-time streak","समय पर शुरुआत"))+'</span></button>';
+  const pill = '<button type="button" class="v2pill" data-v2open="streak">'+V2I.flame+'<span>'+(st.n >= 1 ? LX(st.n+"-day streak", st.n+" दिन लगातार") : LX("No streak yet","अभी स्ट्रीक नहीं"))+'</span></button>';
   const S2 = v2Stops(p, s), then = !i.home && S2.stops.length > 1 ? '<button type="button" class="v2then" data-v2tab="dealers"><span class="v2cap">'+LX("Then","फिर")+'</span><span class="v2grow"><b>'+esc(S2.stops[1].x.name)+'</b><small>'+esc(S2.stops[1].x.area||"")+(S2.stops.length > 2 ? ' · '+LX("and "+(S2.stops.length-2)+" more","और "+(S2.stops.length-2)) : '')+'</small></span>'+V2I.chev+'</button>' : '';
   const more = [incLine(p), chalLine(p), msCard(p), teamLine(p), todaySoFar(p), ratesPanel(), greetCard()].filter(Boolean).join("");
   const hid = '<div hidden class="v2hid"><button type="button" data-cistart></button><button type="button" data-nopen></button><button type="button" data-payopen></button><button type="button" data-nearopen></button></div>';
   return '<section class="view v2t'+(S.prevCur !== S.as+"|day" ? ' v2anim' : '')+'"><div class="repwrap">'
     + '<div class="head v2hd"><div class="v2top"><span class="v2date">'+fdate(TODAY)+'</span>'+pill+'</div><h1 class="v2h1">'+hello+', '+esc(fname(p))+'</h1>'+(detail ? '<p class="v2lead">'+detail+'</p>' : '')+'</div>'
-    + consentCard(p) + selfieCard(p) + remind + auditBanner(p) + whereNote(p) + (S.paid ? paidCard() : '') + newOrderBlock(p) + outcomeCard() + voiceLine(p)
+    + consentCard(p) + selfieCard(p) + auditBanner(p) + whereNote(p) + (S.paid ? paidCard() : '') + newOrderBlock(p) + outcomeCard() + voiceLine(p)
     + v2Next(p, s) + v2RingsHTML(R) + then
     + meetCard(p) + cashNow(p) + unsentCard(p) + dealerAsk() + rptPanel(p)
     + (more ? '<details class="v2more"'+(S.v2more?' open':'')+'><summary data-v2more>'+LX("More for today","आज के लिए और")+'</summary><div class="v2morein">'+more+'</div></details>' : '')
@@ -10177,6 +10179,20 @@ function v2RouteToday(p){
   return '<section class="view"><div class="head"><div><h2>'+LX("Today's route","आज का रूट")+'</h2><p class="sub">'+LX("Stops that need you most come first, then the nearest.","जिन्हें आपकी सबसे ज़्यादा ज़रूरत है वे पहले, फिर सबसे पास वाले।")+'</p></div></div>'
     + (b || '<div class="empty"><b>'+(s.k==="off"||s.k==="leave" ? esc(s.label) : LX("No route today","आज कोई रूट नहीं"))+'</b>'+LX("Near me shows the dealers closest to you.","‘मेरे पास’ में आपके सबसे पास के डीलर दिखते हैं।")+'</div>') + nearBtn() + '</section>';
 }
+/* 2.0 has no "My day" screen: old help lines point to Today and the + button instead */
+const V2W = [[/tap Dealer visit on My day/g, "tap ＋ and Check in at a dealer"], [/Tap New order on My day/g, "Tap ＋ and New order"], [/Tap Payment at the bottom of My day/g, "Tap ＋ and Payment"], [/\bon My day\b/g, "on Today"], [/\bMy day\b/g, "Today"],
+  [/'मेरा दिन' में 'डीलर विज़िट' दबाएँ/g, "＋ दबाकर 'डीलर पर चेक-इन' चुनें"], [/'मेरा दिन'/g, "'आज'"], [/मेरा दिन/g, "आज"]];
+function v2Words(root){
+  if(!root) return;
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+  while((n = w.nextNode())){ const v = n.nodeValue; if(!/My day|मेरा दिन/.test(v)) continue; let t = v; V2W.forEach(([a,b])=>{ t = t.replace(a, b); }); if(t !== v) n.nodeValue = t; }
+}
+/* Me's sub-pages: a Back that returns to Me */
+function v2Sub(h, title){
+  const back = '<div class="navback"><button class="backbtn" type="button" data-v2tab="me">'+NAVI.back+'<span>'+LX("Me","मैं")+'</span></button></div>';
+  if(h.includes('data-meback')) return h.replace(/<div class="navback"><button class="backbtn" type="button" data-meback>[\s\S]*?<\/button><\/div>/, back).replace('<h2>'+LX("Me","मैं")+'</h2>', '<h2>'+(title||LX("Me","मैं"))+'</h2>');
+  return h.replace(/^(\s*<section class="view">(?:<div class="repwrap">)?)/, '$1'+back);
+}
 function v2Me(){
   const u = me(); if(!u) return "";
   const row = (attr, ico, t, sub, tag) => '<'+(tag||'button')+' '+(tag==='a' ? '' : 'type="button" ')+'class="v2row" '+attr+'>'+ico+'<span class="v2grow"><b>'+t+'</b>'+(sub ? '<small>'+sub+'</small>' : '')+'</span>'+V2I.chev+'</'+(tag||'button')+'>';
@@ -10184,12 +10200,12 @@ function v2Me(){
     + '<div class="v2list">'
     + row('data-v2tab="summary"', V2I.chart, LX("My numbers","मेरे आँकड़े"), LX("This month: visits, bags, incentive","इस महीने: विज़िट, बैग, इंसेंटिव"))
     + row('data-v2tab="history"', V2I.clock, LX("History and leave","इतिहास और छुट्टी"), LX("Past days, apply for leave","पिछले दिन, छुट्टी के लिए आवेदन"))
-    + row('data-v2tab="mepay"', V2I.wallet, LX("Pay, slips and advances","तनख़्वाह, स्लिप और एडवांस"), "")
+    + row('data-v2tab="mepay"', V2I.wallet, LX("Pay, slips and advances","तनख़्वाह, स्लिप और एडवांस"), LX("Salary slips, ask for an advance","सैलरी स्लिप, एडवांस माँगें"))
     + '</div><div class="v2list">'
     + row('data-lang', V2I.globe, S.lang==="hi" ? "English" : "हिंदी", LX("Language","भाषा"))
     + row('data-notifon', V2I.bell, LX("Phone notifications","फ़ोन नोटिफ़िकेशन"), LX("Get alerts even when the app is closed","ऐप बंद हो तब भी सूचना पाएँ"))
-    + row('data-themecycle', V2I.moon, LX("Light or dark","हल्का या गहरा"), "")
-    + row('data-bigtext', V2I.text, LX("Text size","टेक्स्ट का आकार"), "")
+    + row('data-themecycle', V2I.moon, LX("Light or dark","हल्का या गहरा"), ({light:LX("Light","हल्का"), dark:LX("Dark","गहरा"), auto:LX("Match my phone","फ़ोन जैसा")})[S.theme||"light"])
+    + row('data-bigtext', V2I.text, LX("Text size","टेक्स्ट का आकार"), S.big ? LX("Large","बड़ा") : LX("Normal","सामान्य"))
     + row('data-help="start"', V2I.help, LX("Help","मदद"), "")
     + '</div><div class="v2list">'
     + row('href="../"', V2I.back, LX("Open today's app","आज वाला ऐप खोलें"), LX("Same data, the old screens","वही डेटा, पुरानी स्क्रीन"), "a")
@@ -10221,8 +10237,8 @@ function v2Sheet(){
   if(sh.t==="streak"){
     const st = v2Streak(p), lbl = {on:LX("On time","समय पर"), late:LX("Late","देर"), miss:LX("Missed","छूटा"), off:LX("Off","छुट्टी"), wait:LX("Today","आज")};
     const dots = st.days.slice().reverse().map(z=>'<div class="v2wd"><span class="v2dot '+z.k+'">'+(z.k==="on" ? V2I.check : "")+'</span><small>'+(z.d===TODAY ? LX("Today","आज") : WDN[dobj(z.d).getDay()].slice(0,3))+'</small><small class="v2wl">'+lbl[z.k]+'</small></div>').join("");
-    return wrap(st.n >= 2 ? LX(st.n+"-day on-time streak", st.n+" दिन लगातार समय पर") : LX("On-time streak","समय पर शुरुआत"),
-      '<p class="v2sub">'+LX("A day counts when your first check-in is on time, before "+fmt(SET.late)+". Weekly offs, holidays and approved leave don't break it.", "दिन तब गिना जाता है जब पहला चेक-इन समय पर हो, "+fmt(SET.late)+" से पहले। हफ़्ते की छुट्टी, त्योहार और मंज़ूर छुट्टी इसे नहीं तोड़ते।")+'</p><div class="v2week">'+dots+'</div>');
+    return wrap(st.n >= 1 ? LX(st.n+"-day on-time streak", st.n+" दिन लगातार समय पर") : LX("No on-time streak yet","अभी समय पर शुरुआत की स्ट्रीक नहीं"),
+      (st.n ? '' : '<p class="v2sub"><b>'+LX("Check in on time on your next working day to start one.","अगले कामकाजी दिन समय पर चेक-इन करके शुरू करें।")+'</b></p>')+'<p class="v2sub">'+LX("A day counts when your first check-in is on time, before "+fmt(SET.late)+". Weekly offs, holidays and approved leave don't break it.", "दिन तब गिना जाता है जब पहला चेक-इन समय पर हो, "+fmt(SET.late)+" से पहले। हफ़्ते की छुट्टी, त्योहार और मंज़ूर छुट्टी इसे नहीं तोड़ते।")+'</p><div class="v2week">'+dots+'</div>');
   }
   if(sh.t==="ring"){
     const R = v2Rings(p), k = sh.k, r = R[k];
@@ -10230,7 +10246,9 @@ function v2Sheet(){
       const left = r.beat.filter(x=>!visitOn(p.id,x.id,TODAY));
       return wrap(r.tgt ? LX(r.done+" of "+r.tgt+" visits", r.tgt+" में से "+r.done+" विज़िट") : LX(r.done+" visits today", "आज "+r.done+" विज़िट"),
         '<p class="v2sub">'+(r.tgt ? (r.done >= r.tgt ? LX("Visit ring closed.","विज़िट की रिंग पूरी।") : LX((r.tgt-r.done)+" to go.", (r.tgt-r.done)+" बाकी।")) : LX("No route or visit target today.","आज कोई रूट या विज़िट टारगेट नहीं।"))+((TGT[p.id]||{}).visits ? ' '+LX("Your visit target, spread over the working days left.","आपका विज़िट टारगेट, बचे कामकाजी दिनों में बाँटा गया।") : '')+'</p>'
+        + '<p class="v2sub">'+LX("Dealer visits and one-time visits both count.","डीलर विज़िट और एक बार की विज़िट, दोनों गिनी जाती हैं।")+'</p>'
         + hd(LX("Done today","आज हुईं")) + (r.list.length ? r.list.map(e=>e.type==="once" ? line('', esc(e.name), LX("One-time visit","एक बार की विज़िट"), fmt(e.m)) : line('data-dpg="'+e.dealer+'"', esc((dealer(e.dealer)||{}).name||"—"), esc((dealer(e.dealer)||{}).area||""), fmt(e.m))).join("") : '<p class="v2sub">'+LX("None yet.","अभी कोई नहीं।")+'</p>')
+        + (r.held.length ? hd(LX("Not counted yet","अभी नहीं गिनी गईं")) + r.held.map(e=>{ const a = AUD.find(z=>z.id===e.hold), st = a ? aStat(a) : "missed"; return line('data-dpg="'+e.dealer+'"', esc((dealer(e.dealer)||{}).name||"—"), st==="waiting" ? LX("Waiting for the counter photo","काउंटर फ़ोटो का इंतज़ार") : st==="review"||st==="checking" ? LX("Photo with the office","फ़ोटो ऑफ़िस के पास") : LX("Location check: not counted","लोकेशन जाँच: नहीं गिनी गई"), fmt(e.m)); }).join("") : '')
         + (left.length ? hd(LX("Left on today's route","आज के रूट में बाकी")) + left.map(x=>line('data-dpg="'+x.id+'"', esc(x.name), esc(x.area||"")+(pinned(x) ? '' : ' · '+LX("pin needed","पिन चाहिए")), pinned(x) ? dist(km(phoneGps(), x)) : "")).join("") : ''));
     }
     if(k==="bags"){
@@ -10588,7 +10606,7 @@ function renderNow0(){
   $("tabbar").className = "tabbar on";
   $("tabbar").style.gridTemplateColumns = "repeat("+nav.length+",1fr)";
   let html = admin ? cur.startsWith("h:") ? hubView(cur) : ({live:adminLive, log:adminLog, orders:adminOrders, summary:adminSummary, rates:adminRates, dealers:adminDealers, audits:adminAudits, month:adminMonth, coverage:adminCoverage, once:adminOnce, credit:adminCredit, leads:leadsView, ledgers:adminLedgers, cash:cashView, settings:adminSettings, leave:adminLeave, beats:adminBeats, tasks:tasksView, office:adminOffice, score:scoreView, more:moreView, survey:surveyView, supdig:supDigView, review:reviewView, myv:myVisitsView, near:nearView, me:meView, adv:advView}[cur]||adminLive)()
-                     : isAcc() ? ({home:accHome, tasks:tasksView, ledgers:accLedgers, cash:cashView, me:accMe}[cur]||accHome)() : (V2 ? ({day:v2Today, summary:repSummary, dealers:repDealers, history:repHistory, tasks:tasksView, near:nearView, me:v2Me, mepay:meView}[cur]||v2Today) : ({day:repDay, summary:repSummary, dealers:repDealers, history:repHistory, tasks:tasksView, near:nearView, me:meView}[cur]||repDay))();
+                     : isAcc() ? ({home:accHome, tasks:tasksView, ledgers:accLedgers, cash:cashView, me:accMe}[cur]||accHome)() : (V2 ? ({day:v2Today, summary:()=>v2Sub(repSummary()), dealers:repDealers, history:()=>v2Sub(repHistory()), tasks:tasksView, near:nearView, me:v2Me, mepay:()=>v2Sub(meView(), LX("Pay, slips and advances","तनख़्वाह, स्लिप और एडवांस"))}[cur]||v2Today) : ({day:repDay, summary:repSummary, dealers:repDealers, history:repHistory, tasks:tasksView, near:nearView, me:meView}[cur]||repDay))();
   if(admin && cur==="month") html = html.replace(/<\/section>\s*$/, payrollPanel()+"</section>");
   const myDay = admin && needsFace(u) ? oaDay(u,TODAY) : null;
   const myAtt = myDay && (myDay.k==="notyet" || S.oa || (myDay.a && !myDay.out && (cur==="live" || S.now >= SET.oEnd))) ? officeAttCard(u) : "";
@@ -10602,10 +10620,13 @@ function renderNow0(){
   const sn = document.querySelector(".subnav"), sa = sn && sn.querySelector('[aria-selected="true"]');
   if(sn && sa && sn.scrollWidth > sn.clientWidth) sn.scrollLeft = Math.max(0, sa.offsetLeft - sn.clientWidth/2 + sa.offsetWidth/2);
   if(sn){ const edge = () => { sn.classList.toggle("ml", sn.scrollLeft > 2); sn.classList.toggle("mr", sn.scrollLeft + sn.clientWidth < sn.scrollWidth - 2); }; edge(); sn.addEventListener("scroll", edge, {passive:true}); }
+  const cg = document.querySelector("#main .catseg"), ca = cg && cg.querySelector('[aria-pressed="true"]');
+  if(cg && ca && cg.scrollWidth > cg.clientWidth) cg.scrollLeft += (ca.getBoundingClientRect().left - cg.getBoundingClientRect().left) - (cg.clientWidth - ca.offsetWidth)/2;
   S.prevCur = S.as+"|"+cur;
   whereAuto();
   renderReads();
   translate();
+  if(V2 && !admin && !isAcc()) try{ v2Words($("main")); }catch(e){ console.warn("v2 words", e); }
   try{ linkNames($("main")); }catch(e){ console.warn("links", e); }
   try{ gmMount(); }catch(e){ console.warn("map", e); }
   if(S.goPend && S.as && !S.login){ const r = S.goPend; S.goPend = null; setTimeout(()=>goRule(r), 0); }
