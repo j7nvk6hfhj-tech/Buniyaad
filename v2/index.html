@@ -5301,7 +5301,7 @@ function notifPanel(){
 function notifCard(){
   if(S.notifOn || S.notifHide) return "";
   try{ const h = +localStorage.getItem("bnyNotifHide") || 0; if(h && Date.now() - h < 3*864e5) return ""; }catch(_){}
-  return '<div class="instcard"><div class="r"><b>Turn on notifications</b><button class="btn sm" type="button" data-nothide>Not now</button></div><span class="hint">Get the 8 PM reminder, audit requests and order approvals on your phone, even when the app is closed.</span><div class="actions"><button class="btn sm primary" type="button" data-notifon>Turn on</button></div></div>';
+  return '<div class="instcard"><div class="r"><b>Turn on notifications</b><button class="btn sm" type="button" data-nothide>Not now</button></div><span class="hint">'+LX("Get the 8 PM reminder, audit requests and order approvals on your phone, even when the app is closed.","रात 8 बजे का रिमाइंडर, ऑडिट के अनुरोध और ऑर्डर की मंज़ूरी फ़ोन पर पाएँ, ऐप बंद होने पर भी।")+'</span><div class="actions"><button class="btn sm primary" type="button" data-notifon>Turn on</button></div></div>';
 }
 
 /* ---------- working offline: taps and orders are kept on the phone and sent when back online ---------- */
@@ -10069,7 +10069,12 @@ function v2Streak(p){
   let n = 0, d = TODAY; const days = [];
   for(let k=0; k<120; k++){
     const st = status(p, d), inE = st.i && st.i.inE, on = !!inE && st.att==="ok";
-    if(d===TODAY){ if(on) n++; days.push({d, k: on ? "on" : inE ? "late" : "wait"}); d = addDays(d,-1); continue; }
+    if(d===TODAY){
+      if(st.k==="off" || st.k==="leave"){ days.push({d, k:"off"}); d = addDays(d,-1); continue; }
+      if(on){ n++; days.push({d, k:"on"}); d = addDays(d,-1); continue; }
+      if(!inE && S.now <= SET.late){ days.push({d, k:"wait"}); d = addDays(d,-1); continue; }   // still time to be on time
+      days.push({d, k: inE || S.now <= SET.homeBy ? "late" : "miss"}); break;                     // late today: the streak starts again tomorrow
+    }
     if(st.k==="off" || st.k==="leave"){ if(days.length<7) days.push({d, k:"off"}); d = addDays(d,-1); continue; }
     if(on){ n++; if(days.length<7) days.push({d, k:"on"}); d = addDays(d,-1); continue; }
     if(days.length<7) days.push({d, k: inE ? "late" : "miss"});
@@ -10239,7 +10244,7 @@ function v2Sheet(){
     const st = v2Streak(p), lbl = {on:LX("On time","समय पर"), late:LX("Late","देर"), miss:LX("Missed","छूटा"), off:LX("Off","छुट्टी"), wait:LX("Today","आज")};
     const dots = st.days.slice().reverse().map(z=>'<div class="v2wd"><span class="v2dot '+z.k+'">'+(z.k==="on" ? V2I.check : "")+'</span><small>'+(z.d===TODAY ? LX("Today","आज") : WDN[dobj(z.d).getDay()].slice(0,3))+'</small><small class="v2wl">'+lbl[z.k]+'</small></div>').join("");
     return wrap(st.n >= 1 ? LX(st.n+"-day on-time streak", st.n+" दिन लगातार समय पर") : LX("No on-time streak yet","अभी समय पर शुरुआत की स्ट्रीक नहीं"),
-      (st.n ? '' : '<p class="v2sub"><b>'+LX("Check in on time on your next working day to start one.","अगले कामकाजी दिन समय पर चेक-इन करके शुरू करें।")+'</b></p>')+'<p class="v2sub">'+LX("A day counts when your first check-in is on time, before "+fmt(SET.late)+". Weekly offs, holidays and approved leave don't break it.", "दिन तब गिना जाता है जब पहला चेक-इन समय पर हो, "+fmt(SET.late)+" से पहले। हफ़्ते की छुट्टी, त्योहार और मंज़ूर छुट्टी इसे नहीं तोड़ते।")+'</p><div class="v2week">'+dots+'</div>');
+      (st.n ? '' : '<p class="v2sub"><b>'+(st.days[0] && st.days[0].k==="wait" ? LX("Check in before "+fmt(SET.late)+" today to start one.","आज "+fmt(SET.late)+" से पहले चेक-इन करके शुरू करें।") : LX("Check in on time on your next working day to start one.","अगले कामकाजी दिन समय पर चेक-इन करके शुरू करें।"))+'</b></p>')+'<p class="v2sub">'+LX("A day counts when your first check-in is on time, before "+fmt(SET.late)+". Weekly offs, holidays and approved leave don't break it.", "दिन तब गिना जाता है जब पहला चेक-इन समय पर हो, "+fmt(SET.late)+" से पहले। हफ़्ते की छुट्टी, त्योहार और मंज़ूर छुट्टी इसे नहीं तोड़ते।")+'</p><div class="v2week">'+dots+'</div>');
   }
   if(sh.t==="ring"){
     const R = v2Rings(p), k = sh.k, r = R[k];
