@@ -861,6 +861,7 @@ td .cat{margin-right:4px}
 .oline.dsp.ok svg{color:var(--done)}.oline.dsp.bad svg{color:var(--accent)}.oline.dsp.bad b{color:var(--accent-ink)}
 .oline.dsp b{color:var(--ink);font-weight:600}
 .oline.dsp a.tel{color:inherit}
+.otph{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.catseg{max-width:100%;overflow-x:auto;scrollbar-width:none}@media(max-width:380px){.catseg button{padding:8px 10px}}.otph a{font-weight:600;color:var(--accent,inherit)}.otph a.tel{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .pvonly{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
 .drow.bstop{grid-template-columns:28px minmax(0,1fr) auto}
 .drow.bstop .bn{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--graphite);color:#fff;font-size:12.5px;font-weight:600}
@@ -2614,6 +2615,11 @@ function locHTML(e, p){
   if(e.type==="home" && p && p.home){ const k=km(p.home,e.gps); extra = " · "+(k<=.5 ? "at saved home" : '<span class="off">'+dist(k)+" from saved home</span>"); }
   return '<a href="'+mapUrl(e.gps)+'" target="_blank" rel="noopener">Map</a> <span>±'+e.gps.acc+" m"+extra+"</span>";
 }
+/* A one-time visit's phone, tappable to call or WhatsApp (7 Dec 2026) */
+function otPhone(e, quiet){ const ph = digits(e.phone);
+  if(ph.length===10) return '<span class="otph"><a class="tel" href="tel:+91'+ph+'" aria-label="'+esc(LX("Call ","कॉल करें ")+(e.pname||e.name||""))+'">'+ph.slice(0,5)+' '+ph.slice(5)+'</a><a href="https://wa.me/91'+ph+'" target="_blank" rel="noopener">WhatsApp</a></span>';
+  if(e.phone) return '<span class="otph"><span class="tel">'+esc(e.phone)+'</span></span>';
+  return quiet ? '' : '<span>'+LX("No number saved","नंबर सेव नहीं हुआ")+'</span>'; }
 function timeline(p, d, opts){
   const i = day(p.id, d, nowFor(d));
   if(!i.ev.length) return '<div class="empty"><b>Nothing tapped yet</b>'+(opts&&opts.mine?"Tap Punch in when you start work.":"Taps show here as they happen.")+'</div>';
@@ -2626,7 +2632,7 @@ function timeline(p, d, opts){
       const txt = st==="ok" ? "Photo checked, visit counted" : st==="waiting" ? "Held: waiting for the counter photo" : st==="review"||st==="checking" ? "Held: photo with the office" : "Not counted";
       what += '<span><span class="res '+(st==="ok"?"ok":st==="bad"||st==="missed"?"bad":"review")+'">Location check</span> '+txt+'</span>';
       if(e.suspect) what += '<span class="why">'+esc(e.suspect.join(". "))+'.</span>'; }
-    if(e.type==="once"){ const [cls, txt] = onceStat(e); what += '<span>'+PURPOSE[e.purpose]+' · met '+esc(e.pname)+'</span><span><span class="res '+cls+'">'+txt+'</span></span>'; }
+    if(e.type==="once"){ const [cls, txt] = onceStat(e); what += '<span>'+PURPOSE[e.purpose]+' · met '+esc(e.pname)+'</span>' + otPhone(e, true) + '<span><span class="res '+cls+'">'+txt+'</span></span>'; }
     what += '<span>'+locHTML(e,p)+'</span>' + durHTML(i.ev, e, d);
     let rm = "", ask = "";
     if(opts && opts.admin){
@@ -3037,12 +3043,25 @@ function targetRing(p){
     + (st.outBags || st.outBundles ? '<span class="wline"><span>Booked, counts once dispatched: <b>'+[st.outBags ? st.outBags.toLocaleString("en-IN")+' bags' : '', st.outBundles ? st.outBundles+' bundles' : ''].filter(Boolean).join(', ')+'</b></span></span>' : '')
     + '</button>';
 }
-function repDealers(){ const h = repDealers0(), p = me(); if(S.rdv==="led" || S.rdv==="leads") return h; const k = h.indexOf('<section class="view">'); return k >= 0 ? h.slice(0, k+22) + dfPanel(p) + h.slice(k+22) : h; }
+function repDealers(){ const h = repDealers0(), p = me(); if(S.rdv==="led" || S.rdv==="leads" || S.rdv==="once") return h; const k = h.indexOf('<section class="view">'); return k >= 0 ? h.slice(0, k+22) + dfPanel(p) + h.slice(k+22) : h; }
 function repDealers0(){
-  const v = S.rdv==="led" ? "led" : S.rdv==="leads" ? "leads" : "list", nd = ldDue(S.as).length;
-  const seg = '<div class="catseg" role="group" aria-label="Show"><button type="button" data-rdv="list" aria-pressed="'+(v==="list")+'">Dealers</button><button type="button" data-rdv="led" aria-pressed="'+(v==="led")+'">Ledgers</button><button type="button" data-rdv="leads" aria-pressed="'+(v==="leads")+'">Leads'+(nd ? ' · '+nd : '')+'</button></div>';
-  const html = v==="led" ? repLedgers() : v==="leads" ? leadsView() : repDealerList();
-  return html.replace(v==="list" ? '<section class="view">' : '<div class="repwrap">', (v==="list" ? '<section class="view">' : '<div class="repwrap">')+seg+(v==="list" ? festPanel() : ''));
+  const v = S.rdv==="led" ? "led" : S.rdv==="leads" ? "leads" : S.rdv==="once" ? "once" : "list", nd = ldDue(S.as).length;
+  const seg = '<div class="catseg" role="group" aria-label="Show"><button type="button" data-rdv="list" aria-pressed="'+(v==="list")+'">Dealers</button><button type="button" data-rdv="led" aria-pressed="'+(v==="led")+'">Ledgers</button><button type="button" data-rdv="leads" aria-pressed="'+(v==="leads")+'">Leads'+(nd ? ' · '+nd : '')+'</button><button type="button" data-rdv="once" aria-pressed="'+(v==="once")+'">'+LX("One-time","एक बार")+'</button></div>';
+  const html = v==="led" ? repLedgers() : v==="leads" ? leadsView() : v==="once" ? repOnceView() : repDealerList();
+  const tag = v==="list" || v==="once" ? '<section class="view">' : '<div class="repwrap">';
+  return html.replace(tag, tag+seg+(v==="list" ? festPanel() : ''));
+}
+/* A rep's own one-time visits, with the number they saved (7 Dec 2026) */
+function repOnceView(){
+  const p = me(), q = S.dq.trim().toLowerCase(), from = addDays(TODAY, -SET.onceKeep);
+  const mine = EV.filter(e=>e.type==="once" && e.uid===p.id && e.d>=from && (e.d!==TODAY || e.m<=S.now || e.queued));
+  const L = mine.filter(e=>!q || [e.name, e.area, e.pname, e.phone].join(" ").toLowerCase().includes(q)).sort((a,b)=>b.d.localeCompare(a.d)||b.m-a.m);
+  const rows = L.map(e=>{ const [cls, txt] = onceStat(e);
+    return '<div class="drow"><div class="nm"><b>'+esc(e.name)+'</b><span>'+[esc(e.area||""), fdate(e.d)+', '+fmt(e.m), PURPOSE[e.purpose]||""].filter(Boolean).join(" · ")+'</span><span>'+LX("Met","मिले")+' '+esc(e.pname||"—")+'</span>'+otPhone(e)+'</div><span class="res '+cls+'" style="justify-self:start">'+(e.kept ? LX("Kept as site","साइट ही रखा") : txt)+'</span></div>'; }).join("");
+  return '<section class="view"><div class="head"><div><h2>'+LX("One-time visits","एक बार की विज़िट")+'</h2><p class="sub">'+LX("Places you visited once in the last "+SET.onceKeep+" days, with the number you saved. Tap a number to call.","पिछले "+SET.onceKeep+" दिनों में आप जहाँ एक बार गए, आपके सेव किए नंबर के साथ। कॉल करने के लिए नंबर दबाएँ।")+'</p></div></div>'
+    + (mine.length ? '<div class="filters"><div class="fld"><label for="dq">'+LX("Search","खोजें")+'</label><input id="dq" type="search" value="'+esc(S.dq)+'" placeholder="'+LX("Place, area, person or number","जगह, इलाका, व्यक्ति या नंबर")+'"></div></div>' : '')
+    + (rows ? '<div class="dl">'+rows+'</div>' : mine.length ? '<div class="empty"><b>'+LX("Nothing matches","कुछ नहीं मिला")+' “'+esc(S.dq)+'”</b></div>' : '<div class="empty"><b>'+LX("No one-time visits yet","अभी तक कोई एक बार की विज़िट नहीं")+'</b>'+LX("When you visit a new shop or site once, it shows here with the number you saved.","जब आप किसी नई दुकान या साइट पर एक बार जाते हैं, वह आपके सेव किए नंबर के साथ यहाँ दिखती है।")+'</div>')
+    + '</section>';
 }
 function repDealerList(){
   const g = phoneGps(), p = me();
