@@ -1982,6 +1982,118 @@ i.uq{font-style:normal}
   table.rtable.rgrid td:first-child::before{display:none}
 }
 
+/* ===== Buniyaad 2.0, stage 1 (reps; only in the 2.0 build) ===== */
+html.v2{--gold:#A07A2C;--gold-soft:#F3EAD5;--gold-ink:#7A5915;--track:#E4DDD3}
+html.v2[data-theme="dark"]{--gold:#D9B565;--gold-soft:#3A2F17;--gold-ink:#E6C887;--track:#332C27}
+@media (prefers-color-scheme:dark){html.v2[data-theme="auto"]{--gold:#D9B565;--gold-soft:#3A2F17;--gold-ink:#E6C887;--track:#332C27}}
+html.v2 .tabbar.on{background:var(--surface);box-shadow:0 -1px 0 var(--line);padding-top:4px;align-items:center}
+html.v2 .tabbar .tab{font-size:11px;color:var(--muted)}
+html.v2 .tabbar .tab[aria-selected="true"]{color:var(--ink);font-weight:600}
+html.v2 .tabbar .tab[aria-selected="true"] svg{color:var(--ink)}
+html.v2 .tabbar .tab[data-v="plus"] span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+html.v2 .tabbar .tab[data-v="plus"] svg{width:52px;height:52px;padding:14px;border-radius:50%;background:var(--ink);color:var(--surface);box-shadow:0 8px 20px rgba(29,26,23,.25);margin-top:-6px}
+html.v2 .v2t .repwrap,html.v2 .v2me .repwrap{gap:16px}
+html.v2 .v2hd{display:block;margin:0}
+html.v2 .v2top{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:34px}
+html.v2 .v2date{font-size:13px;color:var(--muted)}
+html.v2 .v2pill{appearance:none;border:0;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 10px;border-radius:99px;background:var(--gold-soft);color:var(--gold-ink);font:600 13px var(--f-body);cursor:pointer;white-space:nowrap}
+html.v2 .v2pill svg{width:16px;height:16px;color:var(--gold)}
+html.v2 .v2h1{margin:8px 0 0;font:600 29px/1.12 var(--f-display);letter-spacing:-.01em;color:var(--ink)}
+html.v2 .v2lead{margin:6px 0 0;color:var(--muted);font-size:14.5px}
+html.v2 .v2card{background:var(--surface);border-radius:22px;padding:18px 18px 16px;box-shadow:0 1px 2px rgba(29,26,23,.05),0 14px 34px rgba(29,26,23,.08);display:grid;gap:4px}
+html.v2 .v2card.calm{box-shadow:var(--sh)}
+html.v2 .v2meta{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12.5px;color:var(--muted)}
+html.v2 .v2cap{font-size:12px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+html.v2 .v2h2{margin:4px 0 0;font:600 25px/1.15 var(--f-display);letter-spacing:-.01em;color:var(--ink)}
+html.v2 .v2sub{margin:2px 0 0;color:var(--muted);font-size:14px}
+html.v2 .v2needs{margin:6px 0 0}
+html.v2 .v2facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+html.v2 .v2facts small{display:block;font-size:12px;color:var(--muted)}
+html.v2 .v2facts b{display:block;margin-top:2px;font-size:15px}
+html.v2 .v2facts em{font-style:normal;font-size:12.5px;font-weight:500;color:var(--accent)}
+html.v2 .v2btn{appearance:none;border:0;margin-top:14px;width:100%;min-height:52px;border-radius:16px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font:600 16px var(--f-body);cursor:pointer;transition:transform .12s}
+html.v2 .v2btn.ghost{background:none;border:1px solid var(--line-2);color:var(--ink)}
+html.v2 .v2btn.gold{background:#D9B565;color:#1A1715}
+html.v2 .v2btn svg{width:19px;height:19px}
+html.v2 .v2btn:active,html.v2 .v2rcol:active,html.v2 .v2row:active{transform:scale(.97)}
+html.v2 .v2two{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+html.v2 .v2two > *,html.v2 .v2two .actions > *{flex:1 1 90px;min-width:0}
+html.v2 .v2two .actions,html.v2 .v2two span:empty{display:contents}
+html.v2 .v2btn2,html.v2 .v2two .btn{min-height:44px;border-radius:14px;border:1px solid var(--line-2);background:none;color:var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;font:500 14px var(--f-body);text-decoration:none;padding:0 10px;margin:0;box-shadow:none}
+html.v2 .v2btn2 svg,html.v2 .v2two .btn svg{width:17px;height:17px}
+html.v2 .v2rings{display:grid;gap:12px;margin-top:6px}
+html.v2 .v2rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+html.v2 .v2rcol{appearance:none;border:0;background:none;padding:4px 0;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--ink);font:inherit;cursor:pointer;transition:transform .12s}
+html.v2 .v2rw{position:relative;display:inline-block;flex:none}
+html.v2 .v2rw svg{display:block}
+html.v2 .v2tr{stroke:var(--track)}
+html.v2 .v2tr.gold{stroke:var(--gold-soft)}
+html.v2 .v2pr{stroke:var(--ink)}
+html.v2 .v2pr.gold{stroke:var(--gold)}
+html.v2 .v2anim .v2pr{animation:v2rg 1.1s .15s cubic-bezier(.33,1,.68,1) both}
+@keyframes v2rg{from{stroke-dashoffset:var(--c)}}
+html.v2 .v2rin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 22px var(--f-display);color:var(--ink)}
+html.v2 .v2rin svg{width:40px;height:40px;color:var(--gold-ink)}
+html.v2 .v2rl{font-size:13px;font-weight:600;line-height:1.2}
+html.v2 .v2rs{font-size:12px;color:var(--muted);line-height:1.2;margin-top:-6px}
+html.v2 .v2rs.gold{color:var(--gold-ink);font-weight:600}
+html.v2 .v2then{appearance:none;width:100%;display:flex;align-items:center;gap:14px;padding:12px 2px;border:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+html.v2 .v2then svg,html.v2 .v2row > svg:last-child{width:18px;height:18px;color:var(--muted);flex:none}
+html.v2 .v2grow{flex:1;min-width:0;display:grid}
+html.v2 .v2grow b{font-weight:600}
+html.v2 .v2grow small{color:var(--muted);font-size:13px}
+html.v2 .v2more{border-radius:16px;background:var(--surface);box-shadow:var(--sh)}
+html.v2 .v2more summary{list-style:none;cursor:pointer;padding:14px 16px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+html.v2 .v2more summary::-webkit-details-marker{display:none}
+html.v2 .v2more summary::after{content:"+";font-size:20px;color:var(--muted);line-height:1}
+html.v2 .v2more[open] summary::after{content:"–"}
+html.v2 .v2morein{display:grid;gap:12px;padding:0 12px 12px}
+html.v2 .v2bg{z-index:60}
+html.v2 .v2sh{gap:8px;border-radius:26px 26px 0 0;padding-top:10px}
+html.v2 .v2grab{width:40px;height:4px;border-radius:4px;background:var(--line-2);margin:0 auto 2px}
+html.v2 .v2shd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+html.v2 .v2sh2{margin:0;font:600 23px/1.2 var(--f-display);letter-spacing:-.01em}
+html.v2 .v2x{appearance:none;border:0;background:none;width:44px;height:44px;margin-right:-10px;display:flex;align-items:center;justify-content:center;color:var(--ink);cursor:pointer}
+html.v2 .v2x svg{width:20px;height:20px}
+html.v2 .v2row{appearance:none;width:100%;display:flex;align-items:center;gap:14px;padding:11px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;text-decoration:none;transition:transform .12s}
+html.v2 .v2row > svg:first-child{width:42px;height:42px;padding:11px;border-radius:50%;background:var(--surface-2);color:var(--ink);flex:none}
+html.v2 .v2row.hero{background:var(--accent-soft);border:0;border-radius:18px;padding:12px 14px;margin-bottom:6px}
+html.v2 .v2row.hero > svg:first-child{background:var(--accent);color:#fff}
+html.v2 .v2row.hero small{color:var(--accent-ink)}
+html.v2 .v2line{appearance:none;width:100%;display:flex;align-items:center;gap:12px;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left}
+html.v2 button.v2line{cursor:pointer}
+html.v2 .v2v{font-weight:600;white-space:nowrap}
+html.v2 .v2v.hot{color:var(--accent)}
+html.v2 .v2sec{margin-top:10px}
+html.v2 .v2note{padding:12px 14px;border-radius:14px;background:var(--surface-2);font-size:13.5px;color:var(--ink)}
+html.v2 .v2week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:6px;text-align:center}
+html.v2 .v2wd{display:grid;justify-items:center;gap:3px}
+html.v2 .v2wd small{font-size:11.5px;color:var(--muted)}
+html.v2 .v2wd .v2wl{font-size:10.5px}
+html.v2 .v2dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1.5px dashed var(--line-2)}
+html.v2 .v2dot svg{width:16px;height:16px}
+html.v2 .v2dot.on{border:0;background:var(--gold);color:#fff}
+html.v2 .v2dot.late{border:1.5px solid var(--accent);background:var(--accent-soft)}
+html.v2 .v2dot.miss{border:1.5px solid var(--line-2);background:var(--surface-2)}
+html.v2 .v2dot.off{border-style:dotted;opacity:.6}
+html.v2 .v2celebg{align-items:center;background:rgba(18,14,12,.72)}
+html.v2 .v2cele{width:min(360px,calc(100% - 32px));background:#1A1715;color:#F4EEE7;border-radius:26px;padding:28px 22px 22px;display:grid;justify-items:center;gap:8px;text-align:center;animation:v2pop .45s cubic-bezier(.2,.8,.2,1) both}
+html.v2 .v2cele h3{margin:14px 0 0;font:600 28px/1.15 var(--f-display);color:#F4EEE7}
+html.v2 .v2cele p{margin:0;color:#B3A699}
+html.v2 .v2cele .v2tr{stroke:rgba(217,181,101,.22)}
+html.v2 .v2cele .v2pr{stroke:#D9B565;animation:v2rg 1s .1s cubic-bezier(.33,1,.68,1) both}
+html.v2 .v2cele .v2rin svg{color:#D9B565}
+@keyframes v2pop{from{opacity:0;transform:scale(.92)}}
+html.v2 .v2who{display:flex;align-items:center;gap:14px}
+html.v2 .v2av{width:56px;height:56px;border-radius:50%;background:var(--ink);color:var(--surface);display:flex;align-items:center;justify-content:center;font:600 18px var(--f-body);flex:none}
+html.v2 .v2who .v2h1{margin:0}
+html.v2 .v2list{background:var(--surface);border-radius:18px;padding:2px 14px;box-shadow:var(--sh)}
+html.v2 .v2list .v2row:last-child{border-bottom:0}
+html.v2 .v2list .v2row > svg:first-child{width:36px;height:36px;padding:8px}
+html.v2 .v2fine{margin:4px 2px 0;font-size:12.5px;color:var(--muted)}
+@media (max-width:360px){html.v2 .v2h1{font-size:26px}html.v2 .v2rin{font-size:19px}}
+@media (prefers-reduced-motion:reduce){html.v2 .v2pr,html.v2 .v2cele{animation:none!important}}
+
 /* live app: the page reset the preview gets from its host, and room for the iPhone status bar */
 html,body{margin:0;padding:0}
 html{background:var(--bg)}
@@ -3043,12 +3155,12 @@ function targetRing(p){
     + (st.outBags || st.outBundles ? '<span class="wline"><span>Booked, counts once dispatched: <b>'+[st.outBags ? st.outBags.toLocaleString("en-IN")+' bags' : '', st.outBundles ? st.outBundles+' bundles' : ''].filter(Boolean).join(', ')+'</b></span></span>' : '')
     + '</button>';
 }
-function repDealers(){ const h = repDealers0(), p = me(); if(S.rdv==="led" || S.rdv==="leads" || S.rdv==="once") return h; const k = h.indexOf('<section class="view">'); return k >= 0 ? h.slice(0, k+22) + dfPanel(p) + h.slice(k+22) : h; }
+function repDealers(){ const h = repDealers0(), p = me(); if(S.rdv==="led" || S.rdv==="leads" || S.rdv==="once" || (V2 && (S.rdv==="today" || !S.rdv))) return h; const k = h.indexOf('<section class="view">'); return k >= 0 ? h.slice(0, k+22) + dfPanel(p) + h.slice(k+22) : h; }
 function repDealers0(){
-  const v = S.rdv==="led" ? "led" : S.rdv==="leads" ? "leads" : S.rdv==="once" ? "once" : "list", nd = ldDue(S.as).length;
-  const seg = '<div class="catseg" role="group" aria-label="Show"><button type="button" data-rdv="list" aria-pressed="'+(v==="list")+'">Dealers</button><button type="button" data-rdv="led" aria-pressed="'+(v==="led")+'">Ledgers</button><button type="button" data-rdv="leads" aria-pressed="'+(v==="leads")+'">Leads'+(nd ? ' · '+nd : '')+'</button><button type="button" data-rdv="once" aria-pressed="'+(v==="once")+'">'+LX("One-time","एक बार")+'</button></div>';
-  const html = v==="led" ? repLedgers() : v==="leads" ? leadsView() : v==="once" ? repOnceView() : repDealerList();
-  const tag = v==="list" || v==="once" ? '<section class="view">' : '<div class="repwrap">';
+  const v = S.rdv==="led" ? "led" : S.rdv==="leads" ? "leads" : S.rdv==="once" ? "once" : V2 && (S.rdv==="today" || !S.rdv) ? "today" : "list", nd = ldDue(S.as).length;
+  const seg = '<div class="catseg" role="group" aria-label="Show">'+(V2 ? '<button type="button" data-rdv="today" aria-pressed="'+(v==="today")+'">'+LX("Today","आज")+'</button>' : '')+'<button type="button" data-rdv="list" aria-pressed="'+(v==="list")+'">Dealers</button><button type="button" data-rdv="led" aria-pressed="'+(v==="led")+'">Ledgers</button><button type="button" data-rdv="leads" aria-pressed="'+(v==="leads")+'">Leads'+(nd ? ' · '+nd : '')+'</button><button type="button" data-rdv="once" aria-pressed="'+(v==="once")+'">'+LX("One-time","एक बार")+'</button></div>';
+  const html = v==="led" ? repLedgers() : v==="leads" ? leadsView() : v==="once" ? repOnceView() : v==="today" ? v2RouteToday(me()) : repDealerList();
+  const tag = v==="list" || v==="once" || v==="today" ? '<section class="view">' : '<div class="repwrap">';
   return html.replace(tag, tag+seg+(v==="list" ? festPanel() : ''));
 }
 /* A rep's own one-time visits, with the number they saved (7 Dec 2026) */
@@ -9885,10 +9997,283 @@ const GROUPS = [
   {k:"settings", l:"Settings", icon:"settings", v:[["settings","Settings"]]}
 ];
 const groupOf = v => GROUPS.find(g=>g.v.some(x=>x[0]===v)) || GROUPS[0];
+/* ===== Buniyaad 2.0, stage 1: reps (7 Dec 2026) =====
+   On only in the 2.0 build (window.BNY_V2), which opens at /v2/ beside today's app and uses the same login and data.
+   Reps get five tabs: Today (one next step, three rings, an on-time streak), Route, ＋ for every action, Tasks and Me.
+   Every action still runs through the same code as today's app: the ＋ sheet presses the same buttons. */
+var V2 = !!window.BNY_V2;
+Object.assign(NAVI, {
+  v2today: SV('<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>'),
+  v2route: SV('<circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>'),
+  v2plus: SV('<path d="M12 5v14M5 12h14"/>'),
+  v2tasks: SV('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/>'),
+  v2me: SV('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>')
+});
+const V2I = {
+  pin: SV('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
+  bag: SV('<path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'),
+  rupee: SV('<path d="M7 4h10M7 8.5h10M9 4c4.5 0 4.5 9 0 9H7l7 7"/>'),
+  once: SV('<circle cx="10" cy="8" r="4"/><path d="M3 21a7 7 0 0 1 14 0"/><path d="M19 8v6M16 11h6"/>'),
+  home: SV('<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/>'),
+  near: SV('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'),
+  cal: SV('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
+  flame: SV('<path d="M12 3c.6 3.2 4.5 5 4.5 9.5a4.5 4.5 0 0 1-9 0c0-2 1-3.3 2-4.2.2 1.6 1 2.4 2 2.7C11 8.8 11 6 12 3z"/>'),
+  nav: SV('<path d="M3 11l18-8-8 18-2-8-8-2z"/>'),
+  check: SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+  chev: SV('<path d="M9 6l6 6-6 6"/>'),
+  x: SV('<path d="M6 6l12 12M18 6L6 18"/>'),
+  chart: SV('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+  clock: SV('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  wallet: SV('<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M16 13h2M3 10h18"/>'),
+  globe: SV('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'),
+  bell: SV('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>'),
+  moon: SV('<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>'),
+  text: SV('<path d="M4 7V5h16v2M12 5v14M9 19h6"/>'),
+  help: SV('<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/>'),
+  back: SV('<path d="M15 6l-6 6 6 6"/>'),
+  out: SV('<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/>')
+};
+function v2RepTabs(){
+  const dayN = ((openAudit(S.as)?1:0)+rptCount(S.as))||"", tkN = TASKS.filter(t=>tVisible(t) && t.to===S.as && ["overdue","today"].includes(tState(t).st)).length||"";
+  const cur = S.tab.rep || "day";
+  return [["day",LX("Today","आज"),dayN,"v2today"],["dealers",LX("Route","रूट"),"","v2route"],["plus",LX("Add","जोड़ें"),"","v2plus",false],["tasks",LX("Tasks","काम"),tkN,"v2tasks"],["me",LX("Me","मैं"),"","v2me",["me","mepay","summary","history"].includes(cur)]];
+}
+/* The day's three rings. Visits and bags use the rep's own targets, spread over the working days left in this week or 10-day block, the same way the plan card does; money is what was overdue on today's route */
+function v2Rings(p){
+  const W = tWindow(), left = Math.max(1, (W.days||[]).filter(d=>d>=TODAY).length), tg = TGT[p.id]||{};
+  const need = key => { const wt = windowTarget(p.id, key), before = amountIn(p.id, key, W.start, addDays(TODAY,-1)); return Math.ceil(Math.max(0, wt.tgt - before)/left); };
+  const beat = beatOf(p.id, TODAY);
+  const vis = EV.filter(e=>e.uid===p.id && e.d===TODAY && visible(e) && ((e.type==="visit" && vOk(e)) || (e.type==="once" && onceCounts(e))));
+  const ords = ORD.filter(o=>o.uid===p.id && o.d===TODAY && !o.queued && !["refused","cancelled"].includes(o.status) && (o.m==null || o.m<=S.now) && qtyOf(o,"cement")>0);
+  const pays = PAY.filter(x=>x.by===p.id && x.d===TODAY && !x.queued && (x.m==null || x.m<=S.now) && !["rejected","void","bounced"].includes(x.status));
+  const owe = beat.map(x=>({x, o:creditState(x, TODAY).overdue||0})).filter(z=>z.o>0);
+  const mDone = pays.reduce((t,x)=>t+(+x.amt||0),0), onRoute = pays.filter(x=>beat.some(d=>d.id===x.dealer)).reduce((t,x)=>t+(+x.amt||0),0);
+  return {
+    visits:{done:vis.length, tgt:tg.visits ? need("visits") : beat.length, list:vis, beat},
+    bags:{done:ords.reduce((t,o)=>t+qtyOf(o,"cement"),0), tgt:tg.bags ? need("bags") : 0, list:ords, W, left, wt:tg.bags ? windowTarget(p.id,"bags") : null},
+    money:{done:mDone, tgt:owe.reduce((t,z)=>t+z.o,0) + onRoute, list:pays, owe}
+  };
+}
+const v2Short = n => n >= 1e5 ? "₹"+(Math.round(n/1e4)/10)+" L" : n >= 1000 ? "₹"+Math.round(n/1000)+"k" : inr(n);
+function v2Ring(size, sw, done, tgt, inner){
+  const r = (size-sw)/2, c = 2*Math.PI*r, f = tgt > 0 ? Math.min(1, done/tgt) : 0, closed = tgt > 0 && done >= tgt;
+  return '<span class="v2rw" style="width:'+size+'px;height:'+size+'px"><svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" aria-hidden="true"><circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" class="v2tr'+(closed?' gold':'')+'" stroke-width="'+sw+'"/>'
+    + (f > 0 ? '<circle cx="'+size/2+'" cy="'+size/2+'" r="'+r+'" fill="none" class="v2pr'+(closed?' gold':'')+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+(c*(1-f)).toFixed(1)+'" transform="rotate(-90 '+size/2+' '+size/2+')" style="--c:'+c.toFixed(1)+'"/>' : '')
+    + '</svg><span class="v2rin">'+inner+'</span></span>';
+}
+/* On-time streak: working days in a row with the first check-in on time. Weekly offs, holidays and approved leave don't break it */
+function v2Streak(p){
+  const key = p.id+"|"+TODAY+"|"+EV.length+"|"+S.now;
+  if(S.v2st && S.v2st.key===key) return S.v2st;
+  let n = 0, d = TODAY; const days = [];
+  for(let k=0; k<120; k++){
+    const st = status(p, d), inE = st.i && st.i.inE, on = !!inE && st.att==="ok";
+    if(d===TODAY){ if(on) n++; days.push({d, k: on ? "on" : inE ? "late" : "wait"}); d = addDays(d,-1); continue; }
+    if(st.k==="off" || st.k==="leave"){ if(days.length<7) days.push({d, k:"off"}); d = addDays(d,-1); continue; }
+    if(on){ n++; if(days.length<7) days.push({d, k:"on"}); d = addDays(d,-1); continue; }
+    if(days.length<7) days.push({d, k: inE ? "late" : "miss"});
+    break;
+  }
+  for(let k=0; k<40 && days.length<7; k++){ d = addDays(d,-1); const st = status(p, d), inE = st.i && st.i.inE; days.push({d, k: st.k==="off" || st.k==="leave" ? "off" : inE && st.att==="ok" ? "on" : inE ? "late" : "miss"}); }
+  S.v2st = {key, n, days};
+  return S.v2st;
+}
+/* A ring closing gets one gold moment, once per ring per day on this phone */
+function v2Celebrate(p, R){
+  const k = "bny2c:"+p.id+":"+TODAY; let seen = {};
+  try{ seen = JSON.parse(localStorage.getItem(k) || "{}") || {}; }catch(_){}
+  const newly = ["visits","bags","money"].filter(x=>R[x].tgt > 0 && R[x].done >= R[x].tgt && !seen[x]);
+  const first = S.v2seen !== k; S.v2seen = k;
+  if(!newly.length) return;
+  newly.forEach(x=>{ seen[x] = 1; });
+  try{ localStorage.setItem(k, JSON.stringify(seen)); }catch(_){}
+  if(first) return;   /* already closed when the app opened: no party for old news */
+  S.v2cele = newly[newly.length-1];
+  try{ if(navigator.userActivation && navigator.userActivation.hasBeenActive && navigator.vibrate) navigator.vibrate([30,60,30]); }catch(_){}
+}
+function v2Stops(p, s){
+  const all = beatOf(p.id, TODAY), left = all.filter(x=>!visitOn(p.id,x.id,TODAY)), here = phoneGps(), start = s.i.inE ? here : (p.home || here);
+  const pin = left.filter(pinned), pri = pin.filter(x=>needs(x).length), r1 = routeOrder(start, pri), r2 = routeOrder(r1.length ? r1[r1.length-1].x : start, pin.filter(x=>!needs(x).length));
+  return {all, left, stops:r1.concat(r2), nopin:left.filter(x=>!pinned(x)), here};
+}
+function v2LastOrder(x){
+  const L = ORD.filter(o=>o.dealer===x.id && !["refused","cancelled"].includes(o.status) && !o.queued).sort((a,b)=>b.d.localeCompare(a.d)||(b.m||0)-(a.m||0));
+  const c = L.slice(0,3).map(o=>qtyOf(o,"cement")).filter(q=>q>0);
+  return {last:L[0] || null, usual:c.length ? Math.round(c.reduce((t,q)=>t+q,0)/c.length/10)*10 : 0};
+}
+function v2Next(p, s){
+  const i = s.i;
+  const card = (lbl, title, side, body, acts, cls) => '<section class="v2card'+(cls?' '+cls:'')+'"><div class="v2meta"><span class="v2cap">'+lbl+'</span>'+(side?'<span>'+side+'</span>':'')+'</div><h2 class="v2h2">'+title+'</h2>'+(body||'')+(acts||'')+'</section>';
+  const go = (k, txt, ico, cls) => '<button type="button" class="v2btn'+(cls?' '+cls:'')+'" data-v2go="'+k+'">'+(ico||'')+'<span>'+txt+'</span></button>';
+  if(i.home) return card(LX("Day closed","दिन पूरा"), LX("Home at ","घर पहुँचे ")+fmt(i.home.m), "", '<p class="v2sub">'+LX("Your day is closed. See you tomorrow.","आपका दिन पूरा हुआ। कल मिलते हैं।")+'</p>', "", "calm");
+  if(s.k==="off" || s.k==="leave") return card(s.k==="leave" ? LX("On leave","छुट्टी पर") : LX("Day off","छुट्टी"), esc(s.label||""), "", '<p class="v2sub">'+LX("Check in at a dealer only if you're working today.","सिर्फ़ तभी चेक-इन करें जब आज काम कर रहे हों।")+'</p>', go("ci", LX("Check in anyway","फिर भी चेक-इन करें"), V2I.pin, "ghost"), "calm");
+  if(i.inE && S.now > SET.homeBy && !inMeet(p.id, S.now)) return card(LX("Next","अगला"), LX("Head home and tap Reached home","घर पहुँचकर ‘घर पहुँचे’ दबाएँ"), "", "", go("home", LX("Reached home","घर पहुँचे"), V2I.home));
+  const R = v2Stops(p, s), nx = R.stops[0];
+  if(nx){
+    const x = nx.x, cs = creditState(x, TODAY), lo = v2LastOrder(x), ago = lo.last ? Math.max(0, Math.round((dobj(TODAY)-dobj(lo.last.d))/864e5)) : null;
+    const facts = '<div class="v2facts"><div><small>'+LX("Owes","बकाया")+'</small><b>'+(cs.out ? inr(cs.out) : LX("Nothing","कुछ नहीं"))+(cs.overdue ? ' <em>'+LX(inr(cs.overdue)+" late", inr(cs.overdue)+" देर")+'</em>' : '')+'</b></div>'
+      + '<div><small>'+LX("Usually orders","आमतौर पर ऑर्डर")+'</small><b>'+(lo.usual ? lo.usual+' '+LX("bags","बैग") : '—')+'</b></div></div>';
+    const sub = esc(x.area||"")+(ago!=null ? ' · '+(ago===0 ? LX("ordered today","आज ऑर्डर किया") : LX("last order "+ago+" day"+(ago===1?"":"s")+" ago", "आख़िरी ऑर्डर "+ago+" दिन पहले")) : '');
+    const acts = go("ci", i.inE ? LX("Check in","चेक-इन") : LX("First check-in","पहला चेक-इन"), V2I.pin)
+      + '<div class="v2two"><a class="v2btn2" href="'+dirUrl(x)+'" target="_blank" rel="noopener">'+V2I.nav+'<span>'+LX("Directions","रास्ता")+'</span></a>'+(x.phone ? callWa(x, p) : '<span></span>')+'</div>';
+    return card(i.inE ? LX("Up next","अगला") : LX("Start your day","दिन शुरू करें"), esc(x.name), dist(nx.k), '<p class="v2sub">'+sub+'</p>'+facts, acts);
+  }
+  if(R.nopin.length) return card(LX("Pin needed","पिन चाहिए"), esc(R.nopin[0].name), "", '<p class="v2sub">'+LX("Check in when you reach it. Its location is saved from that check-in.","वहाँ पहुँचकर चेक-इन करें। उसी चेक-इन से इसकी लोकेशन सेव हो जाएगी।")+'</p>', go("ci", LX("Check in","चेक-इन"), V2I.pin));
+  const extra = DEALERS.filter(x=>dealerVisible(x) && ownerOf(x)===p.id && pinned(x) && !visitOn(p.id, x.id, TODAY) && needs(x).length).sort((a,b)=>km(R.here,a)-km(R.here,b))[0];
+  if(R.all.length) return card(LX("Route done","रूट पूरा"), extra ? esc(extra.name) : LX("All of today's stops are visited","आज के सारे स्टॉप हो गए"), extra ? dist(km(R.here, extra)) : "", extra ? '<p class="v2sub">'+LX("Nearby and worth a visit","पास में, जाने लायक")+(needs(extra).length ? '</p><p class="v2needs">'+needs(extra).join(" ") : '')+'</p>' : '', go(extra ? "ci" : "near", extra ? LX("Check in","चेक-इन") : LX("Near me","मेरे पास"), extra ? V2I.pin : V2I.near, extra ? "" : "ghost"));
+  return card(LX("No route today","आज कोई रूट नहीं"), LX("Visit the dealers closest to you","अपने सबसे पास के डीलर से मिलें"), "", "", go("near", LX("Near me","मेरे पास"), V2I.near) + go("ci", LX("Check in","चेक-इन"), V2I.pin, "ghost"));
+}
+function v2RingsHTML(R){
+  const one = (k, l, sub, txt) => { const r = R[k], closed = r.tgt > 0 && r.done >= r.tgt;
+    return '<button type="button" class="v2rcol" data-v2ring="'+k+'" aria-label="'+esc(l+": "+txt+" "+sub)+'">'+v2Ring(84, 6, r.done, r.tgt, txt)+'<span class="v2rl">'+l+'</span><span class="v2rs'+(closed?' gold':'')+'">'+(closed ? LX("Closed","पूरा") : sub)+'</span></button>'; };
+  const V = R.visits, B = R.bags, M = R.money;
+  return '<section class="v2rings"><div class="v2meta"><span class="v2cap">'+LX("Today","आज")+'</span><span>'+LX("Tap a ring for details","जानकारी के लिए रिंग दबाएँ")+'</span></div><div class="v2rgrid">'
+    + one("visits", LX("Visits","विज़िट"), V.tgt ? LX("of "+V.tgt, V.tgt+" में से") : LX("no route","रूट नहीं"), String(V.done))
+    + one("bags", LX("Bags","बैग"), B.tgt ? LX("of "+B.tgt, B.tgt+" में से") : LX("no target","टारगेट नहीं"), String(B.done))
+    + one("money", LX("Collected","वसूली"), M.tgt ? LX("of "+v2Short(M.tgt), v2Short(M.tgt)+" में से") : LX("none due","कुछ बाकी नहीं"), v2Short(M.done))
+    + '</div></section>';
+}
+function v2Today(){
+  const p = me(); if(!p) return "";
+  if(S.no || S.ci || S.visit || S.once || S.pay) return v2Focus(p);
+  const s = status(p, TODAY), i = s.i, R = v2Rings(p), st = v2Streak(p);
+  v2Celebrate(p, R);
+  let detail = "";
+  if(s.k==="idle") detail = "Your day starts with your first dealer check-in. On time until "+fmt(SET.late)+"; after "+fmt(SET.half)+" it counts as a half day.";
+  if(s.k==="absent") detail = S.now > SET.half ? "No check-in yet. Check in at your first dealer now. It counts as a half day." : "You're late. Check in at your first dealer before "+fmt(SET.half)+", or it counts as a half day.";
+  if(s.k==="duty"||s.k==="over") detail = "Started "+fmt(i.inE.m)+(s.att!=="ok"?" ("+ATT[s.att].toLowerCase()+")":"")+" · "+i.visits.length+" dealer visit"+(i.visits.length===1?"":"s")+(i.once.length?" · "+i.once.length+" one-time":"");
+  if(s.k==="home") detail = "Reached at "+fmt(i.home.m)+". Your day is closed. See you tomorrow.";
+  const hello = S.now < 720 ? LX("Good morning","सुप्रभात") : S.now < 1020 ? LX("Good afternoon","नमस्ते") : LX("Good evening","शुभ संध्या");
+  const remind = i.inE && !i.home && S.now > SET.homeBy && !inMeet(p.id, S.now) ? '<div class="audit"><h3>'+ICON.home+'Reminder: it\'s past '+fmt(SET.homeBy)+'</h3><p class="sub" style="margin:0">You haven\'t marked Reached home yet. Tap it as soon as you\'re in, so the office knows you\'re home safe.</p><button class="bigbtn home" type="button" data-tap="home"'+(S.busy?' disabled':'')+'>'+(S.busy==="home"?ICON.spin+"Getting location…":ICON.home+"Reached home")+'</button></div>' : '';
+  const pill = '<button type="button" class="v2pill" data-v2open="streak">'+V2I.flame+'<span>'+(st.n >= 2 ? LX(st.n+"-day streak", st.n+" दिन लगातार") : LX("On-time streak","समय पर शुरुआत"))+'</span></button>';
+  const S2 = v2Stops(p, s), then = !i.home && S2.stops.length > 1 ? '<button type="button" class="v2then" data-v2tab="dealers"><span class="v2cap">'+LX("Then","फिर")+'</span><span class="v2grow"><b>'+esc(S2.stops[1].x.name)+'</b><small>'+esc(S2.stops[1].x.area||"")+(S2.stops.length > 2 ? ' · '+LX("and "+(S2.stops.length-2)+" more","और "+(S2.stops.length-2)) : '')+'</small></span>'+V2I.chev+'</button>' : '';
+  const more = [incLine(p), chalLine(p), msCard(p), teamLine(p), todaySoFar(p), ratesPanel(), greetCard()].filter(Boolean).join("");
+  const hid = '<div hidden class="v2hid"><button type="button" data-cistart></button><button type="button" data-nopen></button><button type="button" data-payopen></button><button type="button" data-nearopen></button></div>';
+  return '<section class="view v2t'+(S.prevCur !== S.as+"|day" ? ' v2anim' : '')+'"><div class="repwrap">'
+    + '<div class="head v2hd"><div class="v2top"><span class="v2date">'+fdate(TODAY)+'</span>'+pill+'</div><h1 class="v2h1">'+hello+', '+esc(fname(p))+'</h1>'+(detail ? '<p class="v2lead">'+detail+'</p>' : '')+'</div>'
+    + consentCard(p) + selfieCard(p) + remind + auditBanner(p) + whereNote(p) + (S.paid ? paidCard() : '') + newOrderBlock(p) + outcomeCard() + voiceLine(p)
+    + v2Next(p, s) + v2RingsHTML(R) + then
+    + meetCard(p) + cashNow(p) + unsentCard(p) + dealerAsk() + rptPanel(p)
+    + (more ? '<details class="v2more"'+(S.v2more?' open':'')+'><summary data-v2more>'+LX("More for today","आज के लिए और")+'</summary><div class="v2morein">'+more+'</div></details>' : '')
+    + hid + '</div></section>';
+}
+/* While a check-in, order, payment or one-time visit is open, Today shows only that */
+function v2Focus(p){
+  const i = status(p, TODAY).i;
+  const CI = S.ci
+    ? '<div class="panel cipick"><div class="head"><h3>'+(i.inE?'Check in':'First check-in')+'</h3><button class="btn sm" type="button" data-cicancel>Cancel</button></div>'
+      + '<button class="ciopt" type="button" data-vstart>'+ICON.visit+'<span><b>Dealer check-in</b><small>A dealer or site on your list, or a new one you\'re adding here</small></span></button>'
+      + '<button class="ciopt" type="button" data-ostart>'+ICON.once+'<span><b>One-time visit</b><small>A construction site or enquiry you\'ll visit once. Needs a photo</small></span></button>'
+      + (i.inE ? '<button class="ciopt home" type="button" data-tap="home"'+(S.busy?' disabled':'')+'>'+(S.busy==="home"?ICON.spin:ICON.home)+'<span><b>Reached home</b><small>'+(S.busy==="home"?'Getting location…':'Ends your day. Tap once you\'re in')+'</small></span></button>' : '')+'</div>'
+    : '';
+  const acts = S.visit ? visitPanel(p) : S.once ? oncePanel(p) : CI;
+  return '<section class="view v2focus"><div class="repwrap">' + consentCard(p) + selfieCard(p) + auditBanner(p)
+    + newOrderBlock(p) + (S.pay ? payPanel(p) : '') + (acts ? '<div style="display:grid;gap:10px">'+acts+'</div>' : '') + outcomeCard() + dealerAsk() + '</div></section>';
+}
+/* Route: today's stops first, then the dealer list, ledgers, leads and one-time visits */
+function v2RouteToday(p){
+  const b = todayBeat(p).replace('<div class="panel">', '<div class="panel keep">'), s = status(p, TODAY);
+  return '<section class="view"><div class="head"><div><h2>'+LX("Today's route","आज का रूट")+'</h2><p class="sub">'+LX("Stops that need you most come first, then the nearest.","जिन्हें आपकी सबसे ज़्यादा ज़रूरत है वे पहले, फिर सबसे पास वाले।")+'</p></div></div>'
+    + (b || '<div class="empty"><b>'+(s.k==="off"||s.k==="leave" ? esc(s.label) : LX("No route today","आज कोई रूट नहीं"))+'</b>'+LX("Near me shows the dealers closest to you.","‘मेरे पास’ में आपके सबसे पास के डीलर दिखते हैं।")+'</div>') + nearBtn() + '</section>';
+}
+function v2Me(){
+  const u = me(); if(!u) return "";
+  const row = (attr, ico, t, sub, tag) => '<'+(tag||'button')+' '+(tag==='a' ? '' : 'type="button" ')+'class="v2row" '+attr+'>'+ico+'<span class="v2grow"><b>'+t+'</b>'+(sub ? '<small>'+sub+'</small>' : '')+'</span>'+V2I.chev+'</'+(tag||'button')+'>';
+  return '<section class="view v2me"><div class="repwrap"><div class="head v2hd"><div class="v2who"><span class="v2av">'+esc(initials(u.name))+'</span><div><h1 class="v2h1">'+esc(u.name)+'</h1><p class="v2lead">'+roleName(u)+'</p></div></div></div>'
+    + '<div class="v2list">'
+    + row('data-v2tab="summary"', V2I.chart, LX("My numbers","मेरे आँकड़े"), LX("This month: visits, bags, incentive","इस महीने: विज़िट, बैग, इंसेंटिव"))
+    + row('data-v2tab="history"', V2I.clock, LX("History and leave","इतिहास और छुट्टी"), LX("Past days, apply for leave","पिछले दिन, छुट्टी के लिए आवेदन"))
+    + row('data-v2tab="mepay"', V2I.wallet, LX("Pay, slips and advances","तनख़्वाह, स्लिप और एडवांस"), "")
+    + '</div><div class="v2list">'
+    + row('data-lang', V2I.globe, S.lang==="hi" ? "English" : "हिंदी", LX("Language","भाषा"))
+    + row('data-notifon', V2I.bell, LX("Phone notifications","फ़ोन नोटिफ़िकेशन"), LX("Get alerts even when the app is closed","ऐप बंद हो तब भी सूचना पाएँ"))
+    + row('data-themecycle', V2I.moon, LX("Light or dark","हल्का या गहरा"), "")
+    + row('data-bigtext', V2I.text, LX("Text size","टेक्स्ट का आकार"), "")
+    + row('data-help="start"', V2I.help, LX("Help","मदद"), "")
+    + '</div><div class="v2list">'
+    + row('href="../"', V2I.back, LX("Open today's app","आज वाला ऐप खोलें"), LX("Same data, the old screens","वही डेटा, पुरानी स्क्रीन"), "a")
+    + row('data-signout', V2I.out, LX("Sign out","साइन आउट"), "")
+    + '</div><p class="v2fine">'+LX("Buniyaad 2.0 preview. Everything here is real and shared with today's app.","बुनियाद 2.0 का प्रीव्यू। यहाँ सब असली है और आज वाले ऐप के साथ साझा है।")+'</p></div></section>';
+}
+function v2Sheet(){
+  const p = me(); if(!p) return "";
+  const wrap = (title, body, cls) => '<div class="sheetbg v2bg" data-v2x><div class="sheet v2sh'+(cls?' '+cls:'')+'" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="v2grab"></div><div class="v2shd"><h3 class="v2sh2">'+title+'</h3><button type="button" class="v2x" data-v2x aria-label="'+LX("Close","बंद करें")+'">'+V2I.x+'</button></div>'+body+'</div></div>';
+  const line = (a, t, s, v, hot) => '<'+(a?'button type="button"':'div')+' class="v2line"'+(a?' '+a:'')+'><span class="v2grow"><b>'+t+'</b>'+(s?'<small>'+s+'</small>':'')+'</span>'+(v!=null?'<span class="v2v'+(hot?' hot':'')+'">'+v+'</span>':'')+'</'+(a?'button':'div')+'>';
+  const hd = t => '<div class="v2cap v2sec">'+t+'</div>';
+  if(S.v2cele){
+    const k = S.v2cele, nm = {visits:LX("Visit ring closed.","विज़िट की रिंग पूरी।"), bags:LX("Bag ring closed.","बैग की रिंग पूरी।"), money:LX("Money ring closed.","वसूली की रिंग पूरी।")}[k];
+    return '<div class="sheetbg v2bg v2celebg" data-v2x><div class="v2cele" role="dialog" aria-modal="true" aria-label="'+esc(nm)+'"><span class="v2celering">'+v2Ring(120, 6, 1, 1, V2I.check)+'</span><h3>'+nm+'</h3><p>'+LX("Every extra one still counts.","हर अतिरिक्त अब भी गिना जाता है।")+'</p><button type="button" class="v2btn gold" data-v2x>'+LX("Keep going","आगे बढ़ें")+'</button></div></div>';
+  }
+  const sh = S.v2s; if(!sh) return "";
+  if(sh.t==="plus"){
+    const s = status(p, TODAY), i = s.i, R = v2Stops(p, s), nx = R.stops[0], busy = S.no || S.ci || S.visit || S.once || S.pay;
+    const row = (k, ico, t, sub) => '<button type="button" class="v2row'+(k==="ci"?' hero':'')+'" data-v2go="'+k+'">'+ico+'<span class="v2grow"><b>'+t+'</b><small>'+sub+'</small></span>'+V2I.chev+'</button>';
+    return wrap(LX("What's the work?","क्या काम है?"), (busy ? '<p class="v2sub">'+LX("Finish or cancel what's open on Today first.","पहले ‘आज’ में खुला काम पूरा या रद्द करें।")+'</p>' : '')
+      + (i.home ? '' : row("ci", V2I.pin, i.inE ? LX("Check in at a dealer","डीलर पर चेक-इन") : LX("First check-in","पहला चेक-इन"), nx ? esc(nx.x.name)+' · '+dist(nx.k) : LX("A dealer or site on your list, or a new one","आपकी लिस्ट का डीलर या साइट, या नया")))
+      + row("order", V2I.bag, LX("New order","नया ऑर्डर"), LX("For any dealer or site","किसी भी डीलर या साइट के लिए"))
+      + row("pay", V2I.rupee, LX("Payment","भुगतान"), LX("Cash, cheque or UPI, with a receipt","कैश, चेक या UPI, रसीद के साथ"))
+      + (i.home ? '' : row("once", V2I.once, LX("One-time visit","एक बार की विज़िट"), LX("A new shop, mason or site. Needs a photo","नई दुकान, मिस्त्री या साइट। फ़ोटो ज़रूरी")))
+      + (i.inE && !i.home ? row("home", V2I.home, LX("Reached home","घर पहुँचे"), LX("Ends your day","आपका दिन पूरा करता है")) : '')
+      + (nearCan(p) ? row("near", V2I.near, LX("Near me","मेरे पास"), LX("The dealers closest to you","आपके सबसे पास के डीलर")) : '')
+      + row("leave", V2I.cal, LX("Apply for leave","छुट्टी के लिए आवेदन"), LX("Full or half day","पूरा या आधा दिन")), "v2plus");
+  }
+  if(sh.t==="streak"){
+    const st = v2Streak(p), lbl = {on:LX("On time","समय पर"), late:LX("Late","देर"), miss:LX("Missed","छूटा"), off:LX("Off","छुट्टी"), wait:LX("Today","आज")};
+    const dots = st.days.slice().reverse().map(z=>'<div class="v2wd"><span class="v2dot '+z.k+'">'+(z.k==="on" ? V2I.check : "")+'</span><small>'+(z.d===TODAY ? LX("Today","आज") : WDN[dobj(z.d).getDay()].slice(0,3))+'</small><small class="v2wl">'+lbl[z.k]+'</small></div>').join("");
+    return wrap(st.n >= 2 ? LX(st.n+"-day on-time streak", st.n+" दिन लगातार समय पर") : LX("On-time streak","समय पर शुरुआत"),
+      '<p class="v2sub">'+LX("A day counts when your first check-in is on time, before "+fmt(SET.late)+". Weekly offs, holidays and approved leave don't break it.", "दिन तब गिना जाता है जब पहला चेक-इन समय पर हो, "+fmt(SET.late)+" से पहले। हफ़्ते की छुट्टी, त्योहार और मंज़ूर छुट्टी इसे नहीं तोड़ते।")+'</p><div class="v2week">'+dots+'</div>');
+  }
+  if(sh.t==="ring"){
+    const R = v2Rings(p), k = sh.k, r = R[k];
+    if(k==="visits"){
+      const left = r.beat.filter(x=>!visitOn(p.id,x.id,TODAY));
+      return wrap(r.tgt ? LX(r.done+" of "+r.tgt+" visits", r.tgt+" में से "+r.done+" विज़िट") : LX(r.done+" visits today", "आज "+r.done+" विज़िट"),
+        '<p class="v2sub">'+(r.tgt ? (r.done >= r.tgt ? LX("Visit ring closed.","विज़िट की रिंग पूरी।") : LX((r.tgt-r.done)+" to go.", (r.tgt-r.done)+" बाकी।")) : LX("No route or visit target today.","आज कोई रूट या विज़िट टारगेट नहीं।"))+((TGT[p.id]||{}).visits ? ' '+LX("Your visit target, spread over the working days left.","आपका विज़िट टारगेट, बचे कामकाजी दिनों में बाँटा गया।") : '')+'</p>'
+        + hd(LX("Done today","आज हुईं")) + (r.list.length ? r.list.map(e=>e.type==="once" ? line('', esc(e.name), LX("One-time visit","एक बार की विज़िट"), fmt(e.m)) : line('data-dpg="'+e.dealer+'"', esc((dealer(e.dealer)||{}).name||"—"), esc((dealer(e.dealer)||{}).area||""), fmt(e.m))).join("") : '<p class="v2sub">'+LX("None yet.","अभी कोई नहीं।")+'</p>')
+        + (left.length ? hd(LX("Left on today's route","आज के रूट में बाकी")) + left.map(x=>line('data-dpg="'+x.id+'"', esc(x.name), esc(x.area||"")+(pinned(x) ? '' : ' · '+LX("pin needed","पिन चाहिए")), pinned(x) ? dist(km(phoneGps(), x)) : "")).join("") : ''));
+    }
+    if(k==="bags"){
+      const B = r, wt = B.wt;
+      return wrap(B.tgt ? LX(B.done+" of "+B.tgt+" bags", B.tgt+" में से "+B.done+" बैग") : LX(B.done+" bags today","आज "+B.done+" बैग"),
+        '<p class="v2sub">'+(B.tgt ? (B.done >= B.tgt ? LX("Bag ring closed. Every extra bag still counts.","बैग की रिंग पूरी। हर अतिरिक्त बैग अब भी गिना जाता है।") : LX((B.tgt-B.done)+" to go.", (B.tgt-B.done)+" बाकी।")) : LX("No bag target set for you.","आपके लिए बैग का टारगेट तय नहीं है।"))+'</p>'
+        + (wt ? '<div class="v2note">'+LX(B.W.name+": target "+wt.tgt.toLocaleString("en-IN")+" bags, counted "+wt.done.toLocaleString("en-IN")+". Spread over the "+B.left+" working day"+(B.left===1?"":"s")+" left, that's "+B.tgt+" today. Bags count towards the target once dispatched.", B.W.name+": टारगेट "+wt.tgt.toLocaleString("en-IN")+" बैग, गिने गए "+wt.done.toLocaleString("en-IN")+"। बचे "+B.left+" कामकाजी दिनों में बाँटें तो आज "+B.tgt+"। बैग डिस्पैच होने पर टारगेट में गिने जाते हैं।")+'</div>' : '')
+        + hd(LX("Ordered today","आज के ऑर्डर")) + (B.list.length ? B.list.map(o=>line(o.dealer ? 'data-dpg="'+o.dealer+'"' : '', esc((dealer(o.dealer)||{}).name || o.party || "—"), fmt(o.m||0), qtyOf(o,"cement")+' '+LX("bags","बैग"))).join("") : '<p class="v2sub">'+LX("No orders yet.","अभी कोई ऑर्डर नहीं।")+'</p>'));
+    }
+    const M = r;
+    return wrap(M.tgt ? LX(v2Short(M.done)+" of "+v2Short(M.tgt)+" collected", v2Short(M.tgt)+" में से "+v2Short(M.done)+" वसूली") : LX(v2Short(M.done)+" collected today","आज "+v2Short(M.done)+" वसूली"),
+      '<p class="v2sub">'+(M.tgt ? (M.done >= M.tgt ? LX("Money ring closed.","वसूली की रिंग पूरी।") : LX(inr(M.tgt-M.done)+" still overdue on today's route.", "आज के रूट पर "+inr(M.tgt-M.done)+" अब भी बकाया।")) : LX("Nothing overdue on today's route.","आज के रूट पर कुछ बकाया नहीं।"))+'</p>'
+      + hd(LX("Collected today","आज की वसूली")) + (M.list.length ? M.list.map(x=>line(x.dealer ? 'data-dpg="'+x.dealer+'"' : '', esc((dealer(x.dealer)||{}).name||"—"), esc(x.mode||"")+' · '+fmt(x.m||0), inr(+x.amt||0))).join("") : '<p class="v2sub">'+LX("Nothing yet.","अभी कुछ नहीं।")+'</p>')
+      + (M.owe.length ? hd(LX("Overdue on today's route","आज के रूट पर बकाया")) + M.owe.sort((a,b)=>b.o-a.o).map(z=>line('data-dpg="'+z.x.id+'"', esc(z.x.name), esc(z.x.area||""), inr(z.o), true)).join("") : ''));
+  }
+  return "";
+}
+const V2GO = {ci:["[data-cistart]","[data-vstart]"], once:["[data-cistart]","[data-ostart]"], order:["[data-nopen]"], pay:["[data-payopen]"], home:["[data-cistart]",'[data-tap="home"]'], near:["[data-nearopen]"]};
+function v2Go(k){
+  S.v2s = null; S.dpg = S.ppg = null;
+  if(k==="leave"){ S.tab.rep = "history"; render(); window.scrollTo(0,0); const b = document.querySelector("#main [data-lvnew]"); if(b) b.click(); return; }
+  S.tab.rep = "day"; render(); window.scrollTo(0,0);
+  for(const sel of (V2GO[k]||[])){
+    const b = document.querySelector("#main "+sel);
+    if(!b){ if(S.no || S.ci || S.visit || S.once || S.pay) toast(LX("Finish or cancel what's open first.","पहले खुला काम पूरा या रद्द करें।")); break; }
+    b.click();
+  }
+}
+document.addEventListener("click", ev=>{
+  if(!V2) return;
+  const t = ev.target.closest("[data-v2go],[data-v2tab],[data-v2ring],[data-v2open],[data-v2x],[data-v2more]"); if(!t) return;
+  if(t.hasAttribute("data-v2x")){ if(t.classList.contains("v2bg") && ev.target!==t) return; S.v2s = null; S.v2cele = null; render(); return; }
+  if(t.hasAttribute("data-v2more")){ S.v2more = !t.parentElement.open; return; }
+  if(t.dataset.v2go){ v2Go(t.dataset.v2go); return; }
+  if(t.dataset.v2tab){ S.v2s = null; S.tab.rep = t.dataset.v2tab; render(); window.scrollTo(0,0); return; }
+  if(t.dataset.v2ring){ S.v2s = {t:"ring", k:t.dataset.v2ring}; render(); return; }
+  if(t.dataset.v2open){ S.v2s = {t:t.dataset.v2open}; render(); return; }
+});
+document.addEventListener("keydown", e=>{ if(V2 && e.key==="Escape" && (S.v2s || S.v2cele)){ S.v2s = null; S.v2cele = null; render(); } });
+
 function tabsFor(){
   return isAdmin() ? (myCanSee(me()) ? [["myv","My visits",""]] : []).concat([["live","Live",(alertCount()+rptCount(S.as)+(me().role==="admin" ? CHG.filter(c=>c.status==="pending").length : 0))||""],["cash","Cash",handPend().length||""],["orders","Orders",ORD.filter(o=>oVisible(o)&&o.status==="review").length||""],["summary","Summary",""],["rates","Rates",steelAllFresh()?"":"!"],["log","Day log",""],["dealers","Dealers",""],["leads","Leads",LEADS.filter(l=>ldOpen(l) && l.next && l.next<=TODAY).length||""],["audits","Audits",AUD.filter(a=>aVisible(a)&&a.d===TODAY&&["waiting","review","checking"].includes(aStat(a))).length||""],["month","Month",""],["coverage","Coverage",""],["credit","Credit",DEALERS.filter(x=>crReview(x)).length||""],["ledgers","Ledgers",PAY.filter(q=>(q.status==="pending" || (q.ver==="unverified" && q.status==="ok")) && payVisible(q)).length||""],["leave","Leave",LEAVE.filter(l=>l.status==="pending" && lvVisible(l) && l.uid!==S.as).length||""],["beats","Route plan",""],["office","Office attendance",OATT.filter(a=>a.d===TODAY && oaVisible(a) && a.status==="review" && a.uid!==S.as).length||""],["tasks","Tasks",TASKS.filter(t=>tVisible(t) && (t.to===S.as ? tOpen(t) : tState(t).st==="overdue")).length||""],["once","One-time",onceList().filter(e=>e.status==="review"||e.cb==="ask").length||""],["settings","Settings",pendingReqs().length||""]])
                    : isAcc() ? [["home","Home",rptCount(S.as)||""],["tasks","Tasks",(TASKS.filter(t=>tVisible(t) && t.to===S.as && ["overdue","today"].includes(tState(t).st)).length+rptCount(S.as))||""]].concat(cashCan(me()) ? [["ledgers","Ledgers",""],["cash","Cash",handPend().length||""]] : []).concat([["me","Me",""]])
-                   : [["day","My day",((openAudit(S.as)?1:0)+rptCount(S.as))||""],["summary","Summary",""],["dealers","Dealers",""],["history","History",""],["tasks","Tasks",TASKS.filter(t=>tVisible(t) && t.to===S.as && ["overdue","today"].includes(tState(t).st)).length||""]];
+                   : V2 ? v2RepTabs() : [["day","My day",((openAudit(S.as)?1:0)+rptCount(S.as))||""],["summary","Summary",""],["dealers","Dealers",""],["history","History",""],["tasks","Tasks",TASKS.filter(t=>tVisible(t) && t.to===S.as && ["overdue","today"].includes(tState(t).st)).length||""]];
 }
 /* Sections fold to their heading so pages stay short; tap a heading to open it. The choice is remembered. */
 const NOFOLD = new Set(["Dealer visit","One-time visit","New dealer or site at this spot","Check in","First check-in",...MOF.map(m=>"Targets for "+m),"Salary advance","तनख़्वाह एडवांस","Advances to pay","देने वाले एडवांस"]);
@@ -10187,6 +10572,7 @@ function renderNow0(){
   if(admin) navTrack(cur);
   const u = me(), roleTxt = roleName(u);
   $("shell").className = "shell " + (admin ? "is-admin" : "is-rep") + (isAcc() && !cashCan(u) ? " is-acc" : "");
+  document.documentElement.classList.toggle("v2", V2 && !admin && !isAcc());
   $("me").innerHTML = '<span class="av">'+esc(initials(u.name))+'</span><div><b>'+esc(u.name)+'</b><small>'+roleTxt+'</small></div><span class="sobtns">'+(admin ? '<button class="so" type="button" data-navgo="settings"'+(cur==="settings"?' aria-current="page"':'')+'>'+LX("Settings","सेटिंग")+'</button><button class="so" type="button" data-navgo="log"'+(cur==="log"?' aria-current="page"':'')+'>'+LX("Today's log","आज का लॉग")+'</button>'+(u.role==="supervisor" ? '<button class="so" type="button" data-meopen'+(cur==="me"?' aria-current="page"':'')+'>'+LX("Me","मैं")+'</button>' : '') : (u.role==="rep" ? '<button class="so" type="button" data-meopen>'+LX("Me","मैं")+'</button>' : ''))+'<button class="so" type="button" data-help="start">Help</button><button class="so" type="button" data-lang>'+(S.lang==="hi"?"English":"हिंदी")+'</button><button class="so" type="button" data-signout>Sign out</button></span>';
   $("mAv").textContent = initials(u.name); $("mAv").title = u.name+" · "+roleTxt;
   const tabs = tabsFor();
@@ -10201,7 +10587,7 @@ function renderNow0(){
   $("tabbar").className = "tabbar on";
   $("tabbar").style.gridTemplateColumns = "repeat("+nav.length+",1fr)";
   let html = admin ? cur.startsWith("h:") ? hubView(cur) : ({live:adminLive, log:adminLog, orders:adminOrders, summary:adminSummary, rates:adminRates, dealers:adminDealers, audits:adminAudits, month:adminMonth, coverage:adminCoverage, once:adminOnce, credit:adminCredit, leads:leadsView, ledgers:adminLedgers, cash:cashView, settings:adminSettings, leave:adminLeave, beats:adminBeats, tasks:tasksView, office:adminOffice, score:scoreView, more:moreView, survey:surveyView, supdig:supDigView, review:reviewView, myv:myVisitsView, near:nearView, me:meView, adv:advView}[cur]||adminLive)()
-                     : isAcc() ? ({home:accHome, tasks:tasksView, ledgers:accLedgers, cash:cashView, me:accMe}[cur]||accHome)() : ({day:repDay, summary:repSummary, dealers:repDealers, history:repHistory, tasks:tasksView, near:nearView, me:meView}[cur]||repDay)();
+                     : isAcc() ? ({home:accHome, tasks:tasksView, ledgers:accLedgers, cash:cashView, me:accMe}[cur]||accHome)() : (V2 ? ({day:v2Today, summary:repSummary, dealers:repDealers, history:repHistory, tasks:tasksView, near:nearView, me:v2Me, mepay:meView}[cur]||v2Today) : ({day:repDay, summary:repSummary, dealers:repDealers, history:repHistory, tasks:tasksView, near:nearView, me:meView}[cur]||repDay))();
   if(admin && cur==="month") html = html.replace(/<\/section>\s*$/, payrollPanel()+"</section>");
   const myDay = admin && needsFace(u) ? oaDay(u,TODAY) : null;
   const myAtt = myDay && (myDay.k==="notyet" || S.oa || (myDay.a && !myDay.out && (cur==="live" || S.now >= SET.oEnd))) ? officeAttCard(u) : "";
@@ -10209,7 +10595,8 @@ function renderNow0(){
   if(admin && cur==="live") html = homeGrid(u, html);
   $("main").innerHTML = ((sub || top) ? html.replace('<section class="view">', '<section class="view">'+sub+top) : html) + (S.kd ? kudosSheet() : "") + (S.rview ? rviewSheet() : "") + (S.surv && SURV.find(z=>z.id===S.surv.id) ? survForm(SURV.find(z=>z.id===S.surv.id), S.surv.mode) : "");
   if(S.dpg) $("main").insertAdjacentHTML("beforeend", dpgSheet()); else if(S.ppg) $("main").insertAdjacentHTML("beforeend", ppgSheet());
-  if(["day","live","home"].includes(cur)){ const nc = notifCard(), v = nc && $("main").querySelector("section.view"); if(v){ const hd = v.querySelector(":scope > .head"); if(hd) hd.insertAdjacentHTML("afterend", nc); else v.insertAdjacentHTML("afterbegin", nc); } }
+  if(V2 && !admin && !isAcc() && (S.v2s || S.v2cele)) $("main").insertAdjacentHTML("beforeend", v2Sheet());
+  if(["day","live","home"].includes(cur)){ const nc = notifCard(), v = nc && $("main").querySelector("section.view"); if(v){ const hd = v.querySelector(":scope > .head, :scope > .repwrap > .v2hd"); if(hd) hd.insertAdjacentHTML("afterend", nc); else v.insertAdjacentHTML("afterbegin", nc); } }
   collapsify($("main"), cur); if(admin && cur==="settings") setSections();
   const sn = document.querySelector(".subnav"), sa = sn && sn.querySelector('[aria-selected="true"]');
   if(sn && sa && sn.scrollWidth > sn.clientWidth) sn.scrollLeft = Math.max(0, sa.offsetLeft - sn.clientWidth/2 + sa.offsetWidth/2);
@@ -10323,6 +10710,7 @@ document.addEventListener("click", e=>{
       else { S.tab[tabKey()] = "tasks"; S.tkWho = id; S.tkSt = "all"; }
       render(); window.scrollTo(0,0); return; } }
   const key = tabKey();
+  if(V2 && t.matches(".tab") && t.dataset.v==="plus"){ S.v2s = {t:"plus"}; render(); return; }
   if(t.matches(".tab")){ S.tab[key] = t.dataset.v; S.del=null; S.ddel=null; S.rpPop = true; render(); window.scrollTo(0,0); return; }
   if(t.hasAttribute("data-rvclose")){ S.rview = null; render(); return; }
   if(t.dataset.outk){ S.outTmp = {k:t.dataset.outk}; render(); return; }
