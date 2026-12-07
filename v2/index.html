@@ -10142,7 +10142,8 @@ function v2Today(){
   let detail = "";
   if(s.k==="idle") detail = "Your day starts with your first dealer check-in. On time until "+fmt(SET.late)+"; after "+fmt(SET.half)+" it counts as a half day.";
   if(s.k==="absent") detail = S.now > SET.half ? "No check-in yet. Check in at your first dealer now. It counts as a half day." : "You're late. Check in at your first dealer before "+fmt(SET.half)+", or it counts as a half day.";
-  if(s.k==="duty"||s.k==="over") detail = "Started "+fmt(i.inE.m)+(s.att!=="ok"?" ("+ATT[s.att].toLowerCase()+")":"")+" · "+i.visits.length+" dealer visit"+(i.visits.length===1?"":"s")+(i.once.length?" · "+i.once.length+" one-time":"");
+  if(s.k==="duty"||s.k==="over") detail = LX("Started "+fmt(i.inE.m)+(s.att!=="ok"?" ("+ATT[s.att].toLowerCase()+")":"")+" · "+i.visits.length+" dealer visit"+(i.visits.length===1?"":"s")+(i.once.length?" · "+i.once.length+" one-time":""),
+    "शुरू "+fmt(i.inE.m)+(s.att!=="ok"?" ("+hiStr(ATT[s.att])+")":"")+" · "+i.visits.length+" डीलर विज़िट"+(i.once.length?" · "+i.once.length+" एक-बार की विज़िट":""));
   if(s.k==="home") detail = "Reached at "+fmt(i.home.m)+". Your day is closed. See you tomorrow.";
   const hello = S.now < 720 ? LX("Good morning","सुप्रभात") : S.now < 1020 ? LX("Good afternoon","नमस्ते") : LX("Good evening","शुभ संध्या");
   const remind = i.inE && !i.home && S.now > SET.homeBy && !inMeet(p.id, S.now) ? '<div class="audit"><h3>'+ICON.home+'Reminder: it\'s past '+fmt(SET.homeBy)+'</h3><p class="sub" style="margin:0">You haven\'t marked Reached home yet. Tap it as soon as you\'re in, so the office knows you\'re home safe.</p><button class="bigbtn home" type="button" data-tap="home"'+(S.busy?' disabled':'')+'>'+(S.busy==="home"?ICON.spin+"Getting location…":ICON.home+"Reached home")+'</button></div>' : '';
@@ -12376,6 +12377,101 @@ helpHTML = function(){
   const who = P.map(p=>esc(p.name||"")+(p.phone ? ", +91 "+esc(String(p.phone).replace(/^\+?91\s*/,"")) : "")).join(LX(" or "," या ")) || LX("the Owner","मालिक");
   return helpHTML_d().replace("Mohan Singh, +91 94120 33018", who).replace("मोहन सिंह, +91 94120 33018", who);
 };
+
+/* ---------- Buniyaad 2.0 (/v2/): the Owner and the Supervisor can see any rep's new screens with today's real data.
+   While they look, nothing is saved: no writes, no uploads, no phone tokens. "Back to Owner" reloads the page,
+   so anything tapped during the look is thrown away. ---------- */
+let PEEK = null;
+const peekOk = () => !!window.BNY_V2 && SYNC.loaded && stf() && !S.login && !!ACC && S.as===myId();
+const peekReps = () => TEAM.filter(p=>p.role==="rep" && !p.gone).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+const flush_pk = flush; flush = function(){ if(PEEK) return; return flush_pk(); };
+const put_pk = put; put = function(p, d){ if(PEEK) return; return put_pk(p, d); };
+const drop_pk = drop; drop = function(p){ if(PEEK) return; return drop_pk(p); };
+const whereAuto_pk = whereAuto; whereAuto = function(){ if(PEEK) return; return whereAuto_pk(); };
+function peekStart(uid){
+  const p = person(uid); if(!p || p.role!=="rep" || (!PEEK && !peekOk())) return;
+  if(!PEEK){
+    try{ flush_pk(); }catch(_){}                       // the Owner's own unsaved changes go first
+    const F = window.FBX;
+    if(F){ const no = () => Promise.resolve(); F.set = no; F.del = no; F.addToken = no; F.upload = () => Promise.reject(new Error("preview: not saved")); }
+  }
+  PEEK = uid;
+  try{ closeCamera(); }catch(_){}
+  Object.assign(S, {as:uid, once:null, pay:null, upl:null, opay:null, rled:null, ci:false, cvSel:null, umenu:false, kf:{}, no:null, lastOrder:null, oAsk:null, tgtEdit:false,
+    auditFor:null, zoom:null, confirm:null, visit:null, lv:null, lvAsk:null, upiAsk:null, tk:null, tkDone:null, tkRe:null, tkIn:null, oa:null, enroll:null, oaEdit:null, kd:null,
+    wall:false, rview:null, tkAct:null, rpPop:true, paid:null, adj:null, ledFor:null, sf:null, away:null, lva:null, outFor:null, outTmp:null, ldNew:null, del:null, ddel:null,
+    dpg:null, ppg:null, v2s:null, v2cele:null, v2st:null, rdv:null, dq:""});
+  S.tab.rep = "day";
+  document.querySelectorAll(".cele").forEach(e=>e.remove());
+  render(); window.scrollTo(0,0);
+}
+function peekEnd(){
+  const b = $("pkbar"); if(b) b.innerHTML = '<span class="pkmsg">'+LX("Going back…","वापस जा रहे हैं…")+'</span>';
+  location.reload();
+}
+function peekCard(){
+  const R = peekReps(); if(!R.length) return "";
+  return '<div class="pkcard" data-noh data-nolk><div class="pkt"><b>'+LX("Buniyaad 2.0: see it as a rep","बुनियाद 2.0: रिप्रेज़ेंटेटिव की तरह देखें")+'</b><span>'
+    + LX("The new rep screens, with today's real data. Nothing you tap there is saved.","नई रिप स्क्रीनें, आज के असली डेटा के साथ। वहाँ कुछ भी टैप करने से सेव नहीं होगा।")+'</span></div>'
+    + '<div class="pkreps">'+R.map(p=>'<button class="btn sm" type="button" data-peek="'+esc(p.id)+'">'+esc(p.name)+'</button>').join("")+'</div></div>';
+}
+function peekBar(){
+  const R = peekReps();
+  return '<span class="pkdot" aria-hidden="true"></span><span class="pkmsg">'
+    + '<select data-peeksel aria-label="'+LX("Preview as","प्रीव्यू किसके रूप में")+'">'+R.map(r=>'<option value="'+esc(r.id)+'"'+(r.id===PEEK?" selected":"")+'>'+esc(r.name)+'</option>').join("")+'</select>'
+    + '<small>'+LX("Preview · nothing is saved","प्रीव्यू · कुछ सेव नहीं होगा")+'</small></span>'
+    + '<button class="btn sm pkback" type="button" data-peekend>'+LX("Exit preview","प्रीव्यू बंद करें")+'</button>';
+}
+function peekUI(){
+  if(!window.BNY_V2) return;
+  document.documentElement.classList.toggle("v2peek", !!PEEK);
+  let b = $("pkbar");
+  if(PEEK){
+    if(!b){ b = document.createElement("div"); b.id = "pkbar"; b.setAttribute("role","status"); b.setAttribute("data-noh",""); b.setAttribute("data-nolk",""); document.body.appendChild(b); }
+    b.innerHTML = peekBar(); b.hidden = false; document.documentElement.style.setProperty("--pkh", b.offsetHeight+"px"); return;
+  }
+  if(b) b.hidden = true;
+  if(!peekOk() || (S.tab.admin || cur0("admin"))!=="live") return;
+  const v = $("main").querySelector("section.view"); if(!v || v.querySelector(".pkcard")) return;
+  const c = peekCard(); if(!c) return;
+  const hd = v.querySelector(".hello");
+  if(hd) hd.insertAdjacentHTML("afterend", c); else v.insertAdjacentHTML("afterbegin", c);
+}
+const renderNow_pk = renderNow;
+renderNow = function(){ renderNow_pk(); try{ peekUI(); }catch(e){ console.warn("[live] preview", e); } };
+document.addEventListener("click", e=>{
+  const t = e.target.closest && e.target.closest("[data-peek],[data-peekend],[data-signout]"); if(!t) return;
+  if(t.hasAttribute("data-peek")){ e.preventDefault(); e.stopPropagation(); peekStart(t.getAttribute("data-peek")); return; }
+  if(t.hasAttribute("data-peekend")){ e.preventDefault(); e.stopPropagation(); peekEnd(); return; }
+  if(PEEK && t.hasAttribute("data-signout")){ e.preventDefault(); e.stopPropagation(); toast(LX("This is a preview. Tap Back to Owner at the top to leave it.","यह प्रीव्यू है। बाहर निकलने के लिए ऊपर 'मालिक पर वापस' दबाएँ।")); }
+}, true);
+document.addEventListener("change", e=>{
+  const t = e.target; if(!PEEK || !t.matches || !t.matches("[data-peeksel]")) return;
+  e.stopPropagation(); peekStart(t.value);
+}, true);
+(function(){
+  if(!window.BNY_V2) return;
+  const st = document.createElement("style");
+  st.textContent = `
+.pkcard{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-left:4px solid #B8892E;border-radius:14px;padding:12px 14px;margin:0 0 12px}
+.pkcard .pkt{display:grid;gap:3px;min-width:0;flex:1 1 240px}
+.pkcard .pkt span{color:var(--muted);font-size:13px}
+.pkcard .pkreps{display:flex;flex-wrap:wrap;gap:8px}
+#pkbar{position:fixed;top:0;left:0;right:0;z-index:85;display:flex;align-items:center;gap:10px;padding:6px 12px;padding-top:max(6px,env(safe-area-inset-top,0px));background:#1F1A16;color:#F4EEE7;font-size:13px;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+#pkbar .pkdot{width:8px;height:8px;border-radius:50%;background:#E0B15A;flex:none}
+#pkbar .pkmsg{display:grid;gap:2px;justify-items:start;flex:1 1 auto;min-width:0}
+#pkbar select{font:inherit;font-weight:600;color:#1F1A16;background:#F4EEE7;border:0;border-radius:8px;padding:3px 6px;width:auto;max-width:100%}
+#pkbar small{color:#CDBFAF;font-size:11.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#pkbar .pkback{background:#F4EEE7;color:#1F1A16;border-color:transparent;flex:none;white-space:nowrap}
+html.v2peek body{padding-top:var(--pkh,54px)}
+html.v2peek [data-signout]{display:none!important}
+@media (min-width:700px){
+  #pkbar .pkmsg{display:flex;align-items:center;gap:12px}
+  html.v2peek #main{max-width:460px;margin-inline:auto}
+  html.v2peek .tabbar.on{max-width:460px;margin-inline:auto;left:0;right:0}
+}`;
+  document.head.appendChild(st);
+})();
 
 liveBoot();
 })();
