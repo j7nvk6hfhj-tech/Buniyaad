@@ -7391,7 +7391,7 @@ function accHome0(){
 }
 function accMe(){
   const u = me();
-  return '<section class="view"><div class="repwrap"><div><h2>'+LX("Me","मैं")+'</h2><p class="sub">'+LX("Your pay, salary slips, advance, score, medals and leave.","आपकी तनख़्वाह, सैलरी स्लिप, एडवांस, स्कोर, मेडल और छुट्टी।")+'</p></div>'+myPayCard(u)+advCard(u)+slipCard(u)+pbCard(u)+scoreCard(u)+awardPanel(u)+reportCard(u)+repLeave(u)+'</div></section>';
+  return '<section class="view"><div class="repwrap"><div><h2>'+LX("Me","मैं")+'</h2><p class="sub">'+LX("Your pay, salary slips, advance, score, medals and leave.","आपकी तनख़्वाह, सैलरी स्लिप, एडवांस, स्कोर, मेडल और छुट्टी।")+'</p></div>'+myPayCard(u)+repLeave(u)+advCard(u)+slipCard(u)+pbCard(u)+scoreCard(u)+awardPanel(u)+reportCard(u)+'</div></section>';
 }
 
 /* 29. Task actions behind one + button; finished tasks as one line */
@@ -10301,7 +10301,7 @@ function tabsFor(){
                    : V2 ? v2RepTabs() : [["day","My day",((openAudit(S.as)?1:0)+rptCount(S.as))||""],["summary","Summary",""],["dealers","Dealers",""],["history","History",""],["tasks","Tasks",TASKS.filter(t=>tVisible(t) && t.to===S.as && ["overdue","today"].includes(tState(t).st)).length||""]];
 }
 /* Sections fold to their heading so pages stay short; tap a heading to open it. The choice is remembered. */
-const NOFOLD = new Set(["Dealer visit","One-time visit","New dealer or site at this spot","Check in","First check-in",...MOF.map(m=>"Targets for "+m),"Salary advance","तनख़्वाह एडवांस","Advances to pay","देने वाले एडवांस"]);
+const NOFOLD = new Set(["Dealer visit","One-time visit","New dealer or site at this spot","Check in","First check-in",...MOF.map(m=>"Targets for "+m),"Salary advance","तनख़्वाह एडवांस","Advances to pay","देने वाले एडवांस","Leave and holidays","छुट्टी और अवकाश","Your own leave"]);
 function collapsify(root, view){
   S.open = S.open || {};
   root.querySelectorAll(".view > .head p.sub, .repwrap > div:not(.audit) > p.sub").forEach(p=>{
@@ -10596,7 +10596,7 @@ function renderNow0(){
   if(admin && !navValid(cur)){ cur = "live"; S.tab.admin = "live"; }
   if(admin) navTrack(cur);
   const u = me(), roleTxt = roleName(u);
-  $("shell").className = "shell " + (admin ? "is-admin" : "is-rep") + (isAcc() && !cashCan(u) ? " is-acc" : "");
+  $("shell").className = "shell " + (admin ? "is-admin" : "is-rep");   // junior Accounts keep the bottom bar too: Home, Tasks, Me (pay, slips, leave)
   document.documentElement.classList.toggle("v2", V2 && !admin && !isAcc());
   $("me").innerHTML = '<span class="av">'+esc(initials(u.name))+'</span><div><b>'+esc(u.name)+'</b><small>'+roleTxt+'</small></div><span class="sobtns">'+(admin ? '<button class="so" type="button" data-navgo="settings"'+(cur==="settings"?' aria-current="page"':'')+'>'+LX("Settings","सेटिंग")+'</button><button class="so" type="button" data-navgo="log"'+(cur==="log"?' aria-current="page"':'')+'>'+LX("Today's log","आज का लॉग")+'</button>'+(u.role==="supervisor" ? '<button class="so" type="button" data-meopen'+(cur==="me"?' aria-current="page"':'')+'>'+LX("Me","मैं")+'</button>' : '') : (u.role==="rep" ? '<button class="so" type="button" data-meopen>'+LX("Me","मैं")+'</button>' : ''))+'<button class="so" type="button" data-help="start">Help</button><button class="so" type="button" data-lang>'+(S.lang==="hi"?"English":"हिंदी")+'</button><button class="so" type="button" data-signout>Sign out</button></span>';
   $("mAv").textContent = initials(u.name); $("mAv").title = u.name+" · "+roleTxt;
