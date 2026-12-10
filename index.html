@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#2A2420">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("dhaam.theme")||"dark"}catch(e){document.documentElement.dataset.theme="dark"}</script>
 <meta name="description" content="Dhaam Buniyaad: field and office app for Dhaam Home Solutions">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -30,8 +31,8 @@
   --pending:#9E4329; --pending-soft:#F3E2DB;
   --done:#55703F; --done-soft:#E8EDE0;
   --road:#566A78; --road-soft:#E3E8EA;
-  --way:#94661E; --way-soft:#F3E8D4;
-  --void:#857a70; --void-soft:#EAE4DC;
+  --way:#7E5617; --way-soft:#F3E8D4;
+  --void:#675d54; --void-soft:#EAE4DC;
   --on-strong:#FFFFFF;
   --f-title:"Playfair Display","Latin Modern Roman",Georgia,"Times New Roman",serif;
   --f-display:"Source Serif 4","Bitstream Charter",Georgia,"Times New Roman",serif;
@@ -262,7 +263,7 @@ section.view{gap:14px}
 .cvz{position:absolute;top:10px;right:10px;display:grid;gap:6px}
 .cvz button{width:38px;height:38px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);font:600 19px var(--f-body);color:var(--ink);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .cvz button:hover{background:var(--surface-2)}
-.cvattr{position:absolute;left:8px;bottom:6px;font-size:10.5px;color:var(--muted);background:rgba(239,235,230,.88);padding:1px 7px;border-radius:5px}
+.cvattr{position:absolute;left:8px;bottom:6px;font-size:10.5px;color:#62564C;background:rgba(239,235,230,.88);padding:1px 7px;border-radius:5px}
 .cvleg{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
 .cvleg svg{width:12px;height:12px}
 .legend i.sw{border:1px solid rgba(42,42,45,.25)}
@@ -805,7 +806,7 @@ img,video{max-width:100%}
 .cat{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;font:700 11.5px var(--f-body);vertical-align:middle;color:#fff;flex:none}
 .drow .nm span.cat,.cat{color:#fff!important}
 .cat.big{width:30px;height:30px;border-radius:9px;font-size:15px}
-.cat.c-A{background:#3F5F37}.cat.c-B{background:#6C8A4E}.cat.c-C{background:#9A8F4A}.cat.c-D{background:#B9852E}.cat.c-E{background:#B8603C}.cat.c-F{background:#8E2E22}
+.cat.c-A{background:#3F5F37}.cat.c-B{background:#5A7A3F}.cat.c-C{background:#7E7438}.cat.c-D{background:#946A22}.cat.c-E{background:#A2512F}.cat.c-F{background:#8E2E22}
 .catrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .catk{display:flex;gap:10px;align-items:center;background:var(--surface);border-radius:14px;padding:10px 12px;box-shadow:var(--sh);border:1.5px solid transparent;font:inherit;color:inherit;text-align:left;cursor:pointer;width:100%}
 .catk:hover{border-color:var(--line)}
@@ -866,7 +867,7 @@ td .cat{margin-right:4px}
 .drow.bstop{grid-template-columns:28px minmax(0,1fr) auto}
 .drow.bstop .bn{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--graphite);color:#fff;font-size:12.5px;font-weight:600}
 .drow.bstop.done{opacity:.8}.drow.bstop.done .bn{background:var(--done)}
-[data-theme="dark"] .bstop.done .bn{color:#1F1A16}
+[data-theme="dark"] .bstop.done .bn,[data-theme="dark"] .mscard .msb{color:#1F1A16}
 .drow .needs{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
 .drow.lvrow{grid-template-columns:minmax(0,1fr) auto}
 .drow.past{opacity:.6}
@@ -1279,8 +1280,8 @@ html.bigtext main,html.bigtext .sheet{zoom:1.12}
 .secth{font:400 22px/1.2 var(--f-title);margin:10px 0 -4px;scroll-margin-top:130px}
 .outl{color:var(--road)}
 /* Dark: chosen in the menu, or matching the phone */
-html[data-theme="dark"]{--bg:#161311;--surface:#211C19;--surface-2:#2A2420;--ink:#EFE8E1;--muted:#ADA092;--line:#352E29;--line-2:#4A413A;--graphite:#0E0C0B;--graphite-2:#2A2420;--graphite-3:#0A0908;--on-graphite:#F4EEE7;--on-graphite-2:#AE9F92;--accent:#D8775A;--accent-ink:#F09A7D;--accent-soft:#3C241B;--rose:#E3A08C;--pending:#D8775A;--pending-soft:#3C241B;--done:#93B874;--done-soft:#22301B;--road:#93AABA;--road-soft:#1D2830;--way:#D9A54E;--way-soft:#33270F;--void:#A0948A;--void-soft:#2A2623;--sh:0 1px 2px rgba(0,0,0,.5),0 6px 18px rgba(0,0,0,.35);--sh-2:0 10px 30px rgba(0,0,0,.5);--btn:#EFE8E1;--btn-hover:#FFFFFF;--btn-ink:#161311;color-scheme:dark}
-@media (prefers-color-scheme:dark){html[data-theme="auto"]{--bg:#161311;--surface:#211C19;--surface-2:#2A2420;--ink:#EFE8E1;--muted:#ADA092;--line:#352E29;--line-2:#4A413A;--graphite:#0E0C0B;--graphite-2:#2A2420;--graphite-3:#0A0908;--on-graphite:#F4EEE7;--on-graphite-2:#AE9F92;--accent:#D8775A;--accent-ink:#F09A7D;--accent-soft:#3C241B;--rose:#E3A08C;--pending:#D8775A;--pending-soft:#3C241B;--done:#93B874;--done-soft:#22301B;--road:#93AABA;--road-soft:#1D2830;--way:#D9A54E;--way-soft:#33270F;--void:#A0948A;--void-soft:#2A2623;--sh:0 1px 2px rgba(0,0,0,.5),0 6px 18px rgba(0,0,0,.35);--sh-2:0 10px 30px rgba(0,0,0,.5);--btn:#EFE8E1;--btn-hover:#FFFFFF;--btn-ink:#161311;color-scheme:dark}}
+html[data-theme="dark"]{--bg:#161311;--surface:#211C19;--surface-2:#2A2420;--ink:#EFE8E1;--muted:#ADA092;--line:#352E29;--line-2:#4A413A;--graphite:#0E0C0B;--graphite-2:#2A2420;--graphite-3:#0A0908;--on-graphite:#F4EEE7;--on-graphite-2:#AE9F92;--accent:#B5553A;--accent-ink:#F09A7D;--accent-soft:#3C241B;--rose:#E3A08C;--pending:#D8775A;--pending-soft:#3C241B;--done:#93B874;--done-soft:#22301B;--road:#93AABA;--road-soft:#1D2830;--way:#D9A54E;--way-soft:#33270F;--void:#A0948A;--void-soft:#2A2623;--sh:0 1px 2px rgba(0,0,0,.5),0 6px 18px rgba(0,0,0,.35);--sh-2:0 10px 30px rgba(0,0,0,.5);--btn:#EFE8E1;--btn-hover:#FFFFFF;--btn-ink:#161311;color-scheme:dark}
+@media (prefers-color-scheme:dark){html[data-theme="auto"]{--bg:#161311;--surface:#211C19;--surface-2:#2A2420;--ink:#EFE8E1;--muted:#ADA092;--line:#352E29;--line-2:#4A413A;--graphite:#0E0C0B;--graphite-2:#2A2420;--graphite-3:#0A0908;--on-graphite:#F4EEE7;--on-graphite-2:#AE9F92;--accent:#B5553A;--accent-ink:#F09A7D;--accent-soft:#3C241B;--rose:#E3A08C;--pending:#D8775A;--pending-soft:#3C241B;--done:#93B874;--done-soft:#22301B;--road:#93AABA;--road-soft:#1D2830;--way:#D9A54E;--way-soft:#33270F;--void:#A0948A;--void-soft:#2A2623;--sh:0 1px 2px rgba(0,0,0,.5),0 6px 18px rgba(0,0,0,.35);--sh-2:0 10px 30px rgba(0,0,0,.5);--btn:#EFE8E1;--btn-hover:#FFFFFF;--btn-ink:#161311;color-scheme:dark}}
 html[data-theme="dark"] body{background:var(--bg)}
 html[data-theme="dark"] .dock{background:rgba(33,28,25,.94)}
 html[data-theme="dark"] .thought{background:linear-gradient(140deg,#2B221C 0%,#352820 100%)}
@@ -1768,7 +1769,7 @@ table.htab .num{text-align:right}
 .chal.on .chalh > svg:last-child{transform:rotate(90deg)}
 .chalb{padding:0 14px 12px;display:grid;gap:8px}
 .mscard{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,var(--way-soft),var(--surface));border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;min-width:0;flex-wrap:wrap}
-.mscard .msb{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--way);color:#1F1A16;font:700 12.5px var(--f-body)}
+.mscard .msb{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--way);color:#fff;font:700 12.5px var(--f-body)}
 .mscard > div{flex:1;min-width:160px;display:grid;gap:2px}
 .mscard small{color:var(--muted);font-size:12.5px}
 .chip.ms{background:var(--way-soft);color:var(--way);margin-left:6px}
@@ -1944,6 +1945,10 @@ i.uq{font-style:normal}
   .ctab.rtable tr.cx.open > td:first-child{padding-bottom:10px}
   .ctab .csum{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin-top:5px;font-size:13px;color:var(--muted)}
   .ctab .csum .bad{color:var(--accent-ink);font-weight:500}.ctab .csum .warn{color:#9A6A12;font-weight:500}
+[data-theme="dark"] .ctab .csum .warn{color:#E0B15A}
+/* dark: text in the accent colour uses its lighter ink, so it reads on dark cards */
+html[data-theme="dark"] :is(label .req,.ochk li.n i,.gcard .brand small,.kpi.hot b,.wline .need b,.recrow.down .mv em,.otph a,.cashc .head b.bad,.rhead.party h1,table.htab td.red,table.htab td.red small,.crumbs .crumb,.thought .qm,.thmin .qm,.thline .qm,.thfull .qm,.v2v.hot){color:var(--accent-ink)}
+@media (prefers-color-scheme:dark){html[data-theme="auto"] :is(label .req,.ochk li.n i,.gcard .brand small,.kpi.hot b,.wline .need b,.recrow.down .mv em,.otph a,.cashc .head b.bad,.rhead.party h1,table.htab td.red,table.htab td.red small,.crumbs .crumb,.thought .qm,.thmin .qm,.thline .qm,.thfull .qm,.v2v.hot){color:var(--accent-ink)}}
   .ctab .cexp{display:grid;place-items:center;position:absolute;right:10px;top:12px;width:40px;height:40px;border:0;border-radius:12px;background:var(--surface-2);color:var(--ink);cursor:pointer}
   .ctab .cexp svg{width:18px;height:18px;transform:rotate(90deg);transition:transform .2s}
   .ctab tr.cx.open .cexp svg{transform:rotate(-90deg)}
@@ -2011,7 +2016,7 @@ html.v2 .v2needs{margin:6px 0 0}
 html.v2 .v2facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 html.v2 .v2facts small{display:block;font-size:12px;color:var(--muted)}
 html.v2 .v2facts b{display:block;margin-top:2px;font-size:15px}
-html.v2 .v2facts em{font-style:normal;font-size:12.5px;font-weight:500;color:var(--accent)}
+html.v2 .v2facts em{font-style:normal;font-size:12.5px;font-weight:500;color:var(--accent-ink)}
 html.v2 .v2btn{appearance:none;border:0;margin-top:14px;width:100%;min-height:52px;border-radius:16px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font:600 16px var(--f-body);cursor:pointer;transition:transform .12s}
 html.v2 .v2btn.ghost{background:none;border:1px solid var(--line-2);color:var(--ink)}
 html.v2 .v2btn.gold{background:#D9B565;color:#1A1715}
@@ -6434,7 +6439,7 @@ function setSections(){
 }
 /* Look: theme and text size, remembered on this phone */
 function applyLook(){
-  if(S.theme===undefined){ try{ S.theme = localStorage.getItem("dhaam.theme") || "light"; S.big = localStorage.getItem("dhaam.big")==="1"; }catch(_){ S.theme = "light"; S.big = false; } }
+  if(S.theme===undefined){ try{ S.theme = localStorage.getItem("dhaam.theme") || "dark"; S.big = localStorage.getItem("dhaam.big")==="1"; }catch(_){ S.theme = "dark"; S.big = false; } }   // dark unless the person picked another look
   const h = document.documentElement; h.dataset.theme = S.theme; h.classList.toggle("bigtext", !!S.big);
 }
 const THEMES = {light:"Light", dark:"Dark", auto:"Match my phone"};
@@ -10276,7 +10281,7 @@ function v2Me(){
     + '</div><div class="v2list">'
     + row('data-lang', V2I.globe, S.lang==="hi" ? "English" : "हिंदी", LX("Language","भाषा"))
     + row('data-notifon', V2I.bell, LX("Phone notifications","फ़ोन नोटिफ़िकेशन"), LX("Get alerts even when the app is closed","ऐप बंद हो तब भी सूचना पाएँ"))
-    + row('data-themecycle', V2I.moon, LX("Light or dark","हल्का या गहरा"), ({light:LX("Light","हल्का"), dark:LX("Dark","गहरा"), auto:LX("Match my phone","फ़ोन जैसा")})[S.theme||"light"])
+    + row('data-themecycle', V2I.moon, LX("Light or dark","हल्का या गहरा"), ({light:LX("Light","हल्का"), dark:LX("Dark","गहरा"), auto:LX("Match my phone","फ़ोन जैसा")})[S.theme||"dark"])
     + row('data-bigtext', V2I.text, LX("Text size","टेक्स्ट का आकार"), S.big ? LX("Large","बड़ा") : LX("Normal","सामान्य"))
     + row('data-help="start"', V2I.help, LX("Help","मदद"), "")
     + '</div><div class="v2list">'
@@ -10479,7 +10484,7 @@ function v2AdmMe(){
     + '</div><div class="v2list">'
     + row('data-lang', V2I.globe, S.lang==="hi" ? "English" : "हिंदी", LX("Language","भाषा"))
     + row('data-notifon', V2I.bell, LX("Phone notifications","फ़ोन नोटिफ़िकेशन"), LX("Get alerts even when the app is closed","ऐप बंद होने पर भी सूचना पाएँ"))
-    + row('data-themecycle', V2I.moon, LX("Light or dark","हल्का या गहरा"), ({light:LX("Light","हल्का"), dark:LX("Dark","गहरा"), auto:LX("Match my phone","फ़ोन जैसा")})[S.theme||"light"])
+    + row('data-themecycle', V2I.moon, LX("Light or dark","हल्का या गहरा"), ({light:LX("Light","हल्का"), dark:LX("Dark","गहरा"), auto:LX("Match my phone","फ़ोन जैसा")})[S.theme||"dark"])
     + row('data-bigtext', V2I.text, LX("Text size","टेक्स्ट का आकार"), S.big ? LX("Large","बड़ा") : LX("Normal","सामान्य"))
     + row('data-help="start"', V2I.help, LX("Help","मदद"), "")
     + '</div><div class="v2list">'
@@ -10569,7 +10574,7 @@ function v2AccMe(){
     + '<div class="v2list">'
     + row('data-lang', V2I.globe, S.lang==="hi" ? "English" : "हिंदी", LX("Language","भाषा"))
     + row('data-notifon', V2I.bell, LX("Phone notifications","फ़ोन नोटिफ़िकेशन"), LX("Get alerts even when the app is closed","ऐप बंद होने पर भी सूचना पाएँ"))
-    + row('data-themecycle', V2I.moon, LX("Light or dark","हल्का या गहरा"), ({light:LX("Light","हल्का"), dark:LX("Dark","गहरा"), auto:LX("Match my phone","फ़ोन जैसा")})[S.theme||"light"])
+    + row('data-themecycle', V2I.moon, LX("Light or dark","हल्का या गहरा"), ({light:LX("Light","हल्का"), dark:LX("Dark","गहरा"), auto:LX("Match my phone","फ़ोन जैसा")})[S.theme||"dark"])
     + row('data-bigtext', V2I.text, LX("Text size","टेक्स्ट का आकार"), S.big ? LX("Large","बड़ा") : LX("Normal","सामान्य"))
     + row('data-help="start"', V2I.help, LX("Help","मदद"), "")
     + '</div><div class="v2list">'
@@ -11066,7 +11071,7 @@ document.addEventListener("click", e=>{
   if(t.dataset.liveopen){ (S.liveOpen = S.liveOpen || {})[t.dataset.liveopen] = !S.liveOpen[t.dataset.liveopen]; render(); return; }
   if(t.hasAttribute("data-livefull")){ S.liveFull = !S.liveFull; S.liveOpen = {}; render(); return; }
   if(t.hasAttribute("data-bigtext")){ S.big = !S.big; try{ localStorage.setItem("dhaam.big", S.big ? "1" : "0"); }catch(_){} S.umenu = false; render(); toast(S.big ? "Larger text on this phone." : "Normal text size."); return; }
-  if(t.hasAttribute("data-themecycle")){ const L = ["light","dark","auto"]; S.theme = L[(L.indexOf(S.theme||"light")+1)%3]; try{ localStorage.setItem("dhaam.theme", S.theme); }catch(_){} S.umenu = false; render(); toast("Theme: "+THEMES[S.theme]+"."); return; }
+  if(t.hasAttribute("data-themecycle")){ const L = ["light","dark","auto"]; S.theme = L[(L.indexOf(S.theme||"dark")+1)%3]; try{ localStorage.setItem("dhaam.theme", S.theme); }catch(_){} S.umenu = false; render(); toast("Theme: "+THEMES[S.theme]+"."); return; }
   if(t.hasAttribute("data-opensettings")){ S.umenu = false; S.tab.admin = "settings"; render(); window.scrollTo(0,0); return; }
   if(t.dataset.setjump){ const h = $("sec-"+t.dataset.setjump); if(h) h.scrollIntoView({block:"start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); return; }
   if(t.dataset.sfsample){ const p = me(), g = phoneGps(), when = dobj(TODAY); when.setMinutes(S.now); const i = day(p.id, TODAY, S.now);
