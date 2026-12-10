@@ -867,6 +867,7 @@ td .cat{margin-right:4px}
 .drow.bstop{grid-template-columns:28px minmax(0,1fr) auto}
 .drow.bstop .bn{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--graphite);color:#fff;font-size:12.5px;font-weight:600}
 .drow.bstop.done{opacity:.8}.drow.bstop.done .bn{background:var(--done)}
+[data-theme="dark"] .bstop.done .bn{color:#1F1A16}
 .drow .needs{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}
 .drow.lvrow{grid-template-columns:minmax(0,1fr) auto}
 .drow.past{opacity:.6}
@@ -1768,7 +1769,7 @@ table.htab .num{text-align:right}
 .chal.on .chalh > svg:last-child{transform:rotate(90deg)}
 .chalb{padding:0 14px 12px;display:grid;gap:8px}
 .mscard{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,var(--way-soft),var(--surface));border:1px solid var(--line);border-radius:var(--r);padding:10px 12px;min-width:0;flex-wrap:wrap}
-.mscard .msb{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--way);color:#fff;font:700 12.5px var(--f-body)}
+.mscard .msb{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--way);color:#1F1A16;font:700 12.5px var(--f-body)}
 .mscard > div{flex:1;min-width:160px;display:grid;gap:2px}
 .mscard small{color:var(--muted);font-size:12.5px}
 .chip.ms{background:var(--way-soft);color:var(--way);margin-left:6px}
@@ -2113,7 +2114,7 @@ html.v2 .v2tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px
 html.v2 .v2tm{appearance:none;border:0;background:var(--surface);border-radius:18px;box-shadow:var(--sh);padding:12px 6px 10px;display:grid;justify-items:center;gap:2px;color:var(--ink);font:inherit;cursor:pointer;text-align:center;min-width:0}
 html.v2 .v2tm b{font-size:14px;margin-top:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.v2 .v2tm small{font-size:12px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html.v2 .v2tm small.bad{color:var(--bad,#B3261E);font-weight:600}
+html.v2 .v2tm small.bad{color:var(--accent-ink,#B3261E);font-weight:600}
 html.v2 .v2tm .v2av{width:44px;height:44px;font-size:15px}
 html.v2 .v2tm:active{transform:scale(.97)}
 html.v2 .v2seg{display:grid;gap:4px;margin:4px 0 2px}
@@ -4710,7 +4711,7 @@ function adminCredit(){
     let out = '<tr class="cx'+(op?' open':'')+'"><td class="wrapc"><b>'+esc(x.name)+'</b><small>'+esc((person(ownerOf(x))||{}).name||"")+(x.area?' · '+esc(x.area):'')+'</small>'
       + '<span class="csum">'+catChip(r.c)+' <span>'+inr(st.out)+'</span>'+(st.overdue ? ' · <span class="bad">'+inr(st.overdue)+' overdue</span>' : '')+(r.c!=="F" && r.c!=="A" && st.out>r.lim ? ' · <span class="bad">over limit</span>' : '')+'</span>'
       + '<button type="button" class="cexp" data-cexp="c:'+x.id+'" aria-expanded="'+op+'" aria-label="Details: '+esc(x.name)+'">'+HX.chev+'</button></td>'
-      + '<td><select data-catset="'+x.id+'" aria-label="Credit category for '+esc(x.name)+'" class="catsel c-'+r.c+'">'+CATS.map(c=>'<option value="'+c+'"'+(c===r.c?' selected':'')+'>'+c+' · '+(c==="F"?"Advance":c==="A"?"No limit":lakh(SET.cr[c]))+'</option>').join("")+'</select><small>'+(studying ? 'Studying, review from '+fdate(addDays(x.catSince,7)) : 'Since '+fdate(x.catSince||TODAY))+'</small></td>'
+      + '<td><select data-catset="'+x.id+'" aria-label="Credit category for '+esc(x.name)+'" class="catsel c-'+r.c+'">'+CATS.map(c=>'<option value="'+c+'"'+(c===r.c?' selected':'')+'>'+c+' · '+(c==="F"?"Advance":c==="A"?"No limit":lakh(SET.cr[c]))+'</option>').join("")+'</select><small>'+(studying ? 'Studying, review from '+fdate(addDays(x.catSince||TODAY,7)) : 'Since '+fdate(x.catSince||TODAY))+'</small></td>'
       + '<td class="num"><b>'+inr(st.out)+'</b></td><td>'+room+'</td>'
       + '<td>'+(st.overdue ? '<span class="bad">'+inr(st.overdue)+'</span><small>up to '+st.oldest+' day'+(st.oldest===1?'':'s')+' late</small>' : '<span class="ok">None</span>')+'</td>'
       + '<td>'+(st.last ? inr(st.last.amt)+'<small>'+fdate(st.last.d)+' · '+esc(st.last.mode)+'</small>' : '<span class="hint">None yet</span>')+'</td>'
