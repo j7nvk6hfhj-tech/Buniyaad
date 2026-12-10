@@ -2094,6 +2094,70 @@ html.v2 .v2list .v2row > svg:first-child{width:36px;height:36px;padding:8px}
 html.v2 .v2fine{margin:4px 2px 0;font-size:12.5px;color:var(--muted)}
 @media (max-width:360px){html.v2 .v2h1{font-size:26px}html.v2 .v2rin{font-size:19px}}
 @media (prefers-reduced-motion:reduce){html.v2 .v2pr,html.v2 .v2cele{animation:none!important}}
+/* ===== 2.0 for the Owner and the Supervisor ===== */
+html.v2 .v2ink{background:#1F1A16;color:#F4EEE7;box-shadow:0 14px 34px rgba(29,26,23,.18)}
+html.v2 .v2ink .v2cap,html.v2 .v2ink .v2meta{color:#CDBFAF}
+html.v2 .v2ink .v2h2{color:#F4EEE7}
+html.v2 .v2ink .v2sub,html.v2 .v2ink .v2thenl{color:#CDBFAF}
+html.v2 .v2ink .v2btn.ghost{border-color:#4A433D;color:#F4EEE7}
+html.v2 .v2ink .v2two .v2btn{margin-top:6px}
+html.v2 .v2ink .v2sub b,html.v2 .v2ink .v2h2 b{color:inherit}
+html.v2 .v2thenl{margin:10px 0 0;font-size:13.5px}
+html.v2 .v2link{appearance:none;border:0;background:none;color:#E0B15A;font:600 14px var(--f-body);display:inline-flex;align-items:center;gap:4px;padding:10px 0 0;cursor:pointer;justify-self:start}
+html.v2 .v2link svg{width:16px;height:16px}
+html.v2 .v2qimg{width:100%;max-height:220px;object-fit:cover;border-radius:14px;margin-top:8px}
+html.v2 .v2zero{display:flex;align-items:center;gap:16px}
+html.v2 .v2zero .v2rin svg{width:22px;height:22px;color:var(--gold)}
+html.v2 .v2team{display:grid;gap:10px;margin-top:4px}
+html.v2 .v2tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+html.v2 .v2tm{appearance:none;border:0;background:var(--surface);border-radius:18px;box-shadow:var(--sh);padding:12px 6px 10px;display:grid;justify-items:center;gap:2px;color:var(--ink);font:inherit;cursor:pointer;text-align:center;min-width:0}
+html.v2 .v2tm b{font-size:14px;margin-top:6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.v2 .v2tm small{font-size:12px;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.v2 .v2tm small.bad{color:var(--bad,#B3261E);font-weight:600}
+html.v2 .v2tm .v2av{width:44px;height:44px;font-size:15px}
+html.v2 .v2tm:active{transform:scale(.97)}
+html.v2 .v2seg{display:grid;gap:4px;margin:4px 0 2px}
+html.v2 .v2seg i{height:4px;border-radius:2px;background:var(--line-2)}
+html.v2 .v2seg i.on{background:var(--gold)}
+html.v2 .v2big .v2h2{font-size:27px}
+html.v2 .v2qlist{display:grid;gap:8px}
+html.v2 .v2qrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border-radius:16px;box-shadow:var(--sh);padding:12px 14px}
+html.v2 .v2qrow .v2grow{flex:1 1 180px;min-width:0;display:grid;gap:2px}
+html.v2 .v2qrow small{color:var(--muted);font-size:13px}
+html.v2 .v2qthumb{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none}
+html.v2 .v2qbtns{display:flex;gap:6px;flex:none;margin-left:auto}
+html.v2 .v2zerobig{display:grid;justify-items:center;text-align:center;gap:8px;padding:30px 10px 10px}
+html.v2 .v2zerobig h2{margin:14px 0 0;font:600 34px/1.1 var(--f-display);color:var(--ink)}
+html.v2 .v2zerobig .v2rin svg{width:44px;height:44px;color:var(--gold)}
+html.v2 .v2search{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;border-radius:16px;background:var(--surface);border:1.5px solid var(--ink);margin-top:6px}
+html.v2 .v2search svg{width:19px;height:19px;color:var(--muted);flex:none}
+html.v2 .v2search input{flex:1;min-width:0;border:0;outline:0;background:none;font:500 16px var(--f-body);color:var(--ink);padding:0;box-shadow:none;min-height:0}
+html.v2 .v2grps{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+html.v2 .v2grp{background:var(--surface);border-radius:18px;padding:12px 14px 4px;box-shadow:var(--sh);min-width:0}
+html.v2 .v2grp .v2row:last-child,html.v2 .v2list .v2row:last-child{border-bottom:0}
+html.v2 .v2accr{display:flex;align-items:center;gap:16px;background:var(--surface);border-radius:18px;box-shadow:var(--sh);padding:14px 16px}
+html.v2 .v2accr b{display:block;font-size:16px}
+html.v2 .v2accr small{color:var(--muted);font-size:13px}
+html.v2 .v2link.dark{color:var(--gold-ink);padding:0}
+html.v2.v2acc .repwrap{max-width:760px;margin-inline:auto}
+@media (min-width:900px){html.v2.v2acc .tabbar.on{max-width:560px;margin-inline:auto;left:0;right:0;border-radius:18px 18px 0 0}}
+html.v2 .v2mk.ic{background:var(--gold-soft);color:var(--gold-ink)}
+html.v2 .v2mk.ic svg{width:18px;height:18px}
+html.v2 .v2mk{width:36px;height:36px;border-radius:50%;background:var(--surface-2);color:var(--ink);display:flex;align-items:center;justify-content:center;font:600 13px var(--f-body);flex:none}
+html.v2 .v2kind{font-size:12px;color:var(--muted);flex:none}
+html.v2 .v2row .v2grow{flex:1;min-width:0;display:grid;gap:2px}
+html.v2 .v2row .v2grow small{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.v2 .v2row > svg:first-child{width:20px;height:20px;color:var(--ink);flex:none}
+html.v2 .v2mehd{display:flex;align-items:center;gap:14px;margin:6px 0 4px}
+html.v2 .v2mehd .v2h1{margin:0}
+html.v2 .v2av.big{width:64px;height:64px;font-size:20px}
+html.v2 .v2own .tiles{margin:0}
+html.v2.v2adm .repwrap{max-width:760px;margin-inline:auto}
+html.v2.v2adm .v2t.v2own .repwrap{max-width:900px}
+@media (min-width:900px){
+  html.v2.v2adm .tabs .tab[data-v="plus"]{background:var(--ink);color:var(--surface);border-radius:14px;margin:6px 0}
+  html.v2.v2adm .tabs .tab[data-v="plus"] svg{color:var(--surface)}
+}
 
 /* live app: the page reset the preview gets from its host, and room for the iPhone status bar */
 html,body{margin:0;padding:0}
@@ -7341,6 +7405,7 @@ function quickList(u){
   return out;
 }
 function quickHTML(u){
+  if(V2 && S.v2nq) return "";
   const A = quickList(u); if(!A.length) return "";
   const all = (S.qAll||false), L = all ? A : A.slice(0, 3);
   return '<h4>Approve here'+(A.length > 3 ? ' <small>'+A.length+' waiting</small>' : '')+'</h4><div class="qlist">'+L.map(q=>'<div class="qrow">'+(q.img ? '<img src="'+esc(q.img)+'" alt="" class="qimg">' : '')+'<div class="rt"><b>'+q.t+'</b>'+(q.s ? '<small>'+q.s+'</small>' : '')+'</div><span class="qact"><button class="btn sm primary" type="button" '+q.ok+'>'+q.okL+'</button><button class="btn sm" type="button" '+q.no+'>'+q.noL+'</button></span></div>').join("")+'</div>'+(A.length > 3 ? '<button class="linkbtn" type="button" data-qall>'+(all ? 'Show fewer' : 'Show all '+A.length)+'</button>' : '');
@@ -10159,7 +10224,7 @@ function v2Today(){
   const more = [incLine(p), chalLine(p), msCard(p), teamLine(p), todaySoFar(p), ratesPanel(), greetCard()].filter(Boolean).join("");
   const hid = '<div hidden class="v2hid"><button type="button" data-cistart></button><button type="button" data-nopen></button><button type="button" data-payopen></button><button type="button" data-nearopen></button></div>';
   return '<section class="view v2t'+(S.prevCur !== S.as+"|day" ? ' v2anim' : '')+'"><div class="repwrap">'
-    + '<div class="head v2hd"><div class="v2top"><span class="v2date">'+fdate(TODAY)+'</span>'+pill+'</div><h1 class="v2h1">'+hello+', '+esc(fname(p))+'</h1>'+(detail ? '<p class="v2lead">'+detail+'</p>' : '')+'</div>'
+    + '<div class="head v2hd"><div class="v2top"><span class="v2date">'+fdate(TODAY)+'</span>'+pill+'</div><h1 class="v2h1" data-nolk>'+hello+', '+esc(fname(p))+'</h1>'+(detail ? '<p class="v2lead">'+detail+'</p>' : '')+'</div>'
     + consentCard(p) + selfieCard(p) + auditBanner(p) + whereNote(p) + (S.paid ? paidCard() : '') + newOrderBlock(p) + outcomeCard() + voiceLine(p)
     + v2Next(p, s) + v2RingsHTML(R) + then
     + meetCard(p) + cashNow(p) + unsentCard(p) + dealerAsk() + rptPanel(p)
@@ -10196,8 +10261,9 @@ function v2Words(root){
 /* Me's sub-pages: a Back that returns to Me */
 function v2Sub(h, title){
   const back = '<div class="navback"><button class="backbtn" type="button" data-v2tab="me">'+NAVI.back+'<span>'+LX("Me","मैं")+'</span></button></div>';
-  if(h.includes('data-meback')) return h.replace(/<div class="navback"><button class="backbtn" type="button" data-meback>[\s\S]*?<\/button><\/div>/, back).replace('<h2>'+LX("Me","मैं")+'</h2>', '<h2>'+(title||LX("Me","मैं"))+'</h2>');
-  return h.replace(/^(\s*<section class="view">(?:<div class="repwrap">)?)/, '$1'+back);
+  const t = x => title ? x.replace('<h2>'+LX("Me","मैं")+'</h2>', '<h2>'+title+'</h2>') : x;
+  if(h.includes('data-meback')) return t(h.replace(/<div class="navback"><button class="backbtn" type="button" data-meback>[\s\S]*?<\/button><\/div>/, back));
+  return t(h.replace(/^(\s*<section class="view">(?:<div class="repwrap">)?)/, '$1'+back));
 }
 function v2Me(){
   const u = me(); if(!u) return "";
@@ -10289,14 +10355,256 @@ document.addEventListener("click", ev=>{
   if(t.hasAttribute("data-v2x")){ if(t.classList.contains("v2bg") && ev.target!==t) return; S.v2s = null; S.v2cele = null; render(); return; }
   if(t.hasAttribute("data-v2more")){ S.v2more = !t.parentElement.open; return; }
   if(t.dataset.v2go){ v2Go(t.dataset.v2go); return; }
-  if(t.dataset.v2tab){ S.v2s = null; S.tab.rep = t.dataset.v2tab; render(); window.scrollTo(0,0); return; }
+  if(t.dataset.v2tab){ S.v2s = null; S.tab[tabKey()] = t.dataset.v2tab; render(); window.scrollTo(0,0); return; }
   if(t.dataset.v2ring){ S.v2s = {t:"ring", k:t.dataset.v2ring}; render(); return; }
   if(t.dataset.v2open){ S.v2s = {t:t.dataset.v2open}; render(); return; }
 });
 document.addEventListener("keydown", e=>{ if(V2 && e.key==="Escape" && (S.v2s || S.v2cele)){ S.v2s = null; S.v2cele = null; render(); } });
 
+/* ===== Buniyaad 2.0 for the Owner and the Supervisor: Today · Inbox · ＋ · Explore · Me =====
+   Every screen of today's app stays: Explore lists them all, and they open exactly as before. */
+Object.assign(NAVI, {
+  v2inbox: SV('<path d="M4 13l2.5-7h11L20 13v6a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13h4.5l1.5 2.5h4l1.5-2.5H20"/>'),
+  v2search: SV('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>')
+});
+Object.assign(V2I, {
+  inbox: NAVI.v2inbox, search: NAVI.v2search,
+  gear: SV('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+  task: SV('<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12.5l2.5 2.5L16 9.5"/>'),
+  team: SV('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>'),
+  eye: SV('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+  star: SV('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z"/>')
+});
+const V2A_TOP = ["live","inbox","explore","me","mepay"], V2A_ME = ["me","mepay","settings","log","myv"];
+const v2Wx = u => waitingItems(u).filter(x=>!/order(s)? waiting for approval|leave request|ledger adjustment|selfie check|new phone sign-in/.test(x.t));
+function v2Need(u){ const Q = quickList(u), W = v2Wx(u), R = rptPending(u.id), D = myDue(u); return {Q, W, R, D, n: Q.length + W.length + R.length + D.length}; }
+function v2AdmTabs(cur){
+  const n = v2Need(me()).n, on = k => k==="live" ? cur==="live" : k==="inbox" ? cur==="inbox" : k==="me" ? V2A_ME.includes(cur) : k==="explore" ? !["live","inbox"].includes(cur) && !V2A_ME.includes(cur) : false;
+  return [["live", LX("Today","आज"), "", "v2today", on("live")], ["inbox", LX("Inbox","इनबॉक्स"), n||"", "v2inbox", on("inbox")], ["plus", LX("Add","जोड़ें"), "", "v2plus", false], ["explore", LX("Explore","खोजें"), "", "v2search", on("explore")], ["me", LX("Me","मैं"), "", "v2me", on("me")]];
+}
+const V2QK = {o:["an order","एक ऑर्डर"], d:["a new phone","नया फ़ोन"], l:["a leave request","छुट्टी"], j:["a ledger change","लेजर बदलाव"], c:["cash","कैश"], v:["an advance","एडवांस"], s:["a selfie","सेल्फ़ी"]};
+function v2Decide(q, n, total, big){
+  const then = big ? [] : [];
+  return '<section class="v2card v2ink'+(big?' v2big':'')+'"><div class="v2meta"><span class="v2cap">'+(big ? LX("Decide · "+n+" of "+total,"फ़ैसला · "+total+" में से "+n) : LX("Needs you · "+total,"आपके लिए · "+total))+'</span></div>'
+    + (q.img ? '<img class="v2qimg" src="'+esc(q.img)+'" alt="">' : '')
+    + '<h2 class="v2h2">'+q.t+'</h2>'+(q.s ? '<p class="v2sub">'+q.s+'</p>' : '')
+    + '<div class="v2two"><button type="button" class="v2btn gold" '+q.ok+'>'+esc(q.okL)+'</button><button type="button" class="v2btn ghost" '+q.no+'>'+esc(q.noL)+'</button></div></section>';
+}
+function v2TeamRings(){
+  const R = reps(); if(!R.length) return "";
+  const lbl = {duty:["On duty","ड्यूटी पर"], home:["Home","घर पहुँचे"], absent:["No check-in","चेक-इन नहीं"], over:["Needs a call","कॉल करें"], idle:["Not started","शुरू नहीं"], leave:["On leave","छुट्टी पर"], off:["Day off","छुट्टी"], way:["On the way","रास्ते में"]};
+  return '<section class="v2team"><div class="v2meta"><span class="v2cap">'+LX("Field team","फ़ील्ड टीम")+'</span><span>'+LX("Tap a person","किसी व्यक्ति को दबाएँ")+'</span></div><div class="v2tgrid">'
+    + R.map(p=>{ const s = status(p, TODAY), v = v2Rings(p).visits, l = lbl[s.k], bad = s.k==="over" || s.k==="absent" || s.att==="late" || s.att==="half";
+      return '<button type="button" class="v2tm" data-ppg="'+p.id+'" aria-label="'+esc(p.name)+'">'+v2Ring(62, 4, v.done, v.tgt, '<span class="v2av">'+esc(initials(p.name))+'</span>')
+        + '<b>'+esc(fname(p))+'</b><small class="'+(bad?'bad':'')+'">'+(l ? LX(l[0], l[1]) : esc(s.label||""))+'</small><small>'+LX(v.done+(v.tgt ? " of "+v.tgt : "")+" visits", (v.tgt ? v.tgt+" में से " : "")+v.done+" विज़िट")+'</small></button>'; }).join("")
+    + '</div></section>';
+}
+function v2OwnToday(){
+  const u = me(), N = v2Need(u);
+  const hour = S.now < 720 ? LX("Good morning","सुप्रभात") : S.now < 1020 ? LX("Good afternoon","नमस्ते") : LX("Good evening","शुभ संध्या"), fn = u.role==="admin" && /^owner$/i.test(u.name) ? "" : esc(fname(u));
+  const list = reps().map(p=>status(p, TODAY)), on = list.filter(s=>s.k==="duty").length, home = list.filter(s=>s.k==="home").length, call = list.filter(s=>s.k==="over" || s.k==="absent").length;
+  const team = list.length ? LX(" Field team: "+on+" on duty, "+home+" home"+(call ? ", "+call+" to call" : "")+".", " फ़ील्ड टीम: "+on+" ड्यूटी पर, "+home+" घर"+(call ? ", "+call+" को कॉल करें" : "")+"।") : "";
+  const lead = (N.n ? LX(N.n===1 ? "1 thing needs you." : N.n+" things need you.", N.n+" काम आपका इंतज़ार कर रहे हैं।") : LX("Nothing needs you right now.","अभी आपके लिए कुछ बाकी नहीं।")) + team;
+  const md = needsFace(u) ? oaDay(u, TODAY) : null, myAtt = md && (md.k==="notyet" || S.oa || (md.a && !md.out)) ? officeAttCard(u) : "";
+  let card;
+  if(N.Q.length){
+    const q = N.Q[0], then = N.Q.slice(1, 4).map(x=>V2QK[x.k[0]]).filter(Boolean).map(z=>LX(z[0], z[1]));
+    card = v2Decide(q, 1, N.n).replace('</section>', (then.length ? '<p class="v2thenl">'+LX("Then: ","फिर: ")+then.join(", ")+(N.Q.length > 4 ? "…" : "")+'</p>' : '')
+      + '<button type="button" class="v2link" data-v2tab="inbox"><span>'+LX("Open the Inbox","इनबॉक्स खोलें")+'</span>'+V2I.chev+'</button></section>');
+  } else if(N.n){
+    const t = N.R.length ? LX(N.R.length+" report"+(N.R.length===1?"":"s")+" to read", N.R.length+" रिपोर्ट पढ़नी हैं") : N.D.length ? LX(N.D.length+" task"+(N.D.length===1?"":"s")+" due or late", N.D.length+" काम बाकी या देर से") : esc(N.W[0].n+" "+N.W[0].t);
+    card = '<section class="v2card"><div class="v2meta"><span class="v2cap">'+LX("Needs you · ","आपके लिए · ")+N.n+'</span></div><h2 class="v2h2">'+t+'</h2><button type="button" class="v2btn" data-v2tab="inbox">'+V2I.inbox+'<span>'+LX("Open the Inbox","इनबॉक्स खोलें")+'</span></button></section>';
+  } else card = '<section class="v2card calm v2zero">'+v2Ring(56, 4, 1, 1, V2I.check)+'<div><h2 class="v2h2">'+LX("Inbox zero","इनबॉक्स ख़ाली")+'</h2><p class="v2sub">'+LX("Everyone has their answer.","सबको जवाब मिल गया।")+'</p></div></section>';
+  const pill = '<button type="button" class="v2pill" data-go="review">'+V2I.star+'<span>'+(dobj(TODAY).getDay()===1 ? LX("Week review ready","हफ़्ते की समीक्षा तैयार") : LX("Last week","पिछला हफ़्ता"))+'</span></button>';
+  const field = adminLive().replace(/^<section class="view">/, '').replace(/<\/section>\s*$/, '');
+  const more = [survLine(u), digPanel(), field, chalLine(u), voiceOwnerCard(u), teamLineAdmin(u)].filter(Boolean).join("");
+  return '<section class="view v2t v2own'+(S.prevCur !== S.as+"|live" ? ' v2anim' : '')+'"><div class="repwrap">'
+    + '<div class="head v2hd"><div class="v2top"><span class="v2date">'+fdate(TODAY)+'</span>'+pill+'</div><h1 class="v2h1" data-nolk>'+hour+(fn ? ', '+fn : '')+'</h1><p class="v2lead">'+lead+'</p></div>'
+    + myAtt + meetCard(u) + card + todayTiles(u) + v2TeamRings()
+    + greetCard() + awayBanner(u) + awayReview(u) + consentCard(u) + voiceLine(u) + meetPlanner(u) + chgPanel()
+    + '<details class="v2more"'+(S.v2more?' open':'')+'><summary data-v2more>'+LX("More for today","आज के लिए और")+'</summary><div class="v2morein">'+more+'</div></details>'
+    + '</div></section>';
+}
+function v2Inbox(){
+  const u = me(), N = v2Need(u);
+  const head = '<div class="head v2hd"><div class="v2top"><span class="v2date">'+fdate(TODAY)+'</span></div><h1 class="v2h1">'+LX("Inbox","इनबॉक्स")+'</h1><p class="v2lead">'
+    + (N.n ? LX(N.Q.length ? N.Q.length+" to decide, then the rest." : "Reports, tasks and checks waiting for you.", N.Q.length ? N.Q.length+" फ़ैसले, फिर बाकी।" : "रिपोर्ट, काम और जाँच आपका इंतज़ार कर रहे हैं।") : LX("Nothing is waiting for you.","आपके लिए कुछ बाकी नहीं।"))+'</p></div>';
+  if(!N.n) return '<section class="view v2t v2inb"><div class="repwrap">'+head+'<div class="v2zerobig">'+v2Ring(120, 6, 1, 1, V2I.check)+'<h2>'+LX("Inbox zero.","इनबॉक्स ख़ाली।")+'</h2><p class="v2sub">'+LX("Everyone has their answer. New requests land here as they come.","सबको जवाब मिल गया। नए अनुरोध आते ही यहाँ दिखेंगे।")+'</p></div>'+ocCard(u)+mvCard(u)+'</div></section>';
+  const segs = N.Q.length > 1 ? '<div class="v2seg" style="grid-template-columns:repeat('+Math.min(N.Q.length, 12)+',1fr)">'+N.Q.slice(0, 12).map((_, k)=>'<i'+(k===0?' class="on"':'')+'></i>').join("")+'</div>' : '';
+  const rest = N.Q.slice(1).map(q=>'<div class="v2qrow">'+(q.img ? '<img src="'+esc(q.img)+'" alt="" class="v2qthumb">' : '')+'<span class="v2grow"><b>'+q.t+'</b>'+(q.s ? '<small>'+q.s+'</small>' : '')+'</span><span class="v2qbtns"><button type="button" class="btn sm primary" '+q.ok+'>'+esc(q.okL)+'</button><button type="button" class="btn sm" '+q.no+'>'+esc(q.noL)+'</button></span></div>').join("");
+  S.v2nq = true; let rest2 = ""; try{ rest2 = needsPanel(u); } finally { S.v2nq = false; }
+  return '<section class="view v2t v2inb"><div class="repwrap">'+head + segs
+    + (N.Q.length ? v2Decide(N.Q[0], 1, N.Q.length, true) : '')
+    + (rest ? '<div class="v2cap v2sec">'+LX("Also to decide","और फ़ैसले")+' · '+(N.Q.length-1)+'</div><div class="v2qlist">'+rest+'</div>' : '')
+    + rest2 + '</div></section>';
+}
+/* Explore: one search for dealers, people, one-time visits and every screen; with no search, every screen in its place */
+function v2Explore(){
+  const q = S.v2q || "";
+  return '<section class="view v2t v2exp"><div class="repwrap"><div class="head v2hd"><div class="v2top"><span class="v2date">'+fdate(TODAY)+'</span></div><h1 class="v2h1">'+LX("Explore","खोजें")+'</h1></div>'
+    + '<label class="v2search">'+V2I.search+'<input id="v2q" type="search" autocomplete="off" enterkeyhint="search" placeholder="'+LX("Dealer, person, phone or screen","डीलर, व्यक्ति, फ़ोन या स्क्रीन")+'" value="'+esc(q)+'" aria-label="'+LX("Search everything","सब कुछ खोजें")+'"></label>'
+    + '<div id="v2xres">'+v2ExploreBody(q)+'</div></div></section>';
+}
+function v2ExploreBody(q){
+  const t = String(q||"").trim().toLowerCase(), dg = s => String(s||"").replace(/\D/g, "");
+  const row = (a, mark, title, sub, kind) => '<button type="button" class="v2row" '+a+'><span class="v2mk">'+esc(mark)+'</span><span class="v2grow"><b>'+esc(title)+'</b>'+(sub ? '<small>'+esc(sub)+'</small>' : '')+'</span>'+(kind ? '<span class="v2kind">'+kind+'</span>' : V2I.chev)+'</button>';
+  const ico = v => NAVI[v] || NAVI[(HEADS.find(h=>h.v.includes(v))||{}).ic] || "";
+  const scr = v => '<button type="button" class="v2row" data-go="'+v+'"><span class="v2mk ic">'+ico(v)+'</span><span class="v2grow"><b>'+esc(scrName(v))+'</b>'+(SCR[v] && SCR[v][2] ? '<small>'+esc(LX(SCR[v][2], SCR[v][3]))+'</small>' : '')+'</span>'+V2I.chev+'</button>';
+  if(!t){
+    const G = HEADS.filter(h=>h.v.length).map(h=>[LX(h.l, h.h), h.v.filter(scrOk)]).concat([[LX("Office","ऑफ़िस"), ["tasks","settings","log"]]]);
+    return '<div class="v2cap v2sec">'+LX("Everything, in one place","सब कुछ, एक जगह")+'</div><div class="v2grps">'
+      + G.map(([g, vs])=>'<div class="v2grp"><div class="v2cap">'+g+'</div>'+vs.map(scr).join("")+'</div>').join("") + '</div>';
+  }
+  const tq = dg(t), m = (...xs) => xs.some(x=>String(x||"").toLowerCase().includes(t)) || (tq.length >= 4 && xs.some(x=>dg(x).includes(tq)));
+  const D = DEALERS.filter(x=>dealerVisible(x) && m(x.name, x.area, x.phone, x.owner)).slice(0, 8);
+  const P = TEAM.filter(p=>!p.gone && m(p.name, p.phone, roleName(p))).slice(0, 6);
+  const O = onceList().filter(e=>m(e.name, e.place, e.pname, e.phone)).slice(0, 6);
+  const V = Object.keys(SCR).filter(v=>v!=="me" && navValid(v) && scrOk(v) && m(SCR[v][0], SCR[v][1], SCR[v][2], SCR[v][3])).slice(0, 6);
+  const out = D.map(x=>row('data-dpg="'+x.id+'"', initials(x.name), x.name, [x.area, x.phone ? fmtPhone(x.phone) : ""].filter(Boolean).join(" · "), LX("Dealer","डीलर")))
+    .concat(P.map(p=>row('data-ppg="'+p.id+'"', initials(p.name), p.name, roleName(p)+(p.phone ? " · "+fmtPhone(p.phone) : ""), LX("Person","व्यक्ति"))))
+    .concat(O.map(e=>row('data-go="once"', initials(e.name||"?"), e.name||e.place||"", [e.place, e.phone ? fmtPhone(e.phone) : "", (person(e.uid)||{}).name].filter(Boolean).join(" · "), LX("One-time","एक बार"))))
+    .concat(V.map(v=>scr(v)));
+  return out.length ? '<div class="v2list v2res">'+out.join("")+'</div>' : '<p class="v2lead">'+LX("Nothing for “"+esc(q)+"”. Try a dealer, a person, a phone number or a screen.","“"+esc(q)+"” के लिए कुछ नहीं मिला। डीलर, व्यक्ति, फ़ोन नंबर या स्क्रीन आज़माएँ।")+'</p>';
+}
+function fmtPhone(ph){ const d = String(ph||"").replace(/\D/g, "").slice(-10); return d.length===10 ? d.slice(0,5)+" "+d.slice(5) : String(ph||""); }
+function v2AdmMe(){
+  const u = me(), row = (a, ico, t, s) => '<button type="button" class="v2row" '+a+'>'+ico+'<span class="v2grow"><b>'+t+'</b>'+(s ? '<small>'+s+'</small>' : '')+'</span>'+V2I.chev+'</button>';
+  return '<section class="view v2t v2me"><div class="repwrap"><div class="v2mehd" data-nolk><span class="v2av big">'+esc(initials(u.name))+'</span><div><h1 class="v2h1">'+esc(u.name)+'</h1><p class="v2lead">'+esc(roleName(u))+'</p></div></div>'
+    + '<div class="v2list">'
+    + (myCanSee(u) ? row('data-go="myv"', V2I.pin, LX("My visits","मेरी विज़िट"), LX("Check in at dealers yourself","ख़ुद डीलर पर चेक-इन करें")) : '')
+    + (isOwner(u) ? '' : row('data-v2tab="mepay"', V2I.wallet, LX("My pay and leave","मेरी तनख़्वाह और छुट्टी"), LX("Salary slips, advance, your own leave","सैलरी स्लिप, एडवांस, अपनी छुट्टी")))
+    + row('data-go="settings"', V2I.gear, LX("Settings","सेटिंग"), LX("People, rules, rates and notifications","लोग, नियम, रेट और नोटिफ़िकेशन"))
+    + row('data-go="log"', V2I.clock, LX("Today's log","आज का लॉग"), LX("Everything that happened today, minute by minute","आज जो कुछ हुआ, मिनट-दर-मिनट"))
+    + '</div><div class="v2list">'
+    + row('data-lang', V2I.globe, S.lang==="hi" ? "English" : "हिंदी", LX("Language","भाषा"))
+    + row('data-notifon', V2I.bell, LX("Phone notifications","फ़ोन नोटिफ़िकेशन"), LX("Get alerts even when the app is closed","ऐप बंद होने पर भी सूचना पाएँ"))
+    + row('data-themecycle', V2I.moon, LX("Light or dark","हल्का या गहरा"), ({light:LX("Light","हल्का"), dark:LX("Dark","गहरा"), auto:LX("Match my phone","फ़ोन जैसा")})[S.theme||"light"])
+    + row('data-bigtext', V2I.text, LX("Text size","टेक्स्ट का आकार"), S.big ? LX("Large","बड़ा") : LX("Normal","सामान्य"))
+    + row('data-help="start"', V2I.help, LX("Help","मदद"), "")
+    + '</div><div class="v2list">'
+    + '<a class="v2row" href="../">'+V2I.back+'<span class="v2grow"><b>'+LX("Open today's app","आज का ऐप खोलें")+'</b><small>'+LX("Same data, the old screens","वही डेटा, पुरानी स्क्रीन")+'</small></span>'+V2I.chev+'</a>'
+    + row('data-signout', V2I.out, LX("Sign out","साइन आउट"), "")
+    + '</div><p class="v2note">'+LX("Buniyaad 2.0. Everything here is real and shared with today's app.","बुनियाद 2.0। यहाँ सब कुछ असली है और आज के ऐप के साथ साझा है।")+'</p></div></section>';
+}
+function v2AdmSheet(){
+  const u = me(), sh = S.v2s; if(!sh || sh.t!=="plus") return "";
+  const N = v2Need(u), row = (k, ico, t, sub) => '<button type="button" class="v2row" data-v2ago="'+k+'">'+ico+'<span class="v2grow"><b>'+t+'</b><small>'+sub+'</small></span>'+V2I.chev+'</button>';
+  return '<div class="sheetbg v2bg" data-v2x><div class="sheet v2sh v2plus" role="dialog" aria-modal="true" aria-label="'+LX("Quick actions","जल्दी के काम")+'"><div class="v2grab"></div><div class="v2shd"><h3 class="v2sh2">'+LX("Quick actions","जल्दी के काम")+'</h3><button type="button" class="v2x" data-v2x aria-label="'+LX("Close","बंद करें")+'">'+V2I.x+'</button></div>'
+    + row("inbox", V2I.inbox, LX("Review requests","अनुरोध देखें"), N.n ? LX(N.n+" waiting", N.n+" बाकी") : LX("Nothing waiting","कुछ बाकी नहीं"))
+    + (myCanSee(u) ? row("myv", V2I.pin, LX("Check in at a dealer","डीलर पर चेक-इन"), LX("Your own visit, on My visits","आपकी अपनी विज़िट")) : '')
+    + row("task", V2I.task, LX("New task","नया काम"), LX("For anyone in the team, once or repeating","टीम में किसी के लिए, एक बार या बार-बार"))
+    + row("leave", V2I.cal, LX("Enter leave for someone","किसी की छुट्टी दर्ज करें"), LX("Approved straight away, past days too","तुरंत मंज़ूर, पिछले दिन भी"))
+    + row("meet", V2I.team, LX("Call an office meeting","ऑफ़िस मीटिंग बुलाएँ"), LX("No warnings pop up during it","उस दौरान कोई चेतावनी नहीं"))
+    + row("find", V2I.search, LX("Find anything","कुछ भी खोजें"), LX("Dealers, people, phone numbers, screens","डीलर, लोग, फ़ोन नंबर, स्क्रीन"))
+    + '</div></div>';
+}
+function v2AGo(k){
+  S.v2s = null; S.dpg = S.ppg = null;
+  const go = (v, sel) => { S.tab.admin = v; render(); window.scrollTo(0,0); if(sel){ const b = document.querySelector("#main "+sel); if(b) b.click(); } };
+  if(k==="inbox") return go("inbox");
+  if(k==="myv") return go("myv");
+  if(k==="task") return go("tasks", "[data-tknew]");
+  if(k==="leave"){ go("leave", "[data-lvaopen]"); const f = document.querySelector("#main select, #main input"); if(f) f.scrollIntoView({block:"center"}); return; }
+  if(k==="meet"){ go("live", "[data-mtnew]"); const f = document.querySelector("#main .mtp"); if(f) f.scrollIntoView({block:"start"}); return; }
+  if(k==="find"){ go("explore"); const f = $("v2q"); if(f) f.focus(); return; }
+}
+document.addEventListener("click", ev=>{
+  if(!V2) return;
+  const t = ev.target.closest("[data-v2ago]"); if(!t) return;
+  v2AGo(t.dataset.v2ago);
+});
+document.addEventListener("input", ev=>{
+  if(!V2 || !ev.target || ev.target.id!=="v2q") return;
+  S.v2q = ev.target.value; const r = $("v2xres"); if(r){ r.innerHTML = v2ExploreBody(S.v2q); if(S.lang==="hi") translate(); }
+});
+const V2AV = {live:()=>v2OwnToday(), inbox:()=>v2Inbox(), explore:()=>v2Explore(), me:()=>v2AdmMe(), mepay:()=>v2Sub(meView(), LX("My pay and leave","मेरी तनख़्वाह और छुट्टी"))};
+/* ===== Buniyaad 2.0 for Accounts: Today · Tasks · ＋ · Money · Me (junior staff: no Money) ===== */
+Object.assign(NAVI, { v2money: SV('<rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/><path d="M3 10h2M19 15h2"/>') });
+function v2AccTabs(cur){
+  const u = me(), tk = TASKS.filter(t=>tVisible(t) && t.to===S.as && ["overdue","today"].includes(tState(t).st)).length + rptCount(S.as);
+  const T = [["home", LX("Today","आज"), rptCount(S.as)||"", "v2today", cur==="home"], ["tasks", LX("Tasks","काम"), tk||"", "v2tasks", cur==="tasks"], ["plus", LX("Add","जोड़ें"), "", "v2plus", false]];
+  if(cashCan(u)) T.push(["money", LX("Money","पैसा"), handPend().length||"", "v2money", ["money","ledgers","cash"].includes(cur)]);
+  T.push(["me", LX("Me","मैं"), "", "v2me", cur==="me"]);
+  return T;
+}
+function v2AccToday(){
+  const u = me(), jr = u.level==="junior";
+  const L = TASKS.filter(t=>tVisible(t) && t.to===u.id && !t.closed && ["overdue","today"].includes(tState(t).st)).sort(tSort);
+  const done = TASKS.filter(t=>tVisible(t) && t.to===u.id && tState(t).st==="done" && tState(t).mark && tState(t).mark.d===TODAY).length, all = done + L.length;
+  const hour = S.now < 720 ? LX("Good morning","सुप्रभात") : S.now < 1020 ? LX("Good afternoon","नमस्ते") : LX("Good evening","शुभ संध्या");
+  const lead = L.length ? LX(L.length===1 ? "1 job left today." : L.length+" jobs left today.", "आज "+L.length+" काम बाकी।") : all ? LX("Everything is done. Leave on time.","सब काम पूरे। समय पर घर जाएँ।") : LX("Nothing is due today.","आज कुछ बाकी नहीं।");
+  const pill = all ? '<span class="v2pill">'+V2I.check+'<span>'+LX(done+" of "+all+" done", all+" में से "+done+" पूरे")+'</span></span>' : '';
+  let card;
+  if(L.length){
+    const t = L[0], x = tState(t), by = person(t.by) || {name:""};
+    card = '<section class="v2card"><div class="v2meta"><span class="v2cap">'+(x.st==="overdue" ? LX("Overdue","देर हो गई") : LX("Up next","अगला"))+'</span><span>'+esc(dueTxt(t))+'</span></div><h2 class="v2h2">'+esc(t.title)+'</h2>'
+      + '<p class="v2sub">'+esc(by.id===u.id ? LX("Your own task","आपका अपना काम") : LX("From "+by.name, by.name+" से"))+(t.note ? ' · “'+esc(t.note)+'”' : '')+'</p>'
+      + '<div class="v2two"><button type="button" class="v2btn" data-ckdone="'+t.id+'">'+V2I.check+'<span>'+LX("Mark done","पूरा हुआ")+'</span></button><button type="button" class="v2btn ghost" data-tkopen="'+t.id+'">'+LX("Open","खोलें")+'</button></div></section>';
+  } else card = '<section class="v2card calm v2zero">'+v2Ring(56, 4, 1, 1, V2I.check)+'<div><h2 class="v2h2">'+(all ? LX("All done for today","आज के सब काम पूरे") : LX("A clear day","आज कुछ बाकी नहीं"))+'</h2><p class="v2sub">'+LX("New tasks show up here as they come.","नए काम आते ही यहाँ दिखेंगे।")+'</p></div></section>';
+  const ring = all ? '<section class="v2rings"><div class="v2meta"><span class="v2cap">'+LX("Today","आज")+'</span><button type="button" class="v2link dark" data-v2tab="tasks"><span>'+LX("All tasks","सारे काम")+'</span>'+V2I.chev+'</button></div><div class="v2accr">'+v2Ring(84, 6, done, all, String(done))+'<div><b>'+LX(done+" of "+all+" tasks done", all+" में से "+done+" काम पूरे")+'</b><small>'+(L.length ? LX("Tick each one as you finish it.","हर काम पूरा होते ही टिक करें।") : LX("Nothing left. Well done.","कुछ बाकी नहीं। शाबाश।"))+'</small></div></div></section>' : '';
+  const money = (jr ? ocDepCheck(u) : ocCard(u) + chqDepPanel(u)) + advPayPanel(u);
+  const more = [heroCard(u), goalCard(), scoreLine(u), awardLine(u), chalLine(u), jr ? '' : planCard(u)].filter(Boolean).join("");
+  return '<section class="view v2t v2acc'+(S.prevCur !== S.as+"|home" ? ' v2anim' : '')+'"><div class="repwrap">'
+    + '<div class="head v2hd"><div class="v2top"><span class="v2date">'+fdate(TODAY)+'</span>'+pill+'</div><h1 class="v2h1" data-nolk>'+hour+', '+esc(fname(u))+'</h1><p class="v2lead">'+lead+'</p></div>'
+    + lockBanner(u) + consentCard(u) + officeAttCard(u) + meetCard(u) + card + ring
+    + (L.length > 1 ? checklist(u) : '') + money + rptPanel(u) + voiceLine(u) + greetCard()
+    + (more ? '<details class="v2more"'+(S.v2more?' open':'')+'><summary data-v2more>'+LX("More for today","आज के लिए और")+'</summary><div class="v2morein">'+more+'</div></details>' : '')
+    + '</div></section>';
+}
+function v2AccMoney(){
+  const u = me(), row = (a, ico, t, s, n) => '<button type="button" class="v2row" '+a+'>'+ico+'<span class="v2grow"><b>'+t+'</b><small>'+s+'</small></span>'+(n ? '<span class="v2v hot">'+n+'</span>' : V2I.chev)+'</button>';
+  const hp = handPend().length;
+  return '<section class="view v2t"><div class="repwrap"><div class="head v2hd"><div class="v2top"><span class="v2date">'+fdate(TODAY)+'</span></div><h1 class="v2h1">'+LX("Money","पैसा")+'</h1><p class="v2lead">'+LX("Dealer accounts and the cash the team hands in.","डीलरों के खाते और टीम का जमा किया कैश।")+'</p></div>'
+    + '<div class="v2list">' + row('data-v2tab="ledgers"', V2I.wallet, LX("Ledgers","लेजर"), LX("Every dealer's balance, cheques and statements","हर डीलर का बकाया, चेक और स्टेटमेंट"), "")
+    + row('data-v2tab="cash"', V2I.rupee, LX("Cash","कैश"), LX("Cash handed in by reps, counted and deposited","रिप्स का जमा कैश: गिनती और बैंक जमा"), hp ? LX(hp+" to count", hp+" गिनने हैं") : "") + '</div>'
+    + ocCard(u) + chqDepPanel(u) + '</div></section>';
+}
+function v2AccMe(){
+  const u = me(), row = (a, ico, t, s) => '<button type="button" class="v2row" '+a+'>'+ico+'<span class="v2grow"><b>'+t+'</b>'+(s ? '<small>'+s+'</small>' : '')+'</span>'+V2I.chev+'</button>';
+  const h = accMe().replace(/^<section class="view"><div class="repwrap"><div><h2>[^<]*<\/h2><p class="sub">[^<]*<\/p><\/div>/, '');
+  return '<section class="view v2t v2me"><div class="repwrap"><div class="v2mehd" data-nolk><span class="v2av big">'+esc(initials(u.name))+'</span><div><h1 class="v2h1">'+esc(u.name)+'</h1><p class="v2lead">'+esc(roleName(u))+'</p></div></div>'
+    + h.replace(/<\/div><\/section>\s*$/, '')
+    + '<div class="v2list">'
+    + row('data-lang', V2I.globe, S.lang==="hi" ? "English" : "हिंदी", LX("Language","भाषा"))
+    + row('data-notifon', V2I.bell, LX("Phone notifications","फ़ोन नोटिफ़िकेशन"), LX("Get alerts even when the app is closed","ऐप बंद होने पर भी सूचना पाएँ"))
+    + row('data-themecycle', V2I.moon, LX("Light or dark","हल्का या गहरा"), ({light:LX("Light","हल्का"), dark:LX("Dark","गहरा"), auto:LX("Match my phone","फ़ोन जैसा")})[S.theme||"light"])
+    + row('data-bigtext', V2I.text, LX("Text size","टेक्स्ट का आकार"), S.big ? LX("Large","बड़ा") : LX("Normal","सामान्य"))
+    + row('data-help="start"', V2I.help, LX("Help","मदद"), "")
+    + '</div><div class="v2list">'
+    + '<a class="v2row" href="../">'+V2I.back+'<span class="v2grow"><b>'+LX("Open today's app","आज का ऐप खोलें")+'</b><small>'+LX("Same data, the old screens","वही डेटा, पुरानी स्क्रीन")+'</small></span>'+V2I.chev+'</a>'
+    + row('data-signout', V2I.out, LX("Sign out","साइन आउट"), "")
+    + '</div></div></section>';
+}
+function v2AccSheet(){
+  const u = me(), sh = S.v2s; if(!sh || sh.t!=="plus") return "";
+  const row = (k, ico, t, sub) => '<button type="button" class="v2row" data-v2cgo="'+k+'">'+ico+'<span class="v2grow"><b>'+t+'</b><small>'+sub+'</small></span>'+V2I.chev+'</button>';
+  return '<div class="sheetbg v2bg" data-v2x><div class="sheet v2sh v2plus" role="dialog" aria-modal="true" aria-label="'+LX("Quick actions","जल्दी के काम")+'"><div class="v2grab"></div><div class="v2shd"><h3 class="v2sh2">'+LX("Quick actions","जल्दी के काम")+'</h3><button type="button" class="v2x" data-v2x aria-label="'+LX("Close","बंद करें")+'">'+V2I.x+'</button></div>'
+    + row("att", V2I.clock, LX("Office check-in or check-out","ऑफ़िस चेक-इन या चेक-आउट"), LX("Your attendance for today","आज की हाज़िरी"))
+    + row("task", V2I.task, LX("New task","नया काम"), LX("A reminder for yourself","अपने लिए रिमाइंडर"))
+    + (cashCan(u) ? row("cash", V2I.rupee, LX("Cash handovers","कैश जमा"), LX("Count and confirm what reps hand in","रिप्स का जमा कैश गिनें और पक्का करें")) : '')
+    + (cashCan(u) ? row("ledgers", V2I.wallet, LX("Ledgers","लेजर"), LX("A dealer's balance, cheques and statements","डीलर का बकाया, चेक और स्टेटमेंट")) : '')
+    + row("leave", V2I.cal, LX("Apply for leave","छुट्टी के लिए आवेदन"), LX("Full or half day","पूरा या आधा दिन"))
+    + row("adv", V2I.wallet, LX("Ask for an advance","एडवांस माँगें"), LX("Money before payday, no paperwork","तनख़्वाह से पहले पैसा, बिना काग़ज़"))
+    + '</div></div>';
+}
+function v2CGo(k){
+  S.v2s = null; S.dpg = S.ppg = null;
+  const go = (v, sel) => { S.tab.acc = v; render(); window.scrollTo(0,0); if(sel){ const b = document.querySelector("#main "+sel); if(b){ b.click(); const f = document.querySelector("#main "+sel) || b; } } };
+  if(k==="att"){ go("home"); const a = document.querySelector("#main .oatt, #main .oaline"); if(a) a.scrollIntoView({block:"center"}); return; }
+  if(k==="task") return go("tasks", "[data-tknew]");
+  if(k==="cash") return go("cash");
+  if(k==="ledgers") return go("ledgers");
+  if(k==="leave"){ go("me", "[data-lvnew]"); const f = $("lvFrom"); if(f) f.scrollIntoView({block:"center"}); return; }
+  if(k==="adv"){ go("me", "[data-advnew]"); return; }
+}
+document.addEventListener("click", ev=>{
+  if(!V2) return;
+  const t = ev.target.closest("[data-v2cgo]"); if(!t) return;
+  v2CGo(t.dataset.v2cgo);
+});
 function tabsFor(){
   return isAdmin() ? (myCanSee(me()) ? [["myv","My visits",""]] : []).concat([["live","Live",(alertCount()+rptCount(S.as)+(me().role==="admin" ? CHG.filter(c=>c.status==="pending").length : 0))||""],["cash","Cash",handPend().length||""],["orders","Orders",ORD.filter(o=>oVisible(o)&&o.status==="review").length||""],["summary","Summary",""],["rates","Rates",steelAllFresh()?"":"!"],["log","Day log",""],["dealers","Dealers",""],["leads","Leads",LEADS.filter(l=>ldOpen(l) && l.next && l.next<=TODAY).length||""],["audits","Audits",AUD.filter(a=>aVisible(a)&&a.d===TODAY&&["waiting","review","checking"].includes(aStat(a))).length||""],["month","Month",""],["coverage","Coverage",""],["credit","Credit",DEALERS.filter(x=>crReview(x)).length||""],["ledgers","Ledgers",PAY.filter(q=>(q.status==="pending" || (q.ver==="unverified" && q.status==="ok")) && payVisible(q)).length||""],["leave","Leave",LEAVE.filter(l=>l.status==="pending" && lvVisible(l) && l.uid!==S.as).length||""],["beats","Route plan",""],["office","Office attendance",OATT.filter(a=>a.d===TODAY && oaVisible(a) && a.status==="review" && a.uid!==S.as).length||""],["tasks","Tasks",TASKS.filter(t=>tVisible(t) && (t.to===S.as ? tOpen(t) : tState(t).st==="overdue")).length||""],["once","One-time",onceList().filter(e=>e.status==="review"||e.cb==="ask").length||""],["settings","Settings",pendingReqs().length||""]])
+                   : isAcc() && V2 ? v2AccTabs(S.tab.acc||"home")
                    : isAcc() ? [["home","Home",rptCount(S.as)||""],["tasks","Tasks",(TASKS.filter(t=>tVisible(t) && t.to===S.as && ["overdue","today"].includes(tState(t).st)).length+rptCount(S.as))||""]].concat(cashCan(me()) ? [["ledgers","Ledgers",""],["cash","Cash",handPend().length||""]] : []).concat([["me","Me",""]])
                    : V2 ? v2RepTabs() : [["day","My day",((openAudit(S.as)?1:0)+rptCount(S.as))||""],["summary","Summary",""],["dealers","Dealers",""],["history","History",""],["tasks","Tasks",TASKS.filter(t=>tVisible(t) && t.to===S.as && ["overdue","today"].includes(tState(t).st)).length||""]];
 }
@@ -10593,35 +10901,36 @@ function renderNow(){ try{ syncAutoTasks(); survSync(); }catch(_){} renderNow0()
 function renderNow0(){
   applyLook(); renderGate(); userMenu(); renderHelp(); connChip(); if(S.login){ renderPv(); translate(); return; }
   const admin = isAdmin(), key = tabKey(); let cur = S.tab[key] || (key==="acc" ? "home" : cur0(key));
-  if(admin && !navValid(cur)){ cur = "live"; S.tab.admin = "live"; }
+  if(admin && !navValid(cur) && !(V2 && V2AV[cur])){ cur = "live"; S.tab.admin = "live"; }
   if(admin) navTrack(cur);
   const u = me(), roleTxt = roleName(u);
   $("shell").className = "shell " + (admin ? "is-admin" : "is-rep");   // junior Accounts keep the bottom bar too: Home, Tasks, Me (pay, slips, leave)
-  document.documentElement.classList.toggle("v2", V2 && !admin && !isAcc());
+  document.documentElement.classList.toggle("v2", V2); document.documentElement.classList.toggle("v2adm", V2 && admin); document.documentElement.classList.toggle("v2acc", V2 && isAcc());
   $("me").innerHTML = '<span class="av">'+esc(initials(u.name))+'</span><div><b>'+esc(u.name)+'</b><small>'+roleTxt+'</small></div><span class="sobtns">'+(admin ? '<button class="so" type="button" data-navgo="settings"'+(cur==="settings"?' aria-current="page"':'')+'>'+LX("Settings","सेटिंग")+'</button><button class="so" type="button" data-navgo="log"'+(cur==="log"?' aria-current="page"':'')+'>'+LX("Today's log","आज का लॉग")+'</button>'+(u.role==="supervisor" ? '<button class="so" type="button" data-meopen'+(cur==="me"?' aria-current="page"':'')+'>'+LX("Me","मैं")+'</button>' : '') : (u.role==="rep" ? '<button class="so" type="button" data-meopen>'+LX("Me","मैं")+'</button>' : ''))+'<button class="so" type="button" data-help="start">Help</button><button class="so" type="button" data-lang>'+(S.lang==="hi"?"English":"हिंदी")+'</button><button class="so" type="button" data-signout>Sign out</button></span>';
   $("mAv").textContent = initials(u.name); $("mAv").title = u.name+" · "+roleTxt;
   const tabs = tabsFor();
   const tb = ([v,l,n]) => '<button class="tab" role="tab" type="button" data-v="'+v+'" aria-selected="'+(v===cur)+'">'+(NAVI[v]||"")+'<span>'+l+'</span>'+badgeHTML(n)+'</button>';
   let nav = tabs, sub = "";
   let side = "";
-  if(admin){ const A = adminNav2(cur); nav = A.main; sub = backBar(cur); side = A.side; }
+  if(admin && V2){ nav = v2AdmTabs(cur); sub = V2AV[cur] ? "" : backBar(cur); }
+  else if(admin){ const A = adminNav2(cur); nav = A.main; sub = backBar(cur); side = A.side; }
   const nb = ([v,l,n,icon,on]) => '<button class="tab" role="tab" type="button" data-v="'+v+'" aria-selected="'+(on===undefined?v===cur:on)+'">'+(NAVI[icon||v]||"")+'<span>'+l+'</span>'+badgeHTML(n)+'</button>';
-  $("tabs").innerHTML = admin ? side : "";
+  $("tabs").innerHTML = admin ? (V2 ? nav.map(nb).join("") : side) : "";
   $("mtabs").innerHTML = ""; $("mtabs").hidden = true;
   $("tabbar").innerHTML = nav.map(nb).join("");
   $("tabbar").className = "tabbar on";
   $("tabbar").style.gridTemplateColumns = "repeat("+nav.length+",1fr)";
-  let html = admin ? cur.startsWith("h:") ? hubView(cur) : ({live:adminLive, log:adminLog, orders:adminOrders, summary:adminSummary, rates:adminRates, dealers:adminDealers, audits:adminAudits, month:adminMonth, coverage:adminCoverage, once:adminOnce, credit:adminCredit, leads:leadsView, ledgers:adminLedgers, cash:cashView, settings:adminSettings, leave:adminLeave, beats:adminBeats, tasks:tasksView, office:adminOffice, score:scoreView, more:moreView, survey:surveyView, supdig:supDigView, review:reviewView, myv:myVisitsView, near:nearView, me:meView, adv:advView}[cur]||adminLive)()
-                     : isAcc() ? ({home:accHome, tasks:tasksView, ledgers:accLedgers, cash:cashView, me:accMe}[cur]||accHome)() : (V2 ? ({day:v2Today, summary:()=>v2Sub(repSummary()), dealers:repDealers, history:()=>v2Sub(repHistory()), tasks:tasksView, near:nearView, me:v2Me, mepay:()=>v2Sub(meView(), LX("Pay, slips and advances","तनख़्वाह, स्लिप और एडवांस"))}[cur]||v2Today) : ({day:repDay, summary:repSummary, dealers:repDealers, history:repHistory, tasks:tasksView, near:nearView, me:meView}[cur]||repDay))();
+  let html = admin ? (V2 && V2AV[cur]) ? V2AV[cur]() : cur.startsWith("h:") ? hubView(cur) : ({live:adminLive, log:adminLog, orders:adminOrders, summary:adminSummary, rates:adminRates, dealers:adminDealers, audits:adminAudits, month:adminMonth, coverage:adminCoverage, once:adminOnce, credit:adminCredit, leads:leadsView, ledgers:adminLedgers, cash:cashView, settings:adminSettings, leave:adminLeave, beats:adminBeats, tasks:tasksView, office:adminOffice, score:scoreView, more:moreView, survey:surveyView, supdig:supDigView, review:reviewView, myv:myVisitsView, near:nearView, me:meView, adv:advView}[cur]||adminLive)()
+                     : isAcc() ? (V2 ? ({home:v2AccToday, tasks:tasksView, money:v2AccMoney, ledgers:accLedgers, cash:cashView, me:v2AccMe}[cur]||v2AccToday) : ({home:accHome, tasks:tasksView, ledgers:accLedgers, cash:cashView, me:accMe}[cur]||accHome))() : (V2 ? ({day:v2Today, summary:()=>v2Sub(repSummary()), dealers:repDealers, history:()=>v2Sub(repHistory()), tasks:tasksView, near:nearView, me:v2Me, mepay:()=>v2Sub(meView(), LX("Pay, slips and advances","तनख़्वाह, स्लिप और एडवांस"))}[cur]||v2Today) : ({day:repDay, summary:repSummary, dealers:repDealers, history:repHistory, tasks:tasksView, near:nearView, me:meView}[cur]||repDay))();
   if(admin && cur==="month") html = html.replace(/<\/section>\s*$/, payrollPanel()+"</section>");
   const myDay = admin && needsFace(u) ? oaDay(u,TODAY) : null;
   const myAtt = myDay && (myDay.k==="notyet" || S.oa || (myDay.a && !myDay.out && (cur==="live" || S.now >= SET.oEnd))) ? officeAttCard(u) : "";
-  const top = admin && cur==="live" ? adminHello(u) + greetCard() + reviewBanner(u) + awayBanner(u) + awayReview(u) + todayTiles(u) + consentCard(u) + myAtt : myAtt;
-  if(admin && cur==="live") html = homeGrid(u, html);
+  const top = admin && cur==="live" && V2 ? "" : admin && cur==="live" ? adminHello(u) + greetCard() + reviewBanner(u) + awayBanner(u) + awayReview(u) + todayTiles(u) + consentCard(u) + myAtt : myAtt;
+  if(admin && cur==="live" && !V2) html = homeGrid(u, html);
   $("main").innerHTML = ((sub || top) ? html.replace('<section class="view">', '<section class="view">'+sub+top) : html) + (S.kd ? kudosSheet() : "") + (S.rview ? rviewSheet() : "") + (S.surv && SURV.find(z=>z.id===S.surv.id) ? survForm(SURV.find(z=>z.id===S.surv.id), S.surv.mode) : "");
   if(S.dpg) $("main").insertAdjacentHTML("beforeend", dpgSheet()); else if(S.ppg) $("main").insertAdjacentHTML("beforeend", ppgSheet());
-  if(V2 && !admin && !isAcc() && (S.v2s || S.v2cele)) $("main").insertAdjacentHTML("beforeend", v2Sheet());
-  if(["day","live","home"].includes(cur)){ const nc = notifCard(), v = nc && $("main").querySelector("section.view"); if(v){ const hd = v.querySelector(":scope > .head, :scope > .repwrap > .v2hd"); if(hd) hd.insertAdjacentHTML("afterend", nc); else v.insertAdjacentHTML("afterbegin", nc); } }
+  if(V2 && (S.v2s || S.v2cele)) $("main").insertAdjacentHTML("beforeend", admin ? v2AdmSheet() : isAcc() ? v2AccSheet() : v2Sheet());
+  if(["day","live","home"].includes(cur)){ const nc = notifCard(), v = nc && $("main").querySelector("section.view"); if(v){ const hd = v.querySelector(":scope > .repwrap > .v2team") || v.querySelector(":scope > .head, :scope > .repwrap > .v2hd"); if(hd) hd.insertAdjacentHTML("afterend", nc); else v.insertAdjacentHTML("afterbegin", nc); } }
   collapsify($("main"), cur); if(admin && cur==="settings") setSections();
   const sn = document.querySelector(".subnav"), sa = sn && sn.querySelector('[aria-selected="true"]');
   if(sn && sa && sn.scrollWidth > sn.clientWidth) sn.scrollLeft = Math.max(0, sa.offsetLeft - sn.clientWidth/2 + sa.offsetWidth/2);
@@ -12460,7 +12769,7 @@ function peekUI(){
   if(!peekOk() || (S.tab.admin || cur0("admin"))!=="live") return;
   const v = $("main").querySelector("section.view"); if(!v || v.querySelector(".pkcard")) return;
   const c = peekCard(); if(!c) return;
-  const hd = v.querySelector(".hello");
+  const hd = v.querySelector(".v2team") || v.querySelector(".hello, .v2hd");
   if(hd) hd.insertAdjacentHTML("afterend", c); else v.insertAdjacentHTML("afterbegin", c);
 }
 const renderNow_pk = renderNow;
