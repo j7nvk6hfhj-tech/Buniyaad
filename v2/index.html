@@ -10396,7 +10396,7 @@ function v2TeamRings(){
   return '<section class="v2team"><div class="v2meta"><span class="v2cap">'+LX("Field team","फ़ील्ड टीम")+'</span><span>'+LX("Tap a person","किसी व्यक्ति को दबाएँ")+'</span></div><div class="v2tgrid">'
     + R.map(p=>{ const s = status(p, TODAY), v = v2Rings(p).visits, l = lbl[s.k], bad = s.k==="over" || s.k==="absent" || s.att==="late" || s.att==="half";
       return '<button type="button" class="v2tm" data-ppg="'+p.id+'" aria-label="'+esc(p.name)+'">'+v2Ring(62, 4, v.done, v.tgt, '<span class="v2av">'+esc(initials(p.name))+'</span>')
-        + '<b>'+esc(fname(p))+'</b><small class="'+(bad?'bad':'')+'">'+(l ? LX(l[0], l[1]) : esc(s.label||""))+'</small><small>'+LX(v.done+(v.tgt ? " of "+v.tgt : "")+" visits", (v.tgt ? v.tgt+" में से " : "")+v.done+" विज़िट")+'</small></button>'; }).join("")
+        + '<b>'+esc(fname(p))+'</b><small class="'+(bad?'bad':'')+'">'+(l ? LX(l[0], l[1]) : esc(s.label||""))+(s.k==="duty" && (s.att==="late" || s.att==="half") ? LX(s.att==="half" ? ", half day" : ", late", s.att==="half" ? ", आधा दिन" : ", देर से") : '')+'</small><small>'+LX(v.done+(v.tgt ? " of "+v.tgt : "")+" visits", (v.tgt ? v.tgt+" में से " : "")+v.done+" विज़िट")+'</small></button>'; }).join("")
     + '</div></section>';
 }
 function v2OwnToday(){
@@ -10417,7 +10417,7 @@ function v2OwnToday(){
   } else card = '<section class="v2card calm v2zero">'+v2Ring(56, 4, 1, 1, V2I.check)+'<div><h2 class="v2h2">'+LX("Inbox zero","इनबॉक्स ख़ाली")+'</h2><p class="v2sub">'+LX("Everyone has their answer.","सबको जवाब मिल गया।")+'</p></div></section>';
   const pill = '<button type="button" class="v2pill" data-go="review">'+V2I.star+'<span>'+(dobj(TODAY).getDay()===1 ? LX("Week review ready","हफ़्ते की समीक्षा तैयार") : LX("Last week","पिछला हफ़्ता"))+'</span></button>';
   const field = adminLive().replace(/^<section class="view">/, '').replace(/<\/section>\s*$/, '');
-  const more = [survLine(u), digPanel(), field, chalLine(u), voiceOwnerCard(u), teamLineAdmin(u)].filter(Boolean).join("");
+  const more = [mvCard(u), survLine(u), digPanel(), field, chalLine(u), voiceOwnerCard(u), teamLineAdmin(u)].filter(Boolean).join("");
   return '<section class="view v2t v2own'+(S.prevCur !== S.as+"|live" ? ' v2anim' : '')+'"><div class="repwrap">'
     + '<div class="head v2hd"><div class="v2top"><span class="v2date">'+fdate(TODAY)+'</span>'+pill+'</div><h1 class="v2h1" data-nolk>'+hour+(fn ? ', '+fn : '')+'</h1><p class="v2lead">'+lead+'</p></div>'
     + myAtt + meetCard(u) + card + todayTiles(u) + v2TeamRings()
@@ -10432,7 +10432,7 @@ function v2Inbox(){
   if(!N.n) return '<section class="view v2t v2inb"><div class="repwrap">'+head+'<div class="v2zerobig">'+v2Ring(120, 6, 1, 1, V2I.check)+'<h2>'+LX("Inbox zero.","इनबॉक्स ख़ाली।")+'</h2><p class="v2sub">'+LX("Everyone has their answer. New requests land here as they come.","सबको जवाब मिल गया। नए अनुरोध आते ही यहाँ दिखेंगे।")+'</p></div>'+ocCard(u)+mvCard(u)+'</div></section>';
   const segs = N.Q.length > 1 ? '<div class="v2seg" style="grid-template-columns:repeat('+Math.min(N.Q.length, 12)+',1fr)">'+N.Q.slice(0, 12).map((_, k)=>'<i'+(k===0?' class="on"':'')+'></i>').join("")+'</div>' : '';
   const rest = N.Q.slice(1).map(q=>'<div class="v2qrow">'+(q.img ? '<img src="'+esc(q.img)+'" alt="" class="v2qthumb">' : '')+'<span class="v2grow"><b>'+q.t+'</b>'+(q.s ? '<small>'+q.s+'</small>' : '')+'</span><span class="v2qbtns"><button type="button" class="btn sm primary" '+q.ok+'>'+esc(q.okL)+'</button><button type="button" class="btn sm" '+q.no+'>'+esc(q.noL)+'</button></span></div>').join("");
-  S.v2nq = true; let rest2 = ""; try{ rest2 = needsPanel(u); } finally { S.v2nq = false; }
+  S.v2nq = true; let rest2 = ""; try{ rest2 = ocCard(u) + needsPanel0(u); } finally { S.v2nq = false; }
   return '<section class="view v2t v2inb"><div class="repwrap">'+head + segs
     + (N.Q.length ? v2Decide(N.Q[0], 1, N.Q.length, true) : '')
     + (rest ? '<div class="v2cap v2sec">'+LX("Also to decide","और फ़ैसले")+' · '+(N.Q.length-1)+'</div><div class="v2qlist">'+rest+'</div>' : '')
