@@ -2147,13 +2147,18 @@ html.v2 .v2accr small{color:var(--muted);font-size:13px}
 html.v2 .v2link.dark{color:var(--gold-ink);padding:0}
 html.v2.v2acc .repwrap{max-width:760px;margin-inline:auto}
 @media (min-width:900px){html.v2.v2acc .tabbar.on{max-width:560px;margin-inline:auto;left:0;right:0;border-radius:18px 18px 0 0}}
+html.v2 .v2pills{display:flex;gap:8px;flex-wrap:nowrap;flex:none}
+html.v2 .v2own .v2top{flex-wrap:wrap;row-gap:8px}
+html.v2 .v2own .v2date{white-space:nowrap}
+html.v2 .v2pill.v2demo{background:var(--surface-2);color:var(--ink)}
+html.v2 .v2ssearch{margin:4px 0 6px;min-height:48px}
+html.v2 .v2plus #v2qsr .v2list{margin:0}
 html.v2 .v2mk.ic{background:var(--gold-soft);color:var(--gold-ink)}
 html.v2 .v2mk.ic svg{width:18px;height:18px}
 html.v2 .v2mk{width:36px;height:36px;border-radius:50%;background:var(--surface-2);color:var(--ink);display:flex;align-items:center;justify-content:center;font:600 13px var(--f-body);flex:none}
 html.v2 .v2kind{font-size:12px;color:var(--muted);flex:none}
 html.v2 .v2row .v2grow{flex:1;min-width:0;display:grid;gap:2px}
 html.v2 .v2row .v2grow small{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html.v2 .v2row > svg:first-child{width:20px;height:20px;color:var(--ink);flex:none}
 html.v2 .v2mehd{display:flex;align-items:center;gap:14px;margin:6px 0 4px}
 html.v2 .v2mehd .v2h1{margin:0}
 html.v2 .v2av.big{width:64px;height:64px;font-size:20px}
@@ -10358,7 +10363,7 @@ function v2Go(k){
 document.addEventListener("click", ev=>{
   if(!V2) return;
   const t = ev.target.closest("[data-v2go],[data-v2tab],[data-v2ring],[data-v2open],[data-v2x],[data-v2more]"); if(!t) return;
-  if(t.hasAttribute("data-v2x")){ if(t.classList.contains("v2bg") && ev.target!==t) return; S.v2s = null; S.v2cele = null; render(); return; }
+  if(t.hasAttribute("data-v2x")){ if(t.classList.contains("v2bg") && ev.target!==t) return; S.v2s = null; S.v2cele = null; S.v2qs = ""; render(); return; }
   if(t.hasAttribute("data-v2more")){ S.v2more = !t.parentElement.open; return; }
   if(t.dataset.v2go){ v2Go(t.dataset.v2go); return; }
   if(t.dataset.v2tab){ S.v2s = null; S.tab[tabKey()] = t.dataset.v2tab; render(); window.scrollTo(0,0); return; }
@@ -10381,12 +10386,12 @@ Object.assign(V2I, {
   eye: SV('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
   star: SV('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z"/>')
 });
-const V2A_TOP = ["live","inbox","explore","me","mepay"], V2A_ME = ["me","mepay","settings","log","myv"];
+const V2A_TOP = ["live","inbox","explore","me","mepay"], V2A_ME = ["me","mepay","settings","log","myv","explore"];
 const v2Wx = u => waitingItems(u).filter(x=>!/order(s)? waiting for approval|leave request|ledger adjustment|selfie check|new phone sign-in/.test(x.t));
-function v2Need(u){ const Q = quickList(u), W = v2Wx(u), R = rptPending(u.id), D = myDue(u); return {Q, W, R, D, n: Q.length + W.length + R.length + D.length}; }
+function v2Need(u){ const Q = quickList(u), W = v2Wx(u), R = rptPending(u.id), D = myDue(u); return {Q, W, R, D, n: Q.length + W.length + R.length + D.length, inb: Q.length + W.length + R.length}; }
 function v2AdmTabs(cur){
-  const n = v2Need(me()).n, on = k => k==="live" ? cur==="live" : k==="inbox" ? cur==="inbox" : k==="me" ? V2A_ME.includes(cur) : k==="explore" ? !["live","inbox"].includes(cur) && !V2A_ME.includes(cur) : false;
-  return [["live", LX("Today","आज"), "", "v2today", on("live")], ["inbox", LX("Inbox","इनबॉक्स"), n||"", "v2inbox", on("inbox")], ["plus", LX("Add","जोड़ें"), "", "v2plus", false], ["explore", LX("Explore","खोजें"), "", "v2search", on("explore")], ["me", LX("Me","मैं"), "", "v2me", on("me")]];
+  const N = v2Need(me());
+  return [["live", LX("Today","आज"), "", "v2today", cur==="live"], ["inbox", LX("Inbox","इनबॉक्स"), N.inb||"", "v2inbox", cur==="inbox"], ["plus", LX("Add","जोड़ें"), "", "v2plus", false], ["tasks", LX("Tasks","काम"), N.D.length||"", "v2tasks", cur==="tasks"], ["me", LX("Me","मैं"), "", "v2me", V2A_ME.includes(cur)]];
 }
 const V2QK = {o:["an order","एक ऑर्डर"], d:["a new phone","नया फ़ोन"], l:["a leave request","छुट्टी"], j:["a ledger change","लेजर बदलाव"], c:["cash","कैश"], v:["an advance","एडवांस"], s:["a selfie","सेल्फ़ी"]};
 function v2Decide(q, n, total, big){
@@ -10421,7 +10426,8 @@ function v2OwnToday(){
     const t = N.R.length ? LX(N.R.length+" report"+(N.R.length===1?"":"s")+" to read", N.R.length+" रिपोर्ट पढ़नी हैं") : N.D.length ? LX(N.D.length+" task"+(N.D.length===1?"":"s")+" due or late", N.D.length+" काम बाकी या देर से") : esc(N.W[0].n+" "+N.W[0].t);
     card = '<section class="v2card"><div class="v2meta"><span class="v2cap">'+LX("Needs you · ","आपके लिए · ")+N.n+'</span></div><h2 class="v2h2">'+t+'</h2><button type="button" class="v2btn" data-v2tab="inbox">'+V2I.inbox+'<span>'+LX("Open the Inbox","इनबॉक्स खोलें")+'</span></button></section>';
   } else card = '<section class="v2card calm v2zero">'+v2Ring(56, 4, 1, 1, V2I.check)+'<div><h2 class="v2h2">'+LX("Inbox zero","इनबॉक्स ख़ाली")+'</h2><p class="v2sub">'+LX("Everyone has their answer.","सबको जवाब मिल गया।")+'</p></div></section>';
-  const pill = '<button type="button" class="v2pill" data-go="review">'+V2I.star+'<span>'+(dobj(TODAY).getDay()===1 ? LX("Week review ready","हफ़्ते की समीक्षा तैयार") : LX("Last week","पिछला हफ़्ता"))+'</span></button>';
+  const pill = '<span class="v2pills">'+(window.BNY_PEEK && !S.peekOn ? '<button type="button" class="v2pill v2demo" data-peekpick>'+V2I.eye+'<span>'+LX("Enter demo","डेमो खोलें")+'</span></button>' : '')
+    + '<button type="button" class="v2pill" data-go="review">'+V2I.star+'<span>'+(dobj(TODAY).getDay()===1 ? LX("Week review ready","हफ़्ते की समीक्षा तैयार") : LX("Last week","पिछला हफ़्ता"))+'</span></button></span>';
   const field = adminLive().replace(/^<section class="view">/, '').replace(/<\/section>\s*$/, '');
   const more = [mvCard(u), survLine(u), digPanel(), field, chalLine(u), voiceOwnerCard(u), teamLineAdmin(u)].filter(Boolean).join("");
   return '<section class="view v2t v2own'+(S.prevCur !== S.as+"|live" ? ' v2anim' : '')+'"><div class="repwrap">'
@@ -10447,7 +10453,7 @@ function v2Inbox(){
 /* Explore: one search for dealers, people, one-time visits and every screen; with no search, every screen in its place */
 function v2Explore(){
   const q = S.v2q || "";
-  return '<section class="view v2t v2exp"><div class="repwrap"><div class="head v2hd"><div class="v2top"><span class="v2date">'+fdate(TODAY)+'</span></div><h1 class="v2h1">'+LX("Explore","खोजें")+'</h1></div>'
+  return '<section class="view v2t v2exp"><div class="repwrap"><div class="head v2hd"><div class="v2top"><span class="v2date">'+fdate(TODAY)+'</span></div><h1 class="v2h1">'+LX("All screens","सभी स्क्रीन")+'</h1></div>'
     + '<label class="v2search">'+V2I.search+'<input id="v2q" type="search" autocomplete="off" enterkeyhint="search" placeholder="'+LX("Dealer, person, phone or screen","डीलर, व्यक्ति, फ़ोन या स्क्रीन")+'" value="'+esc(q)+'" aria-label="'+LX("Search everything","सब कुछ खोजें")+'"></label>'
     + '<div id="v2xres">'+v2ExploreBody(q)+'</div></div></section>';
 }
@@ -10479,7 +10485,8 @@ function v2AdmMe(){
     + '<div class="v2list">'
     + (myCanSee(u) ? row('data-go="myv"', V2I.pin, LX("My visits","मेरी विज़िट"), LX("Check in at dealers yourself","ख़ुद डीलर पर चेक-इन करें")) : '')
     + (isOwner(u) ? '' : row('data-v2tab="mepay"', V2I.wallet, LX("My pay and leave","मेरी तनख़्वाह और छुट्टी"), LX("Salary slips, advance, your own leave","सैलरी स्लिप, एडवांस, अपनी छुट्टी")))
-    + (window.BNY_PEEK ? row('data-peekme', V2I.eye, isOwner(u) ? LX("See the app as anyone","किसी की भी नज़र से ऐप देखें") : LX("See the app as a rep","रिप की नज़र से ऐप देखें"), LX("A demo of their screens. Nothing is saved","उनकी स्क्रीन का डेमो। कुछ सेव नहीं होता")) : '')
+    + row('data-v2tab="explore"', V2I.search, LX("All screens","सभी स्क्रीन"), LX("Every screen of the app, in one list","ऐप की हर स्क्रीन, एक लिस्ट में"))
+    + (window.BNY_PEEK ? row('data-peekpick', V2I.eye, LX("Enter demo","डेमो खोलें"), isOwner(u) ? LX("See the app as anyone. Nothing is saved","किसी की भी नज़र से ऐप देखें। कुछ सेव नहीं होता") : LX("See the app as a rep. Nothing is saved","रिप की नज़र से ऐप देखें। कुछ सेव नहीं होता")) : '')
     + row('data-go="settings"', V2I.gear, LX("Settings","सेटिंग"), LX("People, rules, rates and notifications","लोग, नियम, रेट और नोटिफ़िकेशन"))
     + row('data-go="log"', V2I.clock, LX("Today's log","आज का लॉग"), LX("Everything that happened today, minute by minute","आज जो कुछ हुआ, मिनट-दर-मिनट"))
     + '</div><div class="v2list">'
@@ -10493,18 +10500,21 @@ function v2AdmMe(){
     + row('data-signout', V2I.out, LX("Sign out","साइन आउट"), "")
     + '</div><p class="v2note">'+LX("Buniyaad 2.0. Everything here is real and shared with today's app.","बुनियाद 2.0। यहाँ सब कुछ असली है और आज के ऐप के साथ साझा है।")+'</p></div></section>';
 }
-function v2AdmSheet(){
-  const u = me(), sh = S.v2s; if(!sh || sh.t!=="plus") return "";
+function v2QuickRows(u){
   const N = v2Need(u), row = (k, ico, t, sub) => '<button type="button" class="v2row" data-v2ago="'+k+'">'+ico+'<span class="v2grow"><b>'+t+'</b><small>'+sub+'</small></span>'+V2I.chev+'</button>';
-  return '<div class="sheetbg v2bg" data-v2x><div class="sheet v2sh v2plus" role="dialog" aria-modal="true" aria-label="'+LX("Quick actions","जल्दी के काम")+'"><div class="v2grab"></div><div class="v2shd"><h3 class="v2sh2">'+LX("Quick actions","जल्दी के काम")+'</h3><button type="button" class="v2x" data-v2x aria-label="'+LX("Close","बंद करें")+'">'+V2I.x+'</button></div>'
-    + row("inbox", V2I.inbox, LX("Review requests","अनुरोध देखें"), N.n ? LX(N.n+" waiting", N.n+" बाकी") : LX("Nothing waiting","कुछ बाकी नहीं"))
+  return row("inbox", V2I.inbox, LX("Review requests","अनुरोध देखें"), N.inb ? LX(N.inb+" waiting", N.inb+" बाकी") : LX("Nothing waiting","कुछ बाकी नहीं"))
     + (myCanSee(u) ? row("myv", V2I.pin, LX("Check in at a dealer","डीलर पर चेक-इन"), LX("Your own visit, on My visits","आपकी अपनी विज़िट")) : '')
     + row("task", V2I.task, LX("New task","नया काम"), LX("For anyone in the team, once or repeating","टीम में किसी के लिए, एक बार या बार-बार"))
     + row("leave", V2I.cal, LX("Enter leave for someone","किसी की छुट्टी दर्ज करें"), LX("Approved straight away, past days too","तुरंत मंज़ूर, पिछले दिन भी"))
-    + row("meet", V2I.team, LX("Call an office meeting","ऑफ़िस मीटिंग बुलाएँ"), LX("No warnings pop up during it","उस दौरान कोई चेतावनी नहीं"))
-    + row("find", V2I.search, LX("Find anything","कुछ भी खोजें"), LX("Dealers, people, phone numbers, screens","डीलर, लोग, फ़ोन नंबर, स्क्रीन"))
-    + (window.BNY_PEEK ? '<button type="button" class="v2row" data-peekme>'+V2I.eye+'<span class="v2grow"><b>'+(isOwner(u) ? LX("See the app as anyone","किसी की भी नज़र से ऐप देखें") : LX("See the app as a rep","रिप की नज़र से ऐप देखें"))+'</b><small>'+LX("A demo of their screens. Nothing is saved","उनकी स्क्रीन का डेमो। कुछ सेव नहीं होता")+'</small></span>'+V2I.chev+'</button>' : '')
-    + '</div></div>';
+    + row("meet", V2I.team, LX("Call an office meeting","ऑफ़िस मीटिंग बुलाएँ"), LX("No warnings pop up during it","उस दौरान कोई चेतावनी नहीं"));
+}
+function v2AdmSheet(){
+  const u = me(), sh = S.v2s; if(!sh || sh.t!=="plus") return "";
+  const q = S.v2qs || "";
+  return '<div class="sheetbg v2bg" data-v2x><div class="sheet v2sh v2plus" role="dialog" aria-modal="true" aria-label="'+LX("Quick actions","जल्दी के काम")+'"><div class="v2grab"></div>'
+    + '<label class="v2search v2ssearch">'+V2I.search+'<input id="v2qs" type="search" autocomplete="off" enterkeyhint="search" placeholder="'+LX("Search anything","कुछ भी खोजें")+'" value="'+esc(q)+'" aria-label="'+LX("Search everything","सब कुछ खोजें")+'"></label>'
+    + '<div class="v2shd"><h3 class="v2sh2">'+(q ? LX("Results","नतीजे") : LX("Quick actions","जल्दी के काम"))+'</h3><button type="button" class="v2x" data-v2x aria-label="'+LX("Close","बंद करें")+'">'+V2I.x+'</button></div>'
+    + '<div id="v2qsr">'+(q.trim() ? v2ExploreBody(q) : v2QuickRows(u))+'</div></div></div>';
 }
 function v2AGo(k){
   S.v2s = null; S.dpg = S.ppg = null;
@@ -10514,7 +10524,6 @@ function v2AGo(k){
   if(k==="task") return go("tasks", "[data-tknew]");
   if(k==="leave"){ go("leave", "[data-lvaopen]"); const f = document.querySelector("#main select, #main input"); if(f) f.scrollIntoView({block:"center"}); return; }
   if(k==="meet"){ go("live", "[data-mtnew]"); const f = document.querySelector("#main .mtp"); if(f) f.scrollIntoView({block:"start"}); return; }
-  if(k==="find"){ go("explore"); const f = $("v2q"); if(f) f.focus(); return; }
 }
 document.addEventListener("click", ev=>{
   if(!V2) return;
@@ -10522,9 +10531,15 @@ document.addEventListener("click", ev=>{
   v2AGo(t.dataset.v2ago);
 });
 document.addEventListener("input", ev=>{
-  if(!V2 || !ev.target || ev.target.id!=="v2q") return;
-  S.v2q = ev.target.value; const r = $("v2xres"); if(r){ r.innerHTML = v2ExploreBody(S.v2q); if(S.lang==="hi") translate(); }
+  if(!V2 || !ev.target) return;
+  if(ev.target.id==="v2q"){ S.v2q = ev.target.value; const r = $("v2xres"); if(r){ r.innerHTML = v2ExploreBody(S.v2q); if(S.lang==="hi") translate(); } return; }
+  if(ev.target.id==="v2qs"){ S.v2qs = ev.target.value; const r = $("v2qsr"), h = document.querySelector(".v2plus .v2sh2"); if(r){ r.innerHTML = S.v2qs.trim() ? v2ExploreBody(S.v2qs) : v2QuickRows(me()); if(h) h.textContent = S.v2qs.trim() ? LX("Results","नतीजे") : LX("Quick actions","जल्दी के काम"); if(S.lang==="hi") translate(); } }
 });
+/* a result picked in the + sheet closes the sheet first, then opens as usual */
+document.addEventListener("click", ev=>{
+  if(!V2) return;
+  const t = ev.target.closest && ev.target.closest(".v2plus #v2qsr [data-go], .v2plus #v2qsr [data-dpg], .v2plus #v2qsr [data-ppg]"); if(t){ S.v2s = null; S.v2qs = ""; }
+}, true);
 const V2AV = {live:()=>v2OwnToday(), inbox:()=>v2Inbox(), explore:()=>v2Explore(), me:()=>v2AdmMe(), mepay:()=>v2Sub(meView(), LX("My pay and leave","मेरी तनख़्वाह और छुट्टी"))};
 /* ===== Buniyaad 2.0 for Accounts: Today · Tasks · ＋ · Money · Me (junior staff: no Money) ===== */
 Object.assign(NAVI, { v2money: SV('<rect x="3" y="6" width="18" height="13" rx="2"/><circle cx="12" cy="12.5" r="2.5"/><path d="M3 10h2M19 15h2"/>') });
@@ -10907,6 +10922,7 @@ const tabKey = () => isAdmin() ? "admin" : isAcc() ? "acc" : "rep";
 const cur0 = k => k==="admin" ? "live" : "day";
 function renderNow(){ try{ syncAutoTasks(); survSync(); }catch(_){} renderNow0(); postRender(); }
 function renderNow0(){
+  const v2f = V2 && document.activeElement && /^v2qs?$/.test(document.activeElement.id) ? [document.activeElement.id, document.activeElement.selectionStart] : null;   // keep typing in a 2.0 search box through a redraw
   applyLook(); renderGate(); userMenu(); renderHelp(); connChip(); if(S.login){ renderPv(); translate(); return; }
   const admin = isAdmin(), key = tabKey(); let cur = S.tab[key] || (key==="acc" ? "home" : cur0(key));
   if(admin && !navValid(cur) && !(V2 && V2AV[cur])){ cur = "live"; S.tab.admin = "live"; }
@@ -10938,6 +10954,7 @@ function renderNow0(){
   $("main").innerHTML = ((sub || top) ? html.replace('<section class="view">', '<section class="view">'+sub+top) : html) + (S.kd ? kudosSheet() : "") + (S.rview ? rviewSheet() : "") + (S.surv && SURV.find(z=>z.id===S.surv.id) ? survForm(SURV.find(z=>z.id===S.surv.id), S.surv.mode) : "");
   if(S.dpg) $("main").insertAdjacentHTML("beforeend", dpgSheet()); else if(S.ppg) $("main").insertAdjacentHTML("beforeend", ppgSheet());
   if(V2 && (S.v2s || S.v2cele)) $("main").insertAdjacentHTML("beforeend", admin ? v2AdmSheet() : isAcc() ? v2AccSheet() : v2Sheet());
+  if(v2f){ const f = $(v2f[0]); if(f){ f.focus({preventScroll:true}); try{ f.setSelectionRange(v2f[1], v2f[1]); }catch(_){} } }
   if(["day","live","home"].includes(cur)){ const nc = notifCard(), v = nc && $("main").querySelector("section.view"); if(v){ const hd = v.querySelector(":scope > .repwrap > .v2team") || v.querySelector(":scope > .head, :scope > .repwrap > .v2hd"); if(hd) hd.insertAdjacentHTML("afterend", nc); else v.insertAdjacentHTML("afterbegin", nc); } }
   collapsify($("main"), cur); if(admin && cur==="settings") setSections();
   const sn = document.querySelector(".subnav"), sa = sn && sn.querySelector('[aria-selected="true"]');
@@ -12741,7 +12758,7 @@ function peekStart(uid){
     const F = window.FBX;
     if(F){ const no = () => Promise.resolve(); F.set = no; F.del = no; F.addToken = no; F.upload = () => Promise.reject(new Error("preview: not saved")); }
   }
-  PEEK = uid;
+  PEEK = uid; S.peekOn = true; S.pkPick = false;
   try{ closeCamera(); }catch(_){}
   Object.assign(S, {as:uid, once:null, pay:null, upl:null, opay:null, rled:null, ci:false, cvSel:null, umenu:false, kf:{}, no:null, lastOrder:null, oAsk:null, tgtEdit:false,
     auditFor:null, zoom:null, confirm:null, visit:null, lv:null, lvAsk:null, upiAsk:null, tk:null, tkDone:null, tkRe:null, tkIn:null, oa:null, enroll:null, oaEdit:null, kd:null,
@@ -12755,19 +12772,21 @@ function peekEnd(){
   const b = $("pkbar"); if(b) b.innerHTML = '<span class="pkmsg">'+LX("Going back…","वापस जा रहे हैं…")+'</span>';
   location.reload();
 }
-function peekCard(){
+function peekPicker(){
   const R = peekReps(); if(!R.length) return "";
   const own = !!ACC && ACC.role==="admin";
-  return '<div class="pkcard" id="pkcard" data-noh data-nolk><div class="pkt"><b>'+(own ? LX("See the app as anyone","किसी की भी नज़र से ऐप देखें") : LX("See the app as a rep","रिप की नज़र से ऐप देखें"))+'</b><span>'
-    + LX("Their exact screens, with today's real data. A demo: nothing you tap there is saved.","उनकी असली स्क्रीनें, आज के असली डेटा के साथ। डेमो: वहाँ कुछ भी टैप करने से सेव नहीं होगा।")+'</span></div>'
-    + PEEK_G.map(([r, en, hi])=>{ const L = R.filter(p=>p.role===r); return L.length ? '<div class="pkgrp"><span class="pkgl">'+LX(en, hi)+'</span><div class="pkreps">'+L.map(p=>'<button class="btn sm" type="button" data-peek="'+esc(p.id)+'">'+esc(p.name)+(p.role==="accounts" ? '<small>'+esc(LEVEL[p.level||"junior"]||"")+'</small>' : '')+'</button>').join("")+'</div></div>' : ''; }).join("") + '</div>';
+  return '<div class="sheetbg v2bg" data-pkx><div class="sheet v2sh pkpick" role="dialog" aria-modal="true" aria-label="'+LX("Enter demo","डेमो खोलें")+'" data-noh data-nolk><div class="v2grab"></div>'
+    + '<div class="v2shd"><h3 class="v2sh2">'+LX("Enter demo","डेमो खोलें")+'</h3><button type="button" class="v2x" data-pkx aria-label="'+LX("Close","बंद करें")+'">'+V2I.x+'</button></div>'
+    + '<p class="v2sub">'+(own ? LX("See the app exactly as each person sees it, with today's real data. Nothing you tap there is saved.","हर व्यक्ति को ऐप जैसा दिखता है, ठीक वैसा देखें, आज के असली डेटा के साथ। वहाँ कुछ भी टैप करने से सेव नहीं होगा।") : LX("See the app exactly as each rep sees it. Nothing you tap there is saved.","हर रिप को ऐप जैसा दिखता है, ठीक वैसा देखें। वहाँ कुछ सेव नहीं होगा।"))+'</p>'
+    + PEEK_G.map(([r, en, hi])=>{ const L = R.filter(p=>p.role===r); return L.length ? '<div class="v2cap pkgcap">'+LX(en, hi)+'</div><div class="v2list">'+L.map(p=>'<button type="button" class="v2row" data-peek="'+esc(p.id)+'"><span class="v2mk">'+esc(initials(p.name))+'</span><span class="v2grow"><b>'+esc(p.name)+'</b><small>'+esc(roleName(p))+'</small></span>'+V2I.chev+'</button>').join("")+'</div>' : ''; }).join("")
+    + '</div></div>';
 }
 function peekBar(){
   const R = peekReps();
   return '<span class="pkdot" aria-hidden="true"></span><span class="pkmsg">'
     + '<select data-peeksel aria-label="'+LX("Preview as","प्रीव्यू किसके रूप में")+'">'+PEEK_G.map(([g, en, hi])=>{ const L = R.filter(r=>r.role===g); return L.length ? '<optgroup label="'+esc(LX(en, hi))+'">'+L.map(r=>'<option value="'+esc(r.id)+'"'+(r.id===PEEK?" selected":"")+'>'+esc(r.name)+(r.role==="accounts" ? ' · '+esc(LEVEL[r.level||"junior"]||"") : '')+'</option>').join("")+'</optgroup>' : ''; }).join("")+'</select>'
-    + '<small>'+LX("Preview · nothing is saved","प्रीव्यू · कुछ सेव नहीं होगा")+'</small></span>'
-    + '<button class="btn sm pkback" type="button" data-peekend>'+LX("Exit preview","प्रीव्यू बंद करें")+'</button>';
+    + '<small>'+LX("Demo · nothing is saved","डेमो · कुछ सेव नहीं होगा")+'</small></span>'
+    + '<button class="btn sm pkback" type="button" data-peekend>'+LX("Exit demo","डेमो बंद करें")+'</button>';
 }
 function peekUI(){
   if(!window.BNY_V2) return;
@@ -12778,12 +12797,7 @@ function peekUI(){
     b.innerHTML = peekBar(); b.hidden = false; document.documentElement.style.setProperty("--pkh", b.offsetHeight+"px"); return;
   }
   if(b) b.hidden = true;
-  if(!peekOk() || (S.tab.admin || cur0("admin"))!=="live") return;
-  const v = $("main").querySelector("section.view"); if(!v || v.querySelector(".pkcard")) return;
-  const c = peekCard(); if(!c) return;
-  const hd = v.querySelector(".v2team") || v.querySelector(".hello, .v2hd");
-  if(S.pkJump){ S.pkJump = false; setTimeout(()=>{ const c = $("pkcard"); if(c) c.scrollIntoView({block:"center"}); }, 0); }
-  if(hd) hd.insertAdjacentHTML("afterend", c); else v.insertAdjacentHTML("afterbegin", c);
+  if(S.pkPick && peekOk()){ const m = $("main"); if(m && !m.querySelector(".pkpick")) m.insertAdjacentHTML("beforeend", peekPicker()); }
 }
 const renderNow_pk = renderNow;
 renderNow = function(){ renderNow_pk(); try{ peekUI(); }catch(e){ console.warn("[live] preview", e); } };
@@ -12794,11 +12808,13 @@ document.addEventListener("click", e=>{
   if(PEEK && t.hasAttribute("data-signout")){ e.preventDefault(); e.stopPropagation(); toast(LX("This is a preview. Tap Back to Owner at the top to leave it.","यह प्रीव्यू है। बाहर निकलने के लिए ऊपर 'मालिक पर वापस' दबाएँ।")); }
 }, true);
 document.addEventListener("click", e=>{
-  const t = e.target.closest && e.target.closest("[data-peekme]"); if(!t) return;
+  const t = e.target.closest && e.target.closest("[data-peekpick],[data-pkx]"); if(!t) return;
+  if(t.hasAttribute("data-pkx")){ if(t.classList.contains("v2bg") && e.target!==t) return; e.preventDefault(); e.stopPropagation(); S.pkPick = false; render(); return; }
   e.preventDefault(); e.stopPropagation();
-  if(PEEK){ toast(LX("Use the list at the top to switch person, or Exit preview.","व्यक्ति बदलने के लिए ऊपर की लिस्ट चुनें, या प्रीव्यू बंद करें।")); return; }
-  S.pkJump = true; S.v2s = null; S.tab.admin = "live"; render();
+  if(PEEK){ toast(LX("Use the list at the top to switch person, or Exit demo.","व्यक्ति बदलने के लिए ऊपर की लिस्ट चुनें, या डेमो बंद करें।")); return; }
+  S.v2s = null; S.pkPick = true; render();
 }, true);
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && S.pkPick){ S.pkPick = false; render(); } });
 window.BNY_PEEK = true;
 document.addEventListener("change", e=>{
   const t = e.target; if(!PEEK || !t.matches || !t.matches("[data-peeksel]")) return;
@@ -12815,6 +12831,8 @@ document.addEventListener("change", e=>{
 .pkcard .pkgrp{display:grid;gap:6px;flex:1 1 100%}
 .pkcard .pkgl{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .pkcard .pkreps .btn small{margin-left:6px;color:var(--muted);font-weight:500}
+.pkpick .pkgcap{margin:10px 2px 0}
+.pkpick .v2sub{margin:0 0 2px}
 #pkbar{position:fixed;top:0;left:0;right:0;z-index:85;display:flex;align-items:center;gap:10px;padding:6px 12px;padding-top:max(6px,env(safe-area-inset-top,0px));background:#1F1A16;color:#F4EEE7;font-size:13px;box-shadow:0 1px 0 rgba(0,0,0,.25)}
 #pkbar .pkdot{width:8px;height:8px;border-radius:50%;background:#E0B15A;flex:none}
 #pkbar .pkmsg{display:grid;gap:2px;justify-items:start;flex:1 1 auto;min-width:0}
