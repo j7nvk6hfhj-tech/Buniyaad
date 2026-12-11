@@ -307,7 +307,23 @@ section.view{gap:14px}
 .tli{display:grid;grid-template-columns:70px 12px minmax(0,1fr) auto;gap:10px;align-items:start;padding-block:7px;position:relative}
 .tli .tm{font-variant-numeric:tabular-nums;font-weight:500;text-align:right;font-size:13px;padding-top:1px}
 .tli .dot{width:12px;height:12px;border-radius:50%;margin-top:5px;background:var(--void);box-shadow:0 0 0 3px var(--surface)}
-.tli.in .dot{background:var(--graphite)}.tli.home .dot{background:var(--done)}.tli.visit .dot{background:var(--road)}.tli.leave .dot{background:var(--way)}
+.tli.in .dot{background:var(--graphite)}.tli.home .dot{background:var(--done)}
+.tli.office .dot{background:var(--graphite)}
+.offl{display:flex;align-items:center;gap:8px;margin:0;padding:4px 2px;font-weight:600}
+.offl svg{width:18px;height:18px;flex:none}
+p.offl{font-weight:500;color:var(--muted)}
+.oachoice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mtwrap{display:grid;gap:0;border-radius:16px;overflow:hidden}
+.mtwrap .mtcard{border-radius:16px 16px 0 0}
+.mtatt{background:var(--surface);border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;padding:8px 14px 10px;display:grid;gap:4px}
+.mtday .mtatt{border:0;padding:6px 0 0;background:none}
+.mtday{padding:10px 0;border-top:1px solid var(--line);display:grid;gap:2px}
+.mtday:first-of-type{border-top:0}
+.mtday small{color:var(--muted)}
+.mtsum{font-size:12.5px;color:var(--muted);font-weight:600}
+.mtrow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;padding:3px 0}
+.mtrow > span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mtrow .res{flex:none}.tli.visit .dot{background:var(--road)}.tli.leave .dot{background:var(--way)}
 .tli.newd .dot{background:var(--surface);box-shadow:0 0 0 3px var(--surface),inset 0 0 0 3px var(--road)}
 .tli .what{min-width:0;display:grid;gap:1px}
 .tli .what b{font-weight:600;font-size:13.5px}
@@ -2192,7 +2208,7 @@ body{min-height:100vh;padding-top:env(safe-area-inset-top,0px)}
 .isapp .instbtn,.isapp .ginst{display:none!important}
 .gcard .ginst{justify-self:center;margin-top:-4px}
 @media (max-width:379px){.mbar .instbtn{display:none!important}}   /* small phones: Install app stays in the menu under your photo */
-.desk [data-oatt],.desk [data-tap]{display:none!important}
+.desk [data-oatt],.desk [data-tap],.desk [data-awmkt],.desk [data-offpunch],.desk [data-mthere],.desk .offl,.desk .oachoice{display:none!important}
 .desknote{margin:6px 0 0}
 .rights{margin:18px 0 8px;text-align:center;font-size:11.5px;color:var(--muted);letter-spacing:.01em}
 .gcard .rights{margin:4px 0 0}
@@ -2247,7 +2263,7 @@ main .rights{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 /* ---------- constants ---------- */
 let TODAY = "2026-10-24";               // sample "today": Saturday 24 Oct 2026
 const OFFICE = {lat:30.3165, lng:78.0322};
-const TYPES = {in:"Punched in", visit:"Dealer visit", leave:"Left for home", home:"Reached home", once:"One-time visit"};
+const TYPES = {in:"Punched in", visit:"Dealer visit", leave:"Left for home", home:"Reached home", once:"One-time visit", office:"At the office"};
 /* Attendance from the first dealer check-in: on time until SET.late, late until SET.half, then a half day */
 const ATT = {ok:"On time", late:"Late", half:"Half day", lv:"Half-day leave"};
 function attOf0(m, uid, d){ const l = uid && d ? leaveOn(uid, d) : null; if(l && l.part==="first") return "lv"; const dd = d || TODAY; return m<=rv("late",dd) ? "ok" : m<=rv("half",dd) ? "late" : "half"; }
@@ -2761,7 +2777,7 @@ const label = e => e.type==="visit" && e.isNew ? "New dealer added" : e.type==="
 const vOk = e => !e.hold || ((AUD.find(a=>a.id===e.hold)||{}).status==="ok");
 function day(uid, d, upto){
   const ev = EV.filter(e=>e.uid===uid && e.d===d && e.m<=upto && (!e.queued || uid===S.as)).sort((a,b)=>a.m-b.m);
-  return {ev, inE:ev.find(e=>e.type==="visit"||e.type==="once"), once:ev.filter(e=>e.type==="once"), leave:null, home:ev.find(e=>e.type==="home"), visits:ev.filter(e=>e.type==="visit")};
+  return {ev, inE:ev.find(e=>e.type==="visit"||e.type==="once"||e.type==="office"), once:ev.filter(e=>e.type==="once"), leave:null, home:ev.find(e=>e.type==="home"), visits:ev.filter(e=>e.type==="visit")};
 }
 function nowFor(d){return d===TODAY ? S.now : 1440}
 function visible(e){return e.d!==TODAY || e.m<=S.now}
@@ -2798,6 +2814,7 @@ function locHTML(e, p){
   if(!e.gps) return '<span class="off">Location off</span>';
   let extra = "";
   if(e.type==="in") extra = " · "+(km(OFFICE,e.gps)<.15 ? "at office" : dist(km(OFFICE,e.gps))+" from office");
+  if(e.type==="office") extra = " · "+esc(e.office||"office")+(e.distM!=null ? ", "+e.distM+" m away" : "");
   if(e.type==="visit" && e.distM!=null) extra = (e.isNew||e.pinnedNew) ? " · pin saved here" : ' · <span class="in100">'+e.distM+' m from dealer pin</span>'+(e.repinned?" · pin updated":"");
   if(e.type==="home" && p && p.home){ const k=km(p.home,e.gps); extra = " · "+(k<=.5 ? "at saved home" : '<span class="off">'+dist(k)+" from saved home</span>"); }
   return '<a href="'+mapUrl(e.gps)+'" target="_blank" rel="noopener">Map</a> <span>±'+e.gps.acc+" m"+extra+"</span>";
@@ -3173,7 +3190,7 @@ function repDay(){
     + '<button class="bigbtn ghost" type="button" data-payopen>'+NAVI.rates+'<span>Payment</span></button>'
     + (i.home ? '' : '<button class="bigbtn ghost" type="button" data-cistart>'+ICON.pin+'<span>'+(i.inE?'Check in':'First check-in')+'</span></button>')+'</div>';
   return '<section class="view"><div class="repwrap">'
-    + consentCard(p) + selfieCard(p) + repHead(p, s) + greetCard() + meetCard(p) + voiceLine(p)
+    + consentCard(p) + selfieCard(p) + repHead(p, s) + greetCard() + meetCard(p) + (busy || i.home ? '' : offPunchLine(p)) + voiceLine(p)
     + remind
     + newOrderBlock(p)
     + (S.paid && !S.pay ? paidCard() : '')
@@ -3657,7 +3674,7 @@ function oaDay(p, d){
   if(p.since && d < p.since) return {k:"off", label:"Before joining"};
   const aw = awayOf(p.id, d)[0];
   if(a) return {k: a.status==="review" ? "review" : oaAtt(aw && aw.m < a.m ? aw.m : a.m, d), a, aw, out, early: out && out.m < SET.oEnd, noOut: needsOut(p) && !out && (d < TODAY || S.now > SET.oEnd + 60)};
-  if(aw) return {k:"out", aw};
+  if(aw){ const att = oaAtt(aw.m, d); return {k:"out", aw, att, label:(aw.why===MKT ? LX("In the market","मार्केट में") : OAK.out)+(att!=="ok" ? " · "+OAK[att].toLowerCase() : "")}; }
   if(dobj(d).getDay()===SET.off) return {k:"off", label:"Weekly off"};
   if(hol) return {k:"off", label:hol.name};
   if(lv && lv.part==="full") return {k:"leave"};
@@ -3702,7 +3719,9 @@ function officeAttCard0(p){
   else if(O && O.stage==="ready") flow = '<p class="sub" style="margin:0">'+(outNow?'Checking out at ':'At ')+esc(O.n.o.name)+', '+O.n.m+' m away. Look straight at the camera.'+(O.tries?' '+(3-O.tries)+' tr'+(3-O.tries===1?'y':'ies')+' left.':'')+'</p><div class="actions">'+camButton("face", p.id, "Scan your face")+'<button class="btn" type="button" data-oacancel>Cancel</button></div>'
     + '<div class="actions pvonly"><span class="hint">Preview only:</span><button class="btn sm" type="button" data-facesample="me">Sample: your face</button><button class="btn sm" type="button" data-facesample="other">Sample: someone else</button></div>';
   if(!x.a) return head + (flow || ((x.rej ? '<div class="flag">'+ICON.warn+'<span>Your earlier scan today wasn\'t accepted by the Admin. Scan again.</span></div>' : '')
-    + '<button class="bigbtn in" type="button" data-oatt="in">'+ICON.pin+'Mark attendance</button><p class="hint" style="margin:0">At the office: the app checks you\'re within '+(o0?o0.r:150)+' m of '+esc(o0?o0.name:"the office")+', then scans your face. On time until '+fmt(SET.oLate)+'.</p>')) + '</div>';
+    + (p.role==="supervisor" && x.k!=="out" ? '<div class="oachoice"><button class="bigbtn in" type="button" data-oatt="in">'+ICON.pin+'<span>'+LX("At the office","ऑफ़िस में")+'</span></button><button class="bigbtn ghost" type="button" data-awmkt>'+ICON.visit+'<span>'+LX("In the market","मार्केट में")+'</span></button></div>'
+        + '<p class="hint" style="margin:0">'+LX("At the office: the app checks you're within "+(o0?o0.r:150)+" m of "+(o0?o0.name:"the office")+", then scans your face. In the market: your location is saved and it counts as present. On time until "+fmt(SET.oLate)+".","ऑफ़िस में: ऐप देखता है कि आप "+(o0?o0.name:"ऑफ़िस")+" से "+(o0?o0.r:150)+" मी के अंदर हैं, फिर चेहरा स्कैन करता है। मार्केट में: आपकी लोकेशन सेव होती है और हाज़िरी लगती है। "+fmt(SET.oLate)+" तक समय पर।")+'</p>'
+      : x.k==="out" && awayOf(p.id, TODAY).some(a=>a.back==null) ? '' : '<button class="bigbtn in" type="button" data-oatt="in">'+ICON.pin+(x.k==="out" ? LX("At the office now? Mark attendance","अब ऑफ़िस में हैं? हाज़िरी लगाएँ") : 'Mark attendance')+'</button><p class="hint" style="margin:0">At the office: the app checks you\'re within '+(o0?o0.r:150)+' m of '+esc(o0?o0.name:"the office")+', then scans your face. On time until '+fmt(SET.oLate)+'.</p>'))) + '</div>';
   let body = oaLine(x.a, "In");
   if(x.out) body += oaLine(x.out, "Out") + '<p class="hint" style="margin:0">'+dur(x.out.m - x.a.m)+' at the office'+(x.early?' · <span class="bad">left before '+fmt(SET.oEnd)+'</span>':'')+'</p>';
   else if(needsOut(p)) body += flow || ('<button class="bigbtn ghost" type="button" data-oatt="out">'+ICON.home+'Check out</button><p class="hint" style="margin:0">Scan your face again when you leave. The office closes at '+fmt(SET.oEnd)+'.'+(x.noOut?' <span class="bad">You haven\'t checked out yet.</span>':'')+'</p>');
@@ -3721,6 +3740,14 @@ function submitFace(uid, url, gps, when, x, other){
   if(ok) toast(kind==="out" ? "Checked out at "+fmt(a.m)+(a.m < SET.oEnd ? ", before "+fmt(SET.oEnd)+"." : ". See you tomorrow.") : "Attendance marked at "+fmt(a.m)+": "+OAK[oaAtt(a.m)].toLowerCase()+".");
   else { toast(score==null ? (p.face && p.face.desc ? "Attendance saved. The face check couldn't run on this phone just now, so the Admin will check the photo." : "Attendance saved. Your face isn't registered yet, so the Admin will check the photo.") : "Your face didn't match after 3 tries. The Admin will check the photo.");
     notify("oatt", TEAM.filter(z=>STAFF_ROLES[z.role] && z.id!==uid).map(z=>z.id), what+" to review: "+p.name, (score==null ? "Face check not run" : "Face didn't match after 3 tries")+" at "+fmt(a.m)+", "+a.office+"."); }
+}
+function meetDayPanel(day){
+  const M = MEET.filter(mt=>mtVis(mt) && mt.d===day).sort((a,b)=>a.from-b.from), F = reps().map(p=>({p, L:offPunches(p.id, day)})).filter(z=>z.L.length);
+  if(!M.length && !F.length) return "";
+  return '<div class="panel keep"><div class="head"><h3>'+LX("Meetings and the field team at the office","मीटिंग और ऑफ़िस में फ़ील्ड टीम")+'</h3></div>'
+    + M.map(mt=>'<div class="mtday"><b>'+esc(mt.title||LX("Office meeting","ऑफ़िस मीटिंग"))+'</b><small>'+fmt(mt.from)+'–'+fmt(mt.to)+'</small>'+meetAttHTML(mt)+'</div>').join("")
+    + (F.length ? '<div class="mtday"><b>'+LX("Field team punched in at the office","ऑफ़िस में पंच करने वाली फ़ील्ड टीम")+'</b>'+F.map(z=>'<div class="mtrow"><span>'+esc(z.p.name)+'</span><span>'+z.L.map(e=>fmt(e.m)+' · '+esc(e.office||"")).join(", ")+'</span></div>').join("")+'</div>' : '')
+    + '</div>';
 }
 function adminOffice(){
   const day = S.oaDaySel || TODAY, isA = me().role==="admin", st = faceStaff(), rows = st.map(p=>({p, x:oaDay(p,day)})), n = k => rows.filter(r=>r.x.k===k).length;
@@ -3758,7 +3785,7 @@ function adminOffice(){
   return '<section class="view"><div class="head"><div><h2>Office attendance</h2><p class="sub">Office staff scan their face in the app when they reach the office, and again when they leave. Scans work only within the set distance of an office, and the face must match the one registered here. Admins don\'t mark attendance. On time until '+fmt(SET.oLate)+'; after '+fmt(SET.oHalf)+' is a half day; the office closes at '+fmt(SET.oEnd)+'. Only the Admin can change a time.</p></div></div>'
     + '<div class="filters"><div class="fld"><label for="oaDaySel">Day</label><select id="oaDaySel">'+dayOpts.join("")+'</select></div></div>'
     + '<div class="kpis">'+kpi("oa","","In",inN,"of "+st.length)+kpi("oa","","Late",n("late")+n("half"))+kpi("oa","",day===TODAY?"Not in yet":"Absent",n(day===TODAY?"notyet":"absent"),"",day===TODAY?(S.now>SET.oLate?n("notyet"):0):n("absent"))+kpi("oa","","Checked out",outN,"of "+outOf)+kpi("oa","","Face checks to review",rv,"",rv)+'</div>'
-    + '<div class="oagrid">'+cards+'</div>'
+    + meetDayPanel(day) + '<div class="oagrid">'+cards+'</div>'
     + '<div class="panel"><h3>'+LX(MON()+" so far", MONH()+" अब तक")+'</h3><div class="tscroll"><table><thead><tr><th>Person</th><th class="num">Days present</th><th class="num">Leave</th><th class="num">Late</th><th class="num">Half days</th><th class="num">Absent</th><th>Avg time in</th><th class="num">Left early</th><th class="num">No check-out</th><th>Avg hours</th></tr></thead><tbody>'+sum+'</tbody></table></div></div>'
     + '<div class="panel"><div><h3>Office locations</h3><p class="sub">Scans work only this close to one of these. Stand at the office and tap Use this phone\'s location, or type the coordinates from Google Maps.</p></div>'+offs
     + '<form class="filters" id="ofForm" autocomplete="off"><div class="fld"><label for="ofNew">Add another office or depot</label><input id="ofNew" required placeholder="e.g. Doiwala depot"></div><div class="fld"><button class="btn primary" type="submit">Add, at this phone\'s location</button></div></form></div>'
@@ -6309,7 +6336,7 @@ function awayUI(p){
   if(!needsFace(p) || !p.face) return "";
   const x = oaDay(p, TODAY); if(x.k==="off" || x.k==="leave" || x.out || S.oa) return "";
   const open = awayOf(p.id, TODAY).find(a=>a.back==null);
-  if(open) return '<div class="notice soft"><b>Out: '+esc(open.why)+'</b> since '+fmt(open.m)+(open.note ? ' · '+esc(open.note) : '')+'</div><button class="bigbtn ghost" type="button" data-awback>'+ICON.home+'I\'m back at the office</button>';
+  if(open) return '<div class="notice soft"><b>'+(open.why===MKT ? LX("In the market","मार्केट में") : 'Out: '+esc(open.why))+'</b> '+LX("since","से")+' '+fmt(open.m)+(open.note ? ' · '+esc(open.note) : '')+'</div><button class="bigbtn ghost" type="button" data-awback>'+ICON.home+'I\'m back at the office</button>';
   const A = S.away;
   if(A) return '<div class="oask"><div class="fld"><label for="awWhy">Going out for</label><select id="awWhy">'+AWW.map(w=>'<option>'+w+'</option>').join("")+'</select></div><div class="fld"><label for="awNote">Where, and what for</label><input id="awNote" placeholder="e.g. Deposit cheques at SBI, Rajpur Road"></div>'
     + '<div class="actions"><button class="btn sm primary" type="button" data-awgo>'+(x.a ? 'Going out now' : 'Start my day outside')+'</button><button class="btn sm" type="button" data-awno>Cancel</button></div><span class="hint">Your location is saved now. It counts as present'+(x.a ? '' : ', on time if before '+fmt(SET.oLate)+'; scan your face when you reach the office')+'.</span></div>';
@@ -6350,7 +6377,7 @@ function payRow(p){
     const lv = leaveOn(p.id, d);
     let k, started;
     if(p.role==="rep"){ const s = status(p, d); started = !!s.i.inE; k = started ? s.att : (s.k==="leave" ? "leave" : "absent"); }
-    else { const x = oaDay(p, d); started = !!(x.a || x.k==="out"); k = x.k==="out" || x.k==="review" ? "ok" : x.k; }
+    else { const x = oaDay(p, d); started = !!(x.a || x.k==="out"); k = x.k==="out" ? (x.att||"ok") : x.k==="review" ? "ok" : x.k; }
     if(d===TODAY && !started && !(lv && lv.part==="full")) continue;
     r.work++;
     if(lv && lv.part==="full"){ r[lv.type||"casual"]++; continue; }
@@ -7291,7 +7318,7 @@ function weekOf(p, W){
     if(noHome) miss.push("Reached home not tapped on "+noHome+" day"+(noHome===1?"":"s"));
   } else {
     let n = 0, ok = 0, lateT = 0; TASKS.filter(t=>tVisible(t) && t.to===p.id).forEach(t=>deadlinesIn(t, W.from, W.to).forEach(P=>{ const m = lastMark(t, P.key); if(m && m.what==="skipped") return; n++; if(m && m.what==="done"){ if(m.d <= P.due) ok++; else lateT++; } }));
-    const late = needsFace(p) ? days.filter(d=>["late","half"].includes(oaDay(p, d).k)).length : 0;
+    const late = needsFace(p) ? days.filter(d=>{ const y = oaDay(p, d); return ["late","half"].includes(y.k==="out" ? y.att : y.k); }).length : 0;
     const kd = KUDOS.filter(k=>k.to===p.id && inW(k.d)).length;
     nums.push(["Tasks on time", n ? ok+" of "+n : "None due", "tasks:"+p.id], ["Late starts", late, "go:month"], ["Well done notes", kd, "ppg:"+p.id]);
     if(n && ok===n) wins.push("Every task on time"); if(kd) wins.push(kd+" well done note"+(kd===1?"":"s"));
@@ -8990,7 +9017,7 @@ function chalProg(c){
   const ws = c.ws, days = []; for(let d=ws; d<=TODAY; d=addDays(d,1)) if(workDay(d)) days.push(d);
   if(c.k==="ontime"){
     const bad = []; days.forEach(d=>{ reps().forEach(p=>{ const s = status(p, d); if(s.i.inE && d<=TODAY && !(d===TODAY && s.i.inE.m > S.now)){ const a = attOf(s.i.inE.m, p.id, d); if(a!=="ok" && a!=="lv") bad.push(fname(p)+" · "+fdate(d)); } });
-      faceStaff().forEach(p=>{ const x = oaDay(p, d); if(["late","half"].includes(x.k)) bad.push(fname(p)+" · "+fdate(d)); }); });
+      faceStaff().forEach(p=>{ const x = oaDay(p, d); if(["late","half"].includes(x.k==="out" ? x.att : x.k)) bad.push(fname(p)+" · "+fdate(d)); }); });
     return {ok: !bad.length, txt: bad.length ? LX(bad.length+" late start"+(bad.length===1?"":"s")+" this week", "इस हफ़्ते "+bad.length+" बार देर") : LX(days.length+" of 6 days, everyone on time", "6 में से "+days.length+" दिन, सब समय पर"), miss:bad};
   }
   if(c.k==="receipts"){
@@ -9166,12 +9193,75 @@ function excusedVisits(uid, ym){
   return Math.round(MEET.filter(mt=>mtVis(mt) && mt.d.slice(0,7)===ym && (mt.who||[]).includes(uid)).reduce((s,mt)=>s + per*mtFrac(uid, mt.d), 0));
 }
 const visTgt = uid => (TGT[uid]||{}).visits||0;
+/* --- Office punch for the field team, and meeting attendance (11 Dec 2026) ---
+   Reps can punch in at the office (a meeting, office work): it starts their day like a first dealer check-in.
+   The Supervisor can start the day at the office (face scan) or in the market (location saved).
+   Each meeting shows who arrived, at what time, and whether on time. */
+const MKT = "Market visits";
+const gpsBad = g => !g || g.acc > 5000 ? LX("Couldn't get your location. Turn on GPS (Location), step into the open and try again.","आपकी लोकेशन नहीं मिली। GPS (लोकेशन) चालू करें, खुले में आकर फिर कोशिश करें।")
+  : LX("GPS is too weak (±"+g.acc+" m). Stand near a window or the door, then try again.","GPS कमज़ोर है (±"+g.acc+" मी)। खिड़की या दरवाज़े के पास खड़े होकर फिर कोशिश करें।");
+const offPunches = (uid, d) => EV.filter(e=>e.uid===uid && e.d===d && e.type==="office" && visible(e)).sort((a,b)=>a.m-b.m);
+function meetArr(mt, uid){
+  const p = person(uid); if(!p) return null;
+  const win = m => m >= mt.from - 120 && m <= mt.to, vis = m => mt.d < TODAY || m <= S.now;
+  let best = (mt.here||{})[uid]; best = best==null || !vis(best) ? null : best;
+  const take = m => { if(m!=null && win(m) && vis(m) && (best==null || m < best)) best = m; };
+  offPunches(uid, mt.d).forEach(e=>take(e.m));
+  if(p.role!=="rep"){
+    OATT.filter(a=>a.uid===uid && a.d===mt.d && (a.kind||"in")==="in" && oaLive(a)).forEach(a=>take(a.m));
+    awayOf(uid, mt.d).forEach(a=>take(a.back));
+    const a0 = oaOf(uid, mt.d), o0 = a0 ? oaOut(uid, mt.d) : null;   // already in the office before the meeting
+    if(best==null && a0 && a0.m < mt.from - 120 && !(o0 && o0.m < mt.from)) best = a0.m;
+  }
+  return best;
+}
+function meetWho(mt, uid){
+  const p = person(uid) || {name:"?"}, m = meetArr(mt, uid), lv = leaveOn(uid, mt.d), over = mt.d < TODAY || (mt.d===TODAY && S.now > mt.to), started = over || (mt.d===TODAY && S.now >= mt.from);
+  if(m==null && lv && lv.part==="full") return {p, k:"leave", t:LX("On leave","छुट्टी पर")};
+  if(m==null) return {p, k: over ? "absent" : started ? "late" : "wait", t: over ? LX("Didn't come","नहीं आए") : started ? LX("Not here yet","अभी नहीं पहुँचे") : LX("Not here yet","अभी नहीं")};
+  const late = m - mt.from;
+  return {p, m, k: late > 0 ? "late" : "ok", t: fmt(m)+" · "+(late > 0 ? LX(dur(late)+" late", dur(late)+" देर से") : LX("on time","समय पर"))};
+}
+function meetAttHTML(mt){
+  const W = (mt.who||[]).map(uid=>meetWho(mt, uid)), here = W.filter(w=>w.m!=null), late = here.filter(w=>w.k==="late");
+  return '<div class="mtatt"><div class="mtsum">'+LX(here.length+" of "+W.length+" here"+(late.length ? " · "+late.length+" late" : ""), W.length+" में से "+here.length+" पहुँचे"+(late.length ? " · "+late.length+" देर से" : ""))+'</div>'
+    + W.map(w=>'<div class="mtrow"><span>'+esc(w.p.name)+'</span><span class="res '+({ok:"ok", late:"bad", absent:"bad", leave:"skipped", wait:"checking"})[w.k]+'">'+w.t+'</span></div>').join("")+'</div>';
+}
+function offPunchLine(p){
+  if(!p || p.role!=="rep") return "";
+  const last = offPunches(p.id, TODAY).slice(-1)[0], mtNow = meetsOn(p.id, TODAY).find(z=>S.now >= z.from - 60 && S.now <= z.to);
+  if(mtNow) return "";                                   // the meeting card has its own button
+  if(last && S.now - last.m < 240) return '<p class="hint offl">'+ICON.home+LX("At the office since "+fmt(last.m)+".","ऑफ़िस में "+fmt(last.m)+" से।")+'</p>';
+  return '<button class="linkbtn offl" type="button" data-offpunch>'+ICON.home+'<span>'+LX("At the office? Punch in here","ऑफ़िस में हैं? यहाँ पंच करें")+'</span></button>';
+}
+function officePunch(p, mt){
+  if(!p) return;
+  if(p.role==="rep" && selfieDue(p)){ const c = document.querySelector(".sfcard"); if(c) c.scrollIntoView({block:"center"}); toast(LX("Take today's selfie first.","पहले आज की सेल्फ़ी लें।")); return; }
+  toast(LX("Checking you're at the office…","जाँच रहे हैं कि आप ऑफ़िस में हैं…"));
+  gpsWait(()=>{
+    const g = phoneGps(), n = officeNear(g);
+    if(!n){ toast(LX("No office location is set yet. Ask the Admin.","ऑफ़िस की लोकेशन अभी सेट नहीं है। एडमिन से कहें।")); return; }
+    if(!g || g.acc > 100){ toast(gpsBad(g)); return; }
+    if(n.m > n.o.r){ toast(LX("You're "+dist(n.m/1000)+" from "+n.o.name+". Punch in when you're at the office.","आप "+n.o.name+" से "+dist(n.m/1000)+" दूर हैं। ऑफ़िस पहुँचकर पंच करें।")); return; }
+    const m0 = mt || meetsOn(p.id, TODAY).find(z=>S.now >= z.from - 120 && S.now <= z.to);
+    const e = {id:"of"+Date.now(), uid:p.id, d:TODAY, m:S.now, type:"office", gps:g, office:n.o.name, distM:n.m};
+    if(m0){ e.meet = m0.id; m0.here = m0.here || {}; if(m0.here[p.id]==null) m0.here[p.id] = S.now; }
+    EV.push(e); USE.writes++; render();
+    const late = m0 ? S.now - m0.from : 0;
+    toast(m0 ? LX("At the office at "+fmt(S.now)+(late > 0 ? ", "+dur(late)+" after the meeting started." : ", on time for the meeting."), "ऑफ़िस में "+fmt(S.now)+" पर"+(late > 0 ? ", मीटिंग शुरू होने के "+dur(late)+" बाद।" : ", मीटिंग के लिए समय पर।"))
+      : LX("Punched in at the office at "+fmt(S.now)+".","ऑफ़िस में "+fmt(S.now)+" पर पंच किया।"));
+  });
+}
 function meetCard(u){
-  if(!u) return ""; const up = MEET.filter(mt=>mtVis(mt) && (mt.d > TODAY || (mt.d===TODAY && S.now <= mt.to)) && ((mt.who||[]).includes(u.id) || mt.by===u.id)).sort((a,b)=>a.d.localeCompare(b.d)||a.from-b.from)[0];
+  if(!u) return ""; const boss = u.role==="admin" || u.role==="supervisor";
+  const up = MEET.filter(mt=>mtVis(mt) && (mt.d > TODAY || (mt.d===TODAY && S.now <= mt.to + (boss ? 120 : 0))) && ((mt.who||[]).includes(u.id) || mt.by===u.id || boss)).sort((a,b)=>a.d.localeCompare(b.d)||a.from-b.from)[0];
   if(!up) return "";
-  const now = up.d===TODAY && S.now >= up.from, here = (up.here||{})[u.id], rep = u.role==="rep";
-  return '<div class="mtcard'+(now?' now':'')+'"><span class="mtic" aria-hidden="true">'+ICON.home+'</span><div><b>'+(now ? 'Office meeting now, until '+fmt(up.to) : 'Office meeting '+(up.d===TODAY ? 'today' : up.d===addDays(TODAY,1) ? 'tomorrow' : 'on '+fdate(up.d))+', '+fmt(up.from)+' to '+fmt(up.to))+'</b><small><i class="uq">'+esc(up.title)+'</i>'+(rep ? ' · no warnings during this time; your visit target stays the same' : '')+'</small></div>'
-    + (rep && up.d===TODAY && S.now >= up.from - 30 && S.now <= up.to ? (here ? '<span class="res ok">Here at '+fmt(here)+'</span>' : '<button class="btn sm primary" type="button" data-mthere="'+up.id+'">I\'m at the office</button>') : '')+'</div>';
+  const now = up.d===TODAY && S.now >= up.from && S.now <= up.to, mine = (up.who||[]).includes(u.id), arr = mine ? meetWho(up, u.id) : null, rep = u.role==="rep";
+  const att = boss && up.d===TODAY && S.now >= up.from - 30 ? meetAttHTML(up) : "";
+  return (att ? '<div class="mtwrap">' : '')+'<div class="mtcard'+(now?' now':'')+'"><span class="mtic" aria-hidden="true">'+ICON.home+'</span><div><b>'+(now ? LX('Office meeting now, until '+fmt(up.to), 'ऑफ़िस मीटिंग चल रही है, '+fmt(up.to)+' तक') : up.d===TODAY && S.now > up.to ? LX('Office meeting, '+fmt(up.from)+' to '+fmt(up.to)+' (over)', 'ऑफ़िस मीटिंग, '+fmt(up.from)+' से '+fmt(up.to)+' (ख़त्म)') : LX('Office meeting '+(up.d===TODAY ? 'today' : up.d===addDays(TODAY,1) ? 'tomorrow' : 'on '+fdate(up.d))+', '+fmt(up.from)+' to '+fmt(up.to), 'ऑफ़िस मीटिंग '+(up.d===TODAY ? 'आज' : up.d===addDays(TODAY,1) ? 'कल' : fdate(up.d))+', '+fmt(up.from)+' से '+fmt(up.to)))+'</b><small><i class="uq">'+esc(up.title)+'</i>'+(rep ? LX(' · no warnings during this time; your visit target stays the same', ' · इस दौरान कोई चेतावनी नहीं; विज़िट टारगेट वही रहेगा') : '')+'</small></div>'
+    + (mine && up.d===TODAY && S.now >= up.from - 60 && S.now <= up.to ? (arr && arr.m!=null ? '<span class="res '+(arr.k==="late"?"bad":"ok")+'">'+LX("Here at ","पहुँचे ")+arr.t+'</span>'
+        : rep ? '<button class="btn sm primary" type="button" data-mthere="'+up.id+'">'+LX("I'm at the office","मैं ऑफ़िस में हूँ")+'</button>' : '<span class="res checking">'+LX("Mark your attendance when you arrive","पहुँचकर हाज़िरी लगाएँ")+'</span>') : '')+'</div>'
+    + (att ? att+'</div>' : '');
 }
 function meetPlanner(u){
   if(!u || !(u.role==="supervisor" || isOwner(u))) return "";
@@ -9187,7 +9277,7 @@ function meetPlanner(u){
     + (list.length ? '<div class="dl">'+list.map(mt=>'<div class="drow"><div class="nm"><b>'+(mt.d===TODAY?'Today':fdate(mt.d))+', '+fmt(mt.from)+' to '+fmt(mt.to)+'</b><span><i class="uq">'+esc(mt.title)+'</i> · '+(mt.who||[]).length+' people</span></div><button class="btn sm danger" type="button" data-mtcancel="'+mt.id+'">Cancel it</button></div>').join("")+'</div>' : '')+'</div>';
 }
 document.addEventListener("click", ev=>{
-  const t = ev.target.closest("[data-dfgo],[data-dfall],[data-dfsave],[data-bdgo],[data-mtnew],[data-mtno],[data-mtsave],[data-mtcancel],[data-mthere]"); if(!t) return;
+  const t = ev.target.closest("[data-dfgo],[data-dfall],[data-dfsave],[data-bdgo],[data-mtnew],[data-mtno],[data-mtsave],[data-mtcancel],[data-mthere],[data-offpunch]"); if(!t) return;
   const u = me();
   if(t.hasAttribute("data-dfgo")){ if(u.role==="rep"){ const inPanel = !!t.closest(".dfp"); S.tab.rep = "dealers"; S.rdv = "list"; S.dfOpen = !inPanel; } render(); const c = document.querySelector(".dfp"); if(c) c.scrollIntoView({block:"start"}); return; }
   if(t.hasAttribute("data-dfall")){ S.dfAll = !S.dfAll; render(); return; }
@@ -9206,9 +9296,8 @@ document.addEventListener("click", ev=>{
     notify("rules", who, "Office meeting "+(d===TODAY ? "today" : fdate(d))+", "+fmt(from)+" to "+fmt(to), "“"+title+"”. No warnings during this time; your targets stay the same."); return; }
   if(t.dataset.mtcancel){ const mt = MEET.find(z=>z.id===t.dataset.mtcancel); if(!mt) return; mt.cancel = {by:u.id, d:TODAY, m:S.now}; render(); toast("Meeting cancelled. Everyone has been told.");
     notify("rules", mt.who, "Office meeting cancelled", (mt.d===TODAY ? "Today" : fdate(mt.d))+", "+fmt(mt.from)+": “"+mt.title+"”. Carry on with your route."); return; }
-  if(t.dataset.mthere){ const mt = MEET.find(z=>z.id===t.dataset.mthere); if(!mt) return; const g = phoneGps(), n = officeNear(g);
-    if(!n || n.m > n.o.r){ toast("You're "+(n ? dist(n.m/1000) : "far")+" from the office. Mark this when you're there."); return; }
-    (mt.here = mt.here || {})[u.id] = S.now; render(); toast("Marked at the meeting. No warnings until "+fmt(mt.to)+"."); return; }
+  if(t.dataset.mthere){ const mt = MEET.find(z=>z.id===t.dataset.mthere); if(!mt) return; officePunch(u, mt); return; }
+  if(t.hasAttribute("data-offpunch")){ officePunch(me()); return; }
 });
 function sampleI(){
   SET.launch = SET.launch || "2026-10-19";
@@ -10182,6 +10271,7 @@ function v2LastOrder(x){
   const c = L.slice(0,3).map(o=>qtyOf(o,"cement")).filter(q=>q>0);
   return {last:L[0] || null, usual:c.length ? Math.round(c.reduce((t,q)=>t+q,0)/c.length/10)*10 : 0};
 }
+const v2OffLink = () => '<button type="button" class="v2link dark" data-v2go="office">'+V2I.home+'<span>'+LX("At the office? Punch in here","ऑफ़िस में हैं? यहाँ पंच करें")+'</span></button>';
 function v2Next(p, s){
   const i = s.i;
   const card = (lbl, title, side, body, acts, cls) => '<section class="v2card'+(cls?' '+cls:'')+'"><div class="v2meta"><span class="v2cap">'+lbl+'</span>'+(side?'<span>'+side+'</span>':'')+'</div><h2 class="v2h2">'+title+'</h2>'+(body||'')+(acts||'')+'</section>';
@@ -10198,12 +10288,12 @@ function v2Next(p, s){
     const sub = esc(x.area||"")+(ago!=null ? ' · '+(ago===0 ? LX("ordered today","आज ऑर्डर किया") : LX("last order "+ago+" day"+(ago===1?"":"s")+" ago", "आख़िरी ऑर्डर "+ago+" दिन पहले")) : '');
     const acts = go("ci", i.inE ? LX("Check in","चेक-इन") : LX("First check-in","पहला चेक-इन"), V2I.pin)
       + '<div class="v2two"><a class="v2btn2" href="'+dirUrl(x)+'" target="_blank" rel="noopener">'+V2I.nav+'<span>'+LX("Directions","रास्ता")+'</span></a>'+(x.phone ? callWa(x, p) : '<span></span>')+'</div>';
-    return card(i.inE ? LX("Up next","अगला") : LX("Start your day","दिन शुरू करें"), esc(x.name), dist(nx.k), '<p class="v2sub">'+sub+'</p>'+facts, acts);
+    return card(i.inE ? LX("Up next","अगला") : LX("Start your day","दिन शुरू करें"), esc(x.name), dist(nx.k), '<p class="v2sub">'+sub+'</p>'+facts, acts + (i.inE ? '' : v2OffLink()));
   }
   if(R.nopin.length) return card(LX("Pin needed","पिन चाहिए"), esc(R.nopin[0].name), "", '<p class="v2sub">'+LX("Check in when you reach it. Its location is saved from that check-in.","वहाँ पहुँचकर चेक-इन करें। उसी चेक-इन से इसकी लोकेशन सेव हो जाएगी।")+'</p>', go("ci", LX("Check in","चेक-इन"), V2I.pin));
   const extra = DEALERS.filter(x=>dealerVisible(x) && ownerOf(x)===p.id && pinned(x) && !visitOn(p.id, x.id, TODAY) && needs(x).length).sort((a,b)=>km(R.here,a)-km(R.here,b))[0];
   if(R.all.length) return card(LX("Route done","रूट पूरा"), extra ? esc(extra.name) : LX("All of today's stops are visited","आज के सारे स्टॉप हो गए"), extra ? dist(km(R.here, extra)) : "", extra ? '<p class="v2sub">'+LX("Nearby and worth a visit","पास में, जाने लायक")+(needs(extra).length ? '</p><p class="v2needs">'+needs(extra).join(" ") : '')+'</p>' : '', go(extra ? "ci" : "near", extra ? LX("Check in","चेक-इन") : LX("Near me","मेरे पास"), extra ? V2I.pin : V2I.near, extra ? "" : "ghost"));
-  return card(LX("No route today","आज कोई रूट नहीं"), LX("Visit the dealers closest to you","अपने सबसे पास के डीलर से मिलें"), "", "", go("near", LX("Near me","मेरे पास"), V2I.near) + go("ci", LX("Check in","चेक-इन"), V2I.pin, "ghost"));
+  return card(LX("No route today","आज कोई रूट नहीं"), LX("Visit the dealers closest to you","अपने सबसे पास के डीलर से मिलें"), "", "", go("near", LX("Near me","मेरे पास"), V2I.near) + go("ci", LX("Check in","चेक-इन"), V2I.pin, "ghost") + (i.inE ? '' : v2OffLink()));
 }
 function v2RingsHTML(R){
   const one = (k, l, sub, txt) => { const r = R[k], closed = r.tgt > 0 && r.done >= r.tgt;
@@ -10232,7 +10322,7 @@ function v2Today(){
   const pill = '<button type="button" class="v2pill" data-v2open="streak">'+V2I.flame+'<span>'+(st.n >= 1 ? LX(st.n+"-day streak", st.n+" दिन लगातार") : LX("No streak yet","अभी स्ट्रीक नहीं"))+'</span></button>';
   const S2 = v2Stops(p, s), then = !i.home && S2.stops.length > 1 ? '<button type="button" class="v2then" data-v2tab="dealers"><span class="v2cap">'+LX("Then","फिर")+'</span><span class="v2grow"><b>'+esc(S2.stops[1].x.name)+'</b><small>'+esc(S2.stops[1].x.area||"")+(S2.stops.length > 2 ? ' · '+LX("and "+(S2.stops.length-2)+" more","और "+(S2.stops.length-2)) : '')+'</small></span>'+V2I.chev+'</button>' : '';
   const more = [incLine(p), chalLine(p), msCard(p), teamLine(p), todaySoFar(p), ratesPanel(), greetCard()].filter(Boolean).join("");
-  const hid = '<div hidden class="v2hid"><button type="button" data-cistart></button><button type="button" data-nopen></button><button type="button" data-payopen></button><button type="button" data-nearopen></button></div>';
+  const hid = '<div hidden class="v2hid"><button type="button" data-offpunch></button><button type="button" data-cistart></button><button type="button" data-nopen></button><button type="button" data-payopen></button><button type="button" data-nearopen></button></div>';
   return '<section class="view v2t'+(S.prevCur !== S.as+"|day" ? ' v2anim' : '')+'"><div class="repwrap">'
     + '<div class="head v2hd"><div class="v2top"><span class="v2date">'+fdate(TODAY)+'</span>'+pill+'</div><h1 class="v2h1" data-nolk>'+hello+', '+esc(fname(p))+'</h1>'+(detail ? '<p class="v2lead">'+detail+'</p>' : '')+'</div>'
     + consentCard(p) + selfieCard(p) + auditBanner(p) + whereNote(p) + (S.paid ? paidCard() : '') + newOrderBlock(p) + outcomeCard() + voiceLine(p)
@@ -10309,6 +10399,7 @@ function v2Sheet(){
     const row = (k, ico, t, sub) => '<button type="button" class="v2row'+(k==="ci"?' hero':'')+'" data-v2go="'+k+'">'+ico+'<span class="v2grow"><b>'+t+'</b><small>'+sub+'</small></span>'+V2I.chev+'</button>';
     return wrap(LX("What's the work?","क्या काम है?"), (busy ? '<p class="v2sub">'+LX("Finish or cancel what's open on Today first.","पहले ‘आज’ में खुला काम पूरा या रद्द करें।")+'</p>' : '')
       + (i.home ? '' : row("ci", V2I.pin, i.inE ? LX("Check in at a dealer","डीलर पर चेक-इन") : LX("First check-in","पहला चेक-इन"), nx ? esc(nx.x.name)+' · '+dist(nx.k) : LX("A dealer or site on your list, or a new one","आपकी लिस्ट का डीलर या साइट, या नया")))
+      + (i.home || p.role!=="rep" ? '' : row("office", V2I.home, LX("Punch in at the office","ऑफ़िस में पंच करें"), LX("For a meeting or office work","मीटिंग या ऑफ़िस के काम के लिए")))
       + row("order", V2I.bag, LX("New order","नया ऑर्डर"), LX("For any dealer or site","किसी भी डीलर या साइट के लिए"))
       + row("pay", V2I.rupee, LX("Payment","भुगतान"), LX("Cash, cheque or UPI, with a receipt","कैश, चेक या UPI, रसीद के साथ"))
       + (i.home ? '' : row("once", V2I.once, LX("One-time visit","एक बार की विज़िट"), LX("A new shop, mason or site. Needs a photo","नई दुकान, मिस्त्री या साइट। फ़ोटो ज़रूरी")))
@@ -10348,7 +10439,7 @@ function v2Sheet(){
   }
   return "";
 }
-const V2GO = {ci:["[data-cistart]","[data-vstart]"], once:["[data-cistart]","[data-ostart]"], order:["[data-nopen]"], pay:["[data-payopen]"], home:["[data-cistart]",'[data-tap="home"]'], near:["[data-nearopen]"]};
+const V2GO = {office:["[data-offpunch]"], ci:["[data-cistart]","[data-vstart]"], once:["[data-cistart]","[data-ostart]"], order:["[data-nopen]"], pay:["[data-payopen]"], home:["[data-cistart]",'[data-tap="home"]'], near:["[data-nearopen]"]};
 function v2Go(k){
   S.v2s = null; S.dpg = S.ppg = null;
   if(k==="leave"){ S.tab.rep = "history"; render(); window.scrollTo(0,0); const b = document.querySelector("#main [data-lvnew]"); if(b) b.click(); return; }
@@ -10415,7 +10506,7 @@ function v2OwnToday(){
   const list = reps().map(p=>status(p, TODAY)), on = list.filter(s=>s.k==="duty").length, home = list.filter(s=>s.k==="home").length, call = list.filter(s=>s.k==="over" || s.k==="absent").length;
   const team = list.length ? LX(" Field team: "+on+" on duty, "+home+" home"+(call ? ", "+call+" to call" : "")+".", " फ़ील्ड टीम: "+on+" ड्यूटी पर, "+home+" घर"+(call ? ", "+call+" को कॉल करें" : "")+"।") : "";
   const lead = (N.n ? LX(N.n===1 ? "1 thing needs you." : N.n+" things need you.", N.n+" काम आपका इंतज़ार कर रहे हैं।") : LX("Nothing needs you right now.","अभी आपके लिए कुछ बाकी नहीं।")) + team;
-  const md = needsFace(u) ? oaDay(u, TODAY) : null, myAtt = md && (md.k==="notyet" || S.oa || (md.a && !md.out)) ? officeAttCard(u) : "";
+  const md = needsFace(u) ? oaDay(u, TODAY) : null, myAtt = md && (md.k==="notyet" || md.k==="out" || S.oa || (md.a && !md.out)) ? officeAttCard(u) : "";
   let card;
   if(N.Q.length){
     const q = N.Q[0], then = N.Q.slice(1, 4).map(x=>V2QK[x.k[0]]).filter(Boolean).map(z=>LX(z[0], z[1]));
@@ -10947,7 +11038,7 @@ function renderNow0(){
                      : isAcc() ? (V2 ? ({home:v2AccToday, tasks:tasksView, money:v2AccMoney, ledgers:accLedgers, cash:cashView, me:v2AccMe}[cur]||v2AccToday) : ({home:accHome, tasks:tasksView, ledgers:accLedgers, cash:cashView, me:accMe}[cur]||accHome))() : (V2 ? ({day:v2Today, summary:()=>v2Sub(repSummary()), dealers:repDealers, history:()=>v2Sub(repHistory()), tasks:tasksView, near:nearView, me:v2Me, mepay:()=>v2Sub(meView(), LX("Pay, slips and advances","तनख़्वाह, स्लिप और एडवांस"))}[cur]||v2Today) : ({day:repDay, summary:repSummary, dealers:repDealers, history:repHistory, tasks:tasksView, near:nearView, me:meView}[cur]||repDay))();
   if(admin && cur==="month") html = html.replace(/<\/section>\s*$/, payrollPanel()+"</section>");
   const myDay = admin && needsFace(u) ? oaDay(u,TODAY) : null;
-  const myAtt = myDay && (myDay.k==="notyet" || S.oa || (myDay.a && !myDay.out && (cur==="live" || S.now >= SET.oEnd))) ? officeAttCard(u) : "";
+  const myAtt = myDay && (myDay.k==="notyet" || myDay.k==="out" || S.oa || (myDay.a && !myDay.out && (cur==="live" || S.now >= SET.oEnd))) ? officeAttCard(u) : "";
   const top = admin && cur==="live" && V2 ? "" : admin && cur==="live" ? adminHello(u) + greetCard() + reviewBanner(u) + awayBanner(u) + awayReview(u) + todayTiles(u) + consentCard(u) + myAtt : myAtt;
   if(admin && cur==="live" && !V2) html = homeGrid(u, html);
   $("main").innerHTML = ((sub || top) ? html.replace('<section class="view">', '<section class="view">'+sub+top) : html) + (S.kd ? kudosSheet() : "") + (S.rview ? rviewSheet() : "") + (S.surv && SURV.find(z=>z.id===S.surv.id) ? survForm(SURV.find(z=>z.id===S.surv.id), S.surv.mode) : "");
@@ -11097,14 +11188,24 @@ document.addEventListener("click", e=>{
     Object.assign(z, {status: ok ? "ok" : "rejected", revBy:S.as, revM:S.now}); render(); toast(ok ? "Marked as "+p.name+"." : "Marked not them. "+fname(p)+" is asked for a new selfie.");
     if(!ok) notify("audit", [z.uid], "Selfie not accepted", "The office couldn't confirm it was you. Take a new selfie on My day."); return; }
   if(t.hasAttribute("data-awopen")){ S.away = {}; render(); return; }
+  if(t.hasAttribute("data-awmkt")){ const p = me(); toast(LX("Getting your location…","आपकी लोकेशन ली जा रही है…"));
+    gpsWait(()=>{ const g = phoneGps();
+      if(!g || g.acc > 150){ toast(gpsBad(g)); return; }
+      if(awayOf(p.id, TODAY).find(z=>z.back==null)){ render(); return; }
+      OATT.push({id:"aw"+Date.now(), kind:"away", uid:p.id, d:TODAY, m:S.now, why:MKT, note:"", gps:g, back:null, status:"ok"}); USE.writes++; render();
+      const k = oaAtt(S.now); toast(LX("Attendance marked in the market at "+fmt(S.now)+": "+OAK[k].toLowerCase()+".","मार्केट में "+fmt(S.now)+" पर हाज़िरी लगी: "+({ok:"समय पर", late:"देर से", half:"आधा दिन"})[k]+"।")); });
+    return; }
   if(t.hasAttribute("data-awno")){ S.away = null; render(); return; }
   if(t.hasAttribute("data-awgo")){ const p = me(), why = ($("awWhy")||{}).value || "Office work", note = String(($("awNote")||{}).value||"").trim();
     if(!note){ toast("Say where you're going and what for."); const f = $("awNote"); if(f) f.focus(); return; }
     OATT.push({id:"aw"+Date.now(), kind:"away", uid:p.id, d:TODAY, m:S.now, why, note, gps:phoneGps(), back:null, status:"ok"}); S.away = null; USE.writes++; render();
     toast("Out for "+why.toLowerCase()+" from "+fmt(S.now)+". Tap I'm back when you return."); return; }
-  if(t.hasAttribute("data-awback")){ const p = me(), a = awayOf(p.id, TODAY).find(z=>z.back==null), n = officeNear(phoneGps());
-    if(!n || n.m > n.o.r){ toast("You're "+(n ? dist(n.m/1000)+" from "+n.o.name : "away from the office")+". Tap this once you're back."); return; }
-    a.back = S.now; USE.writes++; render(); toast("Back at "+fmt(S.now)+", after "+dur(S.now - a.m)+" out."); return; }
+  if(t.hasAttribute("data-awback")){ const p = me(); toast(LX("Checking you're at the office…","जाँच रहे हैं कि आप ऑफ़िस में हैं…"));
+    gpsWait(()=>{ const a = awayOf(p.id, TODAY).find(z=>z.back==null), g = phoneGps(), n = officeNear(g); if(!a) return;
+      if(!g || g.acc > 100){ toast(gpsBad(g)); return; }
+      if(!n || n.m > n.o.r){ toast("You're "+(n ? dist(n.m/1000)+" from "+n.o.name : "away from the office")+". Tap this once you're back."); return; }
+      a.back = S.now; USE.writes++; render(); toast("Back at "+fmt(S.now)+", after "+dur(S.now - a.m)+" out."); });
+    return; }
   if(t.hasAttribute("data-lvaopen")){ S.lva = {}; render(); return; }
   if(t.hasAttribute("data-lvano")){ S.lva = null; render(); return; }
   if(t.hasAttribute("data-consentok")){ const p = me(); p.consent = TODAY; p.consentHow = "app"; p.consentV = CONSENT_V; USE.writes++; render(); toast("Thank you. Saved with today's date."); return; }
@@ -12703,7 +12804,7 @@ const officeAttCard_d = officeAttCard;
 officeAttCard = function(p){ const h = officeAttCard_d(p); return DESK && h ? h.replace(/<\/div>$/, '<p class="hint desknote">'+LX("Attendance is marked only on your phone app, not on a computer.","हाज़िरी सिर्फ़ फ़ोन ऐप से लगती है, कंप्यूटर से नहीं।")+'</p></div>') : h; };
 const selfieCard_d = selfieCard;
 selfieCard = function(p){ return DESK ? '<div class="notice soft">'+LX("Check-in, visits and selfies are done on your phone app. On this computer you can view your work and do office tasks.","चेक-इन, विज़िट और सेल्फ़ी फ़ोन ऐप से होते हैं। इस कंप्यूटर पर आप अपना काम देख सकते हैं और ऑफ़िस के काम कर सकते हैं।")+'</div>' : selfieCard_d(p); };
-document.addEventListener("click", e=>{ if(!DESK) return; const t = e.target.closest && e.target.closest("[data-oatt],[data-tap]"); if(t){ e.stopPropagation(); e.preventDefault(); toast(LX("Attendance can be marked only on your phone.","हाज़िरी सिर्फ़ फ़ोन से लगती है।")); } }, true);
+document.addEventListener("click", e=>{ if(!DESK) return; const t = e.target.closest && e.target.closest("[data-oatt],[data-tap],[data-awmkt],[data-offpunch],[data-mthere],[data-v2go=office]"); if(t){ e.stopPropagation(); e.preventDefault(); toast(LX("Attendance can be marked only on your phone.","हाज़िरी सिर्फ़ फ़ोन से लगती है।")); } }, true);
 
 /* Orders that stay in Buniyaad only (no JK cement, so not in the DHS Dashboard): the Supervisor gets a task to mark each one dispatched.
    The task ticks itself once the order is marked dispatched, stopped or refused. */
