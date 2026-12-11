@@ -9218,7 +9218,7 @@ function meetArr(mt, uid){
 function meetWho(mt, uid){
   const p = person(uid) || {name:"?"}, m = meetArr(mt, uid), lv = leaveOn(uid, mt.d), over = mt.d < TODAY || (mt.d===TODAY && S.now > mt.to), started = over || (mt.d===TODAY && S.now >= mt.from);
   if(m==null && lv && lv.part==="full") return {p, k:"leave", t:LX("On leave","छुट्टी पर")};
-  if(m==null) return {p, k: over ? "absent" : started ? "late" : "wait", t: over ? LX("Didn't come","नहीं आए") : started ? LX("Not here yet","अभी नहीं पहुँचे") : LX("Not here yet","अभी नहीं")};
+  if(m==null) return {p, k: over ? "absent" : started ? "late" : "wait", t: over ? LX("No punch","पंच नहीं") : started ? LX("Not here yet","अभी नहीं पहुँचे") : LX("Not here yet","अभी नहीं")};
   const late = m - mt.from;
   return {p, m, k: late > 0 ? "late" : "ok", t: fmt(m)+" · "+(late > 0 ? LX(dur(late)+" late", dur(late)+" देर से") : LX("on time","समय पर"))};
 }
