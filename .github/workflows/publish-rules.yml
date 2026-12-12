@@ -1,0 +1,111 @@
+name: Publish Firestore rules
+
+# Publishes firestore.rules to this app's Firebase project whenever the file changes on main,
+# then reads the live rules back to check they match.
+# It refuses, and leaves the live rules as they are, when:
+#   - the live rules were changed in the Firebase console since GitHub last published them
+#     (so a console change is never overwritten without anyone noticing),
+#   - the file would let anyone read or change the whole database,
+#   - the key in the secret belongs to a different Firebase project.
+# Needs the repository secret FIREBASE_SERVICE_ACCOUNT (the Firebase service-account key).
+
+on:
+  push:
+    branches: [main]
+    paths: [firestore.rules, .github/workflows/publish-rules.yml]
+  workflow_dispatch:           # "Run workflow" button on the Actions tab
+    inputs:
+      overwrite:
+        description: "Publish even if the live rules were changed in the Firebase console (overwrites that change)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-rules
+  cancel-in-progress: false
+
+env:
+  FIREBASE_PROJECT: dhaam-buniyaad
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the version GitHub published last time
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ] \
+             && git fetch -q --depth=1 origin "$BEFORE" 2>/dev/null \
+             && git cat-file -e "$BEFORE:firestore.rules" 2>/dev/null; then
+            git show "$BEFORE:firestore.rules" > "$RUNNER_TEMP/previous.rules"
+            echo "Found the previous firestore.rules."
+          else
+            echo "No previous firestore.rules."
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install the Firebase tools
+        working-directory: ${{ runner.temp }}
+        run: npm install --no-save --no-package-lock --no-audit --no-fund --silent firebase-admin@12
+
+      - name: Publish
+        working-directory: ${{ runner.temp }}
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          OVERWRITE: ${{ github.event_name == 'workflow_dispatch' && inputs.overwrite && '1' || '0' }}
+        run: |
+          cat > publish.cjs <<'JS'
+          const fs = require('fs');
+          const want = process.env.FIREBASE_PROJECT;
+          const stop = m => { console.log('::error::' + m); process.exit(1); };
+          const raw = process.env.FIREBASE_SERVICE_ACCOUNT || '';
+          if (!raw.trim()) {
+            console.log('::warning::Not set up yet: add the Firebase key as the repository secret FIREBASE_SERVICE_ACCOUNT. Nothing was published.');
+            process.exit(0);
+          }
+          let sa;
+          try { sa = JSON.parse(raw); } catch (e) { stop('The secret FIREBASE_SERVICE_ACCOUNT is not a valid key file. Nothing was published.'); }
+          if (sa.project_id !== want) stop(`The key is for the Firebase project "${sa.project_id}", but this app uses "${want}". Nothing was published.`);
+
+          const src = fs.readFileSync(process.env.GITHUB_WORKSPACE + '/firestore.rules', 'utf8');
+          const norm = s => s.replace(/\r\n/g, '\n').split('\n').map(l => l.replace(/\s+$/, '')).join('\n').replace(/\n+$/, '');
+          const flat = src.replace(/\/\/.*$/gm, '').replace(/\s+/g, ' ');
+          if (/match \/\{\w+=\*\*\} \{[^}]*allow [a-z, ]*: if true/.test(flat))
+            stop('These rules would let anyone read or change the whole database. Nothing was published.');
+
+          const { initializeApp, cert } = require('firebase-admin/app');
+          const { getSecurityRules } = require('firebase-admin/security-rules');
+          initializeApp({ credential: cert(sa), projectId: want });
+          const rules = getSecurityRules();
+          const liveText = async () => (await rules.getFirestoreRuleset()).source.map(f => f.content).join('\n');
+
+          (async () => {
+            let live;
+            try { live = await liveText(); }
+            catch (e) { stop(`Could not read the live rules (${e.code || ''} ${e.message}). If this says permission denied, give the key's service account the "Firebase Rules Admin" role in Google Cloud, IAM. Nothing was published.`); }
+            if (norm(live) === norm(src)) { console.log('The live rules already match firestore.rules. Nothing to publish.'); return; }
+
+            const prevPath = process.env.RUNNER_TEMP + '/previous.rules';
+            const prev = fs.existsSync(prevPath) ? fs.readFileSync(prevPath, 'utf8') : null;
+            if (process.env.OVERWRITE !== '1' && (prev === null || norm(live) !== norm(prev)))
+              stop('The live rules are not the version GitHub published last: they were probably changed in the Firebase console. Nothing was published, so that change is not lost. Copy the live rules into firestore.rules first, or run this by hand with "overwrite" ticked.');
+
+            let rs;
+            try { rs = await rules.releaseFirestoreRulesetFromSource(src); }
+            catch (e) { stop(`Firebase refused the rules: ${e.message}. The old rules are still live.`); }
+            if (norm(await liveText()) !== norm(src)) stop('Published, but the live rules read back differently. Check the Firebase console.');
+            console.log(`Published to ${want}: ${rs.name} (${rs.createTime}). The live rules now match firestore.rules.`);
+          })().catch(e => stop(e.message));
+          JS
+          node publish.cjs

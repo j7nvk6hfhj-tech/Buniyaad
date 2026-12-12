@@ -1,0 +1,112 @@
+rules_version = '2';
+// Dhaam Buniyaad: who may read and change what.
+// IMPORTANT: put the Owner's Gmail address in ownerEmail() below (all small letters),
+// exactly as in firebase-config.js. That account is always the Owner (Admin).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function ownerEmail() { return 'niketsharma@dhaamsolutions.in'; }
+
+    function signedIn() {
+      return request.auth != null && request.auth.token.email != null
+        && request.auth.token.email_verified == true;
+    }
+    function email() { return request.auth.token.email.lower(); }
+    function isOwnerEmail() { return signedIn() && email() == ownerEmail(); }
+    function accPath() { return /databases/$(database)/documents/access/$(email()); }
+    function acc() { return get(accPath()).data; }
+    function member() { return signedIn() && (isOwnerEmail() || (exists(accPath()) && acc().active == true)); }
+    function myId() { return isOwnerEmail() ? 'owner' : acc().id; }
+    function role() { return isOwnerEmail() ? 'admin' : acc().role; }
+    function admin() { return member() && role() == 'admin'; }
+    function staff() { return member() && (role() == 'admin' || role() == 'supervisor'); }
+    function office() { return member() && (role() == 'admin' || role() == 'supervisor' || role() == 'accounts'); }
+
+    // Settings-style records: everyone reads, only the Owner and Supervisor change them
+    function cfgCols() { return ['set', 'br', 'cat', 'tgt', 'reports', 'notif', 'hol', 'ruleh']; }
+    // Records the whole team works on
+    function teamCols() { return ['stmt', 'pb', 'dealers', 'ev', 'aud', 'ord', 'rates', 'dreq', 'pay', 'kudos',
+                                  'leave', 'tasks', 'oatt', 'setlog', 'hand', 'adj', 'chg', 'selfs', 'leads',
+                                  'hold', 'awards', 'oc', 'voice', 'meet', 'surv']; }
+    // Ledger uploads: office only
+    function officeCols() { return ['open', 'upl']; }
+    // The Owner's own contacts and lists, shared with the Supervisor
+    function staffCols() { return ['mv', 'mycat', 'myc', 'myl', 'myv']; }
+    // A person may delete their own record in these (for example cancelling their own leave request)
+    function ownField() { return {'ev': 'uid', 'leave': 'uid', 'dealers': 'by', 'pay': 'by', 'ord': 'uid', 'aud': 'uid', 'selfs': 'uid', 'oatt': 'uid'}; }
+
+    // The team list: who may sign in, and their role
+    match /access/{em} {
+      allow read: if signedIn() && (em == email() || office());
+      allow create, update: if admin()
+        || (staff() && request.resource.data.role in ['rep', 'accounts']
+            && (resource == null || resource.data.role in ['rep', 'accounts']));
+      allow delete: if admin();
+    }
+
+    // Set-up flag and the usage count (the count is written by the server)
+    match /meta/{doc} {
+      allow read: if member();
+      allow write: if admin();
+    }
+
+    // Names, roles and phone numbers of the team
+    match /team/{id} {
+      allow read: if member();
+      // Only the Owner (an Admin) can make or change an Admin
+      allow create, update: if admin()
+        || (staff() && request.resource.data.role != 'admin' && (resource == null || resource.data.role != 'admin'));
+      allow delete: if admin();
+    }
+
+    match /{c}/{id} {
+      allow read: if member() && (c in cfgCols() || c in teamCols() || c in officeCols() || (c in staffCols() && staff()));
+      allow create, update: if member() && (
+           (c in teamCols())
+        || (c in cfgCols() && staff())
+        || (c in officeCols() && office())
+        || (c in staffCols() && staff()));
+      allow delete: if member() && c != 'tasks'
+        && (c in cfgCols() || c in teamCols() || c in officeCols() || c in staffCols())
+        && (staff() || (c in ownField() && resource.data[ownField()[c]] == myId()));
+    }
+
+    // Private parts, kept per person at <part>/<person id>/r/<record id>
+    //   self: the person, the Owner and the Supervisor
+    //   pay:  the person, the Owner, the Supervisor and Accounts
+    function selfParts() { return ['team_p', 'ev_p', 'aud_p', 'oatt_p', 'selfs_p', 'one', 'lq']; }
+    function payParts() { return ['team_pay', 'leave_p', 'adv', 'slips']; }
+    match /{g}/{uid}/r/{id} {
+      allow read: if member() && (
+           ((g in selfParts() || g in payParts()) && (staff() || uid == myId()))
+        || (g in payParts() && office())
+        || (g == 'surv_p' && staff()));
+      allow create, update: if member() && (
+           (g in ['team_p', 'ev_p', 'aud_p', 'oatt_p', 'selfs_p', 'lq'] && (staff() || uid == myId()))
+        || (g == 'one' && staff())
+        || (g in ['leave_p', 'adv'] && (office() || uid == myId()))
+        || (g in ['team_pay', 'slips'] && office())
+        || (g == 'surv_p' && staff()));
+      allow delete: if member() && (g in selfParts() || g in payParts() || g == 'surv_p')
+        && (staff() || (uid == myId() && g in ['ev_p', 'leave_p', 'aud_p', 'selfs_p', 'oatt_p']));
+    }
+
+    // In-app notifications, one inbox per person
+    match /inbox/{uid}/r/{id} {
+      allow read, delete: if member() && (uid == myId() || staff());
+      allow create: if member() && request.resource.data.by == myId();
+    }
+
+    // Deletion notes: phones that load only what changed learn here what was removed
+    match /dlog/{id} {
+      allow read: if member();
+      allow create, update: if member() && request.resource.data.by == myId();
+    }
+
+    // Phone notification tokens: each person writes their own; only the server reads them
+    match /tokens/{uid} {
+      allow read: if false;
+      allow create, update: if member() && uid == myId();
+    }
+  }
+}
