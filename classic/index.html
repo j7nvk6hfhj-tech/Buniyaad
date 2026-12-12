@@ -1484,7 +1484,7 @@ html[data-theme="dark"] .eom .eb{color:#E2C56E}
 /* in-app file viewer */
 #fvroot{position:fixed;inset:0;z-index:400;background:rgba(10,9,8,.72);display:grid;padding:max(14px,env(safe-area-inset-top)) 14px 14px}
 html.fvopen,html.fvopen body{overflow:hidden}
-.fv{background:var(--surface);color:var(--ink);border-radius:18px;display:grid;grid-template-rows:auto auto minmax(0,1fr);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45);width:min(1280px,100%);height:100%;justify-self:center}
+.fv{background:var(--surface);color:var(--ink);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45);width:min(1280px,100%);height:100%;justify-self:center}
 .fvbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
 .fvt{display:grid;min-width:0}
 .fvt b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1492,13 +1492,15 @@ html.fvopen,html.fvopen body{overflow:hidden}
 .fvact{display:flex;gap:8px;flex:none}
 .fvact .btn svg{width:16px;height:16px}
 .fvtabs{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;border-bottom:1px solid var(--line)}
+.fvtabs[hidden]{display:none}
 .fvtabs button{appearance:none;border:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;white-space:nowrap;cursor:pointer}
 .fvtabs button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
-.fvbody{overflow:auto;min-height:0;background:var(--surface-2);position:relative}
+.fvbody{flex:1 1 auto;overflow:auto;min-height:0;background:var(--surface-2);position:relative}
+.fvbar,.fvtabs{flex:none}
 .fvmsg{display:grid;justify-items:center;gap:12px;padding:48px 20px;color:var(--muted);text-align:center}
 .fvspin{width:26px;height:26px;border-radius:50%;border:3px solid var(--line-2);border-top-color:var(--gold);animation:fvspin .8s linear infinite}
 @keyframes fvspin{to{transform:rotate(360deg)}}
-.fvpdf{width:100%;height:100%;border:0;display:block;background:#fff}
+.fvpdf{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#fff}
 .fvpages{display:grid;gap:10px;justify-items:center;padding:10px}
 .fvpages canvas{background:#fff;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.25);max-width:100%;height:auto}
 .fvimg{display:grid;place-items:center;min-height:100%;padding:10px}
