@@ -6061,7 +6061,8 @@ function rptOpenFor(t, uid){
   L.forEach((e, ix)=>{ if(e.what!=="done" || e.by===uid) return;
     if(L.slice(ix+1).some(z=>(z.period||null)===(e.period||null) && (z.what==="reopened" || z.what==="done"))) return;
     const keys = rptKeys(e), s = seenBy(e, uid); let left = keys.length ? keys.filter(k=>!s.includes(k)) : (s.includes("ok") ? [] : ["ok"]);
-    if(!left.length && !rvOf(e, uid)) left = ["v"];
+    if(rvOf(e, uid)) left = [];          // a verdict closes it, even if the Owner chose not to open the files
+    else if(!left.length) left = ["v"];
     if(left.length) out.push({e, ix:t.log.indexOf(e), keys, left}); });
   return out;
 }
@@ -6944,7 +6945,7 @@ function needsPanel0(u){
   return '<div class="panel keep needs rptp'+(pop && R.length ? ' pop' : '')+'"><div class="head"><h3>Needs you</h3><span class="chip bad">'+total+'</span></div>'
     + (u.role==="supervisor" && D.length ? '<h4>Your tasks due today or overdue</h4><div class="nlist">'+due+'</div>'+(D.length > 3 ? '<button class="linkbtn" type="button" data-dueall>'+(S.dueAll ? 'Show fewer' : 'Show all '+D.length)+'</button>' : '') : '')
     + quickHTML(u)
-    + (R.length ? '<h4>Reports to read <small>stay here until every file and link is opened</small></h4><div class="rplist">'+reps+'</div>' : '')
+    + (R.length ? '<h4>Reports to read <small>'+(me().role==="admin" ? 'stay here until you say it looks fine or needs a fix' : 'stay here until every file and link is opened')+'</small></h4><div class="rplist">'+reps+'</div>' : '')
     + (u.role!=="supervisor" && D.length ? '<h4>Tasks due today or overdue</h4><div class="nlist">'+due+'</div>'+(D.length > 3 ? '<button class="linkbtn" type="button" data-dueall>'+(S.dueAll ? 'Show fewer' : 'Show all '+D.length)+'</button>' : '') : '')
     + (W.length ? '<h4>'+(Q.length ? 'More to check' : 'Approvals and checks')+'</h4><div class="wlist all">'+ws+'</div>'+(W.length > 3 ? '<button class="linkbtn" type="button" data-wfyall>'+(S.wfyAll ? 'Show fewer' : 'Show all '+W.length)+'</button>' : '') : '')+'</div>';
 }
@@ -7000,16 +7001,19 @@ function rptChip(items){
 }
 function verdictHTML(t, it, uid){
   const e = it.e, ref = t.id+'|'+it.ix, v = rvOf(e, uid);
-  if(v) return '<div class="vdone '+(v.v==="ok"?'ok':'bad')+'">'+(v.v==="ok" ? 'You said it looks fine' : 'You asked for a fix<i class="uq">: “'+esc(v.note)+'”</i>')+'</div>';
-  if(!rptRead(t, e, uid) && it.keys.length) return '<p class="hint vwait">Open '+(it.keys.length===1 ? 'it' : 'each one')+', then say if it looks fine.</p>';
+  if(v) return '<div class="vdone '+(v.v==="ok"?'ok':'bad')+'">'+(v.v==="ok" ? 'You said it looks fine'+(v.unopened ? ' <small>(without opening '+v.unopened+' file'+(v.unopened===1?'':'s')+')</small>' : '') : 'You asked for a fix<i class="uq">: “'+esc(v.note)+'”</i>')+'</div>';
+  const own = (person(uid)||{}).role==="admin", unread = it.keys.filter(k=>!seenBy(e, uid).includes(k)).length;
+  if(!rptRead(t, e, uid) && it.keys.length && !own) return '<p class="hint vwait">Open '+(it.keys.length===1 ? 'it' : 'each one')+', then say if it looks fine.</p>';
   if(S.rvFix===ref) return '<div class="vfix"><div class="fld"><label for="rvNote">What needs fixing? <span class="req">*</span></label><input id="rvNote" placeholder="e.g. Row 14 doesn\'t match the bank statement"></div><div class="actions"><button class="btn sm primary" type="button" data-rvsend="'+ref+'">Send back</button><button class="btn sm" type="button" data-rvback>Back</button></div></div>';
-  return '<div class="vrow"><button class="btn sm primary" type="button" data-rv="'+ref+'|ok">'+RX.tick+'Looks fine</button><button class="btn sm danger" type="button" data-rv="'+ref+'|fix">Needs a fix</button></div>';
+  return '<div class="vrow"><button class="btn sm primary" type="button" data-rv="'+ref+'|ok">'+RX.tick+'Looks fine</button><button class="btn sm danger" type="button" data-rv="'+ref+'|fix">Needs a fix</button></div>'
+    + (own && unread ? '<p class="hint" style="margin:4px 0 0">'+LX("You can say it looks fine without opening "+(unread===1 ? "the file" : "the "+unread+" files")+".", "फ़ाइल खोले बिना भी ठीक बता सकते हैं।")+'</p>' : '');
 }
 function giveVerdict(ref, v, note){
   const [tid, ix] = ref.split("|"), t = TASKS.find(x=>x.id===tid), e = t && t.log[+ix]; if(!e) return;
   const u = me(); e.seen = e.seen || {}; const s = (e.seen[u.id] = e.seen[u.id] || []); if(!rptKeys(e).length && !s.includes("ok")) s.push("ok");
   if(!e.seenAt) e.seenAt = {}; if(!e.seenAt[u.id]) e.seenAt[u.id] = {d:TODAY, m:S.now};
-  e.verdict = e.verdict || {}; e.verdict[u.id] = {v, note:note||"", d:TODAY, m:S.now}; S.rvFix = null; USE.writes++;
+  const unopened = rptKeys(e).filter(k=>!s.includes(k)).length;
+  e.verdict = e.verdict || {}; e.verdict[u.id] = Object.assign({v, note:note||"", d:TODAY, m:S.now}, unopened ? {unopened} : {}); S.rvFix = null; USE.writes++;
   if(v==="fix"){ t.log.push({what:"reopened", by:u.id, d:TODAY, m:S.now, note:"Needs a fix: "+note, period:e.period||null});
     notify("task", [t.to].filter(id=>id!==u.id), "Needs a fix: "+t.title, u.name+": “"+note+"”. It's open again.");
     render(); toast("Sent back to "+((person(t.to)||{}).name||"them")+". The task is open again."); return; }
