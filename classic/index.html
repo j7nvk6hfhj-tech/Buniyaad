@@ -1482,6 +1482,9 @@ html[data-theme="dark"] .eom .eb{color:#E2C56E}
 .dglist .wi2 .wt{display:grid;gap:1px}
 .dglist .wi2 .wt small{color:var(--muted);font-size:12.5px;font-weight:400}
 .lvgl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.lvgnew{margin:4px 0 12px}
+details.lvgnew{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+details.lvgnew summary{cursor:pointer;font-weight:600}
 .lvgl li{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start}
 .lvgl .ck{width:22px;height:22px;border-radius:50%;border:2px solid var(--line-2);display:grid;place-items:center;margin-top:1px}
 .lvgl li.ok .ck{background:var(--done);border-color:var(--done);color:#fff}
@@ -7133,6 +7136,10 @@ function supDigView(){
 }
 
 /* 9. When someone leaves */
+/* An email belongs to one working person at a time. Someone who has left gives theirs up when it's reused
+   (kept as oldEmail on their record), so a new person can sign in with the same email. (12 Dec 2026) */
+const mailTaken = (em, exceptId) => TEAM.some(x=>!x.gone && x.id!==exceptId && (x.email||"").toLowerCase()===em);
+function mailFree(em){ TEAM.forEach(x=>{ if(x.gone && (x.email||"").toLowerCase()===em){ x.oldEmail = x.email; x.email = ""; } }); }
 function leaveCheck(p){
   const isRep = p.role==="rep", dl = isRep ? myDealers(p.id) : [], tk = TASKS.filter(t=>tVisible(t) && t.to===p.id && !t.closed && tOpen(t)), cash = sumAmt(cashHeld(p.id)) + sumAmt(officeHeld(p.id));
   const L = S.lvg || {};
@@ -7149,11 +7156,16 @@ function leavingPanel(){
   const people = TEAM.filter(z=>z.role!=="admin" && !z.gone), p = S.lvg && person(S.lvg.id);
   let body = '<div class="fld"><label for="lvgWho">Who is leaving?</label><select id="lvgWho" data-lvgwho><option value="">Pick a person</option>'+people.map(z=>'<option value="'+z.id+'"'+(p && p.id===z.id?' selected':'')+'>'+esc(z.name)+' · '+esc(roleName(z))+'</option>').join("")+'</select></div>';
   if(p){ const C = leaveCheck(p), others = TEAM.filter(z=>z.id!==p.id && !z.gone), repsO = others.filter(z=>z.role==="rep"), ready = C.steps.every(s=>s.done);
+    const nw = p.replacedBy && person(p.replacedBy);
     body += '<div class="fld"><label for="lvgDay">Last working day</label><input id="lvgDay" type="date" value="'+esc(S.lvg.day||TODAY)+'" data-lvgday></div>'
+      + (nw ? '<div class="notice soft lvgnew"><p style="margin:0"><b>'+esc(nw.name)+' is taking over.</b> '+(p.email ? 'When you mark '+esc(fname(p))+' as left, '+esc(nw.name)+' signs in with '+esc(p.email)+'.' : '')+' Hand things over to '+esc(fname(nw))+' below.</p></div>'
+        : '<details class="lvgnew"><summary>Someone new taking over, with the same email?</summary><p class="hint" style="margin:6px 0">Add them here first, so you can hand things over to them. '+(p.email ? esc(p.email)+' moves to them when you mark '+esc(fname(p))+' as left.' : '')+'</p>'
+          + '<div class="sgrid"><div class="fld"><label for="lvgNewName">New person\'s name</label><input id="lvgNewName" type="text" autocomplete="off"></div><div class="fld"><label for="lvgNewPhone">Phone</label><input id="lvgNewPhone" type="tel" inputmode="tel" autocomplete="off"></div></div>'
+          + '<div class="actions"><button class="btn sm" type="button" data-lvgnew>Add as the new '+esc(roleName(p))+'</button></div></details>')
       + '<ol class="lvgl">'+C.steps.map(s=>'<li class="'+(s.done?'ok':'')+'"><span class="ck">'+(s.done ? RX.tick : '')+'</span><div><b>'+s.t+'</b><small>'+esc(s.d)+'</small>'
         + (s.done ? '' : s.k==="phone" ? '<div class="actions"><button class="btn sm" type="button" data-lvgdo="phone">Sign out every phone</button></div>'
-          : s.k==="dealers" ? '<div class="actions"><select id="lvgRep" aria-label="Move dealers to">'+(repsO.length ? repsO : others).map(z=>'<option value="'+z.id+'">'+esc(z.name)+'</option>').join("")+'</select><button class="btn sm" type="button" data-lvgdo="dealers">Move</button></div>'
-          : s.k==="tasks" ? '<div class="actions"><select id="lvgTk" aria-label="Hand tasks to">'+others.map(z=>'<option value="'+z.id+'">'+esc(z.name)+'</option>').join("")+'</select><button class="btn sm" type="button" data-lvgdo="tasks">Hand over</button></div>'
+          : s.k==="dealers" ? '<div class="actions"><select id="lvgRep" aria-label="Move dealers to">'+(repsO.length ? repsO : others).map(z=>'<option value="'+z.id+'"'+(z.id===p.replacedBy?' selected':'')+'>'+esc(z.name)+'</option>').join("")+'</select><button class="btn sm" type="button" data-lvgdo="dealers">Move</button></div>'
+          : s.k==="tasks" ? '<div class="actions"><select id="lvgTk" aria-label="Hand tasks to">'+others.map(z=>'<option value="'+z.id+'"'+(z.id===p.replacedBy?' selected':'')+'>'+esc(z.name)+'</option>').join("")+'</select><button class="btn sm" type="button" data-lvgdo="tasks">Hand over</button></div>'
           : s.k==="cash" ? '<div class="actions"><button class="btn sm" type="button" data-lvgdo="cash">'+inr(C.cash)+' received at the office</button></div>' : '')+'</div></li>').join("")+'</ol>'
       + '<div class="actions"><button class="btn primary" type="button" data-lvgdone'+(ready?'':' disabled')+'>Mark '+esc(fname(p))+' as left</button>'+(ready ? '' : '<span class="hint">Finish the steps above first.</span>')+'</div>'; }
   const gone = TEAM.filter(z=>z.gone);
@@ -7198,7 +7210,7 @@ function sampleA(){
     if(other) EV.push(Object.assign({}, nx, {id:"evshort", dealer:other.id, place:other.name, m:nx.m-3, gps:{lat:other.lat, lng:other.lng, acc:12}, out:null, hold:null, suspect:null, isNew:false})); }
 }
 document.addEventListener("click", ev=>{
-  const t = ev.target.closest("[data-adjok],[data-adjdecl],[data-rv],[data-rvsend],[data-rvback],[data-stsend],[data-streply],[data-stdiffsave],[data-stdiffno],[data-stall],[data-lvgdo],[data-lvgdone]"); if(!t) return;
+  const t = ev.target.closest("[data-adjok],[data-adjdecl],[data-rv],[data-rvsend],[data-rvback],[data-stsend],[data-streply],[data-stdiffsave],[data-stdiffno],[data-stall],[data-lvgdo],[data-lvgdone],[data-lvgnew]"); if(!t) return;
   const u = me();
   if(t.dataset.adjok || t.dataset.adjdecl){ const j = ADJ.find(z=>z.id===(t.dataset.adjok||t.dataset.adjdecl)), ok = !!t.dataset.adjok, x = dealer(j.dealer) || {name:""};
     Object.assign(j, {status: ok ? "ok" : "declined", okBy:u.id, okD:TODAY, okM:S.now}); awayMark(j); USE.writes++; render();
@@ -7227,7 +7239,17 @@ document.addEventListener("click", ev=>{
     if(k==="cash"){ const oh = officeHeld(p.id); if(oh.length) OC.push({id:"oc"+Date.now(), uid:p.id, to:"owner", items:oh.map(x=>x.key), amt:sumAmt(oh), d:TODAY, m:S.now, status:"ok", got:sumAmt(oh), cBy:u.id, cd:TODAY, cm:S.now}); }
     if(k==="cash" && cashHeld(p.id).length){ const held = cashHeld(p.id), amt = sumAmt(held); HAND.push({id:"h"+Date.now(), uid:p.id, items:held.map(q=>q.id), amt, d:TODAY, m:S.now, status:"ok", got:amt, by:u.id, cd:TODAY, cm:S.now}); toast(inr(amt)+" recorded as received."); }
     USE.writes++; render(); return; }
-  if(t.hasAttribute("data-lvgdone")){ const p = person(S.lvg.id); p.gone = ($("lvgDay")||{}).value || TODAY; S.lvg = null; USE.writes++; render(); toast(p.name+" is marked as left. Their records stay."); return; }
+  if(t.hasAttribute("data-lvgnew")){ const p = person(S.lvg.id), name = (($("lvgNewName")||{}).value||"").trim(); if(!p) return;
+    if(!name){ toast("Write the new person's name."); return; }
+    const id = (p.role==="rep" ? "p" : p.role==="accounts" ? "u" : "s")+Date.now();
+    const n = {id, name, role:p.role, email:"", phone:(($("lvgNewPhone")||{}).value||"").trim(), since:TODAY, device:null, replaces:p.id};
+    if(p.level) n.level = p.level;
+    if(p.role==="rep") Object.assign(n, {travel:p.travel||30, home:null, homeSet:null, consent:null});
+    TEAM.push(n); p.replacedBy = id; USE.writes++; render(); toast(name+" added as the new "+roleName(p)+". Hand things over to them below."); return; }
+  if(t.hasAttribute("data-lvgdone")){ const p = person(S.lvg.id); p.gone = ($("lvgDay")||{}).value || TODAY; S.lvg = null;
+    const nw = p.replacedBy && person(p.replacedBy), em = (p.email||"").toLowerCase();
+    if(nw && em && !nw.email){ p.oldEmail = p.email; p.email = ""; nw.email = em; }
+    USE.writes++; render(); toast(p.name+" is marked as left. Their records stay."+(nw && nw.email===em && em ? " "+nw.name+" now signs in with "+em+"." : "")); return; }
 });
 document.addEventListener("change", ev=>{
   const t = ev.target; if(!t || !t.matches) return;
@@ -11644,8 +11666,8 @@ document.addEventListener("change", e=>{
   if(t.id==="cvSq"){ S.cv.squares = t.checked; if(!t.checked && S.cvSel && S.cvSel.startsWith("c:")) S.cvSel = null; render(); return; }
   if(t.id==="cvOrd"){ S.cv.orders = t.checked; S.cvSel = null; render(); return; }
   if(t.dataset.pmail){ const p = person(t.dataset.pmail), v = t.value.trim().toLowerCase();
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || TEAM.some(x=>x.id!==p.id && (x.email||"")===v)){ t.value = p.email||""; toast("Use a valid email that isn't already registered."); return; }
-    p.email = v; toast(p.name+" now signs in with "+v+"."); return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || mailTaken(v, p.id)){ t.value = p.email||""; toast("Use a valid email that isn't already registered."); return; }
+    mailFree(v); p.email = v; toast(p.name+" now signs in with "+v+"."); return; }
   if(t.dataset.ldstage){ const l = LEADS.find(z=>z.id===t.dataset.ldstage); l.stage = t.value; if(t.value==="won") l.wonD = TODAY; (l.notes = l.notes || []).push({d:TODAY, by:S.as, t:"Moved to "+STG[t.value]+"."}); render(); toast(l.name+": "+STG[t.value]+"."); return; }
   if(t.dataset.ldnext){ const l = LEADS.find(z=>z.id===t.dataset.ldnext); if(t.value && t.value < TODAY){ t.value = l.next||""; toast("Pick today or a later date."); return; } l.next = t.value || null; render(); toast(t.value ? "Follow up on "+fdate(t.value)+"." : "No follow-up date."); return; }
   if(t.hasAttribute("data-qon")){ SET.quiet.on = t.checked; render(); toast(t.checked ? "Quiet hours on." : "Quiet hours off."); return; }
@@ -11876,8 +11898,8 @@ document.addEventListener("submit", e=>{
     SET.offices.push({id:"of"+Date.now(), name:nm, lat:g.lat, lng:g.lng, r:150}); render(); toast(nm+" added where this phone is. Staff can mark attendance within 150 m of it."); return; }
   if(e.target.id==="accForm"){ const name = $("acName").value.trim(), mail = $("acMail").value.trim().toLowerCase();
     if(!name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){ toast("Add a name and a valid email."); return; }
-    if(TEAM.some(p=>(p.email||"")===mail)){ toast(mail+" is already registered."); return; }
-    const lvl = $("acLevel").value; TEAM.push({id:"u"+Date.now(), email:mail, name, role:"accounts", level:lvl, since:TODAY, phone:$("acPhone").value.trim(), device:null}); render(); toast(name+" added to Accounts as "+LEVEL[lvl]+". Register their face on Today → Office attendance."); return; }
+    if(mailTaken(mail)){ toast(mail+" is already registered."); return; }
+    mailFree(mail); const lvl = $("acLevel").value; TEAM.push({id:"u"+Date.now(), email:mail, name, role:"accounts", level:lvl, since:TODAY, phone:$("acPhone").value.trim(), device:null}); render(); toast(name+" added to Accounts as "+LEVEL[lvl]+". Register their face on Today → Office attendance."); return; }
   if(e.target.id==="lvForm"){
     const F = S.lv, p = me(), why = String(F.why||"").trim();
     if(!F.from || !F.to || F.to < F.from){ toast("Pick the first and last day of your leave."); return; }
@@ -11979,13 +12001,13 @@ document.addEventListener("submit", e=>{
   if(e.target.id==="staffForm"){
     const name = $("stName").value.trim(); if(!name) return;
     const role = $("stRole").value;
-    const em = $("stMail").value.trim().toLowerCase(); if(TEAM.some(x=>(x.email||"")===em)){ toast(em+" is already registered."); return; }
+    const em = $("stMail").value.trim().toLowerCase(); if(mailTaken(em)){ toast(em+" is already registered."); return; } mailFree(em);
     TEAM.push({id:"s"+Date.now(), name, role, email:em, phone:$("stPhone").value.trim()});
     render(); toast(name+" added as "+STAFF_ROLES[role]+".");
   }
   if(e.target.id==="addForm"){
     const name = $("aName").value.trim(); if(!name) return;
-    const em = $("aMail").value.trim().toLowerCase(); if(TEAM.some(x=>(x.email||"")===em)){ toast(em+" is already registered."); return; }
+    const em = $("aMail").value.trim().toLowerCase(); if(mailTaken(em)){ toast(em+" is already registered."); return; } mailFree(em);
     TEAM.push({id:"p"+Date.now(), name, role:"rep", email:em, phone:$("aPhone").value.trim(), travel:+$("aTravel").value||30, home:null, homeSet:null, consent:null});
     render(); toast(name+" added. Record their consent before they start.");
   }
@@ -12357,6 +12379,7 @@ function syncAccess(){
   if(!stf() || !SYNC.loaded) return;
   const want = new Map();
   TEAM.forEach(p=>{ const em = String(p.email||"").trim().toLowerCase(); if(!em || !/@/.test(em)) return;
+    if(p.gone && want.has(em) && want.get(em).active) return;   // one email, one working person: someone who left never takes it back
     want.set(em, {id:p.id, role:p.role, level:p.level||null, active:!p.gone, name:p.name||""}); });
   want.forEach((a, em)=>{ const cur = SYNC.access.get(em); if(cur && cur.id===a.id && cur.role===a.role && (cur.level||null)===a.level && cur.active===a.active && cur.name===a.name) return;
     if(ACC.role!=="admin" && (a.role==="admin" || a.role==="supervisor" || (cur && (cur.role==="admin" || cur.role==="supervisor")))) return;
