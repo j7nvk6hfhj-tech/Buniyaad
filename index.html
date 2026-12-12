@@ -1481,6 +1481,36 @@ html[data-theme="dark"] .eom .eb{color:#E2C56E}
 .dglist{display:grid;gap:6px}
 .dglist .wi2 .wt{display:grid;gap:1px}
 .dglist .wi2 .wt small{color:var(--muted);font-size:12.5px;font-weight:400}
+/* in-app file viewer */
+#fvroot{position:fixed;inset:0;z-index:400;background:rgba(10,9,8,.72);display:grid;padding:max(14px,env(safe-area-inset-top)) 14px 14px}
+html.fvopen,html.fvopen body{overflow:hidden}
+.fv{background:var(--surface);color:var(--ink);border-radius:18px;display:grid;grid-template-rows:auto auto minmax(0,1fr);overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.45);width:min(1280px,100%);height:100%;justify-self:center}
+.fvbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.fvt{display:grid;min-width:0}
+.fvt b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fvt small{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fvact{display:flex;gap:8px;flex:none}
+.fvact .btn svg{width:16px;height:16px}
+.fvtabs{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;border-bottom:1px solid var(--line)}
+.fvtabs button{appearance:none;border:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:13px;padding:5px 12px;border-radius:999px;white-space:nowrap;cursor:pointer}
+.fvtabs button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.fvbody{overflow:auto;min-height:0;background:var(--surface-2);position:relative}
+.fvmsg{display:grid;justify-items:center;gap:12px;padding:48px 20px;color:var(--muted);text-align:center}
+.fvspin{width:26px;height:26px;border-radius:50%;border:3px solid var(--line-2);border-top-color:var(--gold);animation:fvspin .8s linear infinite}
+@keyframes fvspin{to{transform:rotate(360deg)}}
+.fvpdf{width:100%;height:100%;border:0;display:block;background:#fff}
+.fvpages{display:grid;gap:10px;justify-items:center;padding:10px}
+.fvpages canvas{background:#fff;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.25);max-width:100%;height:auto}
+.fvimg{display:grid;place-items:center;min-height:100%;padding:10px}
+.fvimg img{max-width:100%;max-height:calc(100vh - 140px);object-fit:contain;border-radius:6px}
+.fvsheet{padding:0;min-width:max-content}
+.fvsheet table{border-collapse:collapse;font-size:13px;background:#fff;color:#1d1a17}
+.fvsheet td,.fvsheet th{border:1px solid #d9d4cc;padding:5px 8px;white-space:nowrap;max-width:420px;overflow:hidden;text-overflow:ellipsis}
+.fvsheet tr:first-child td{background:#f1ede6;font-weight:700;position:sticky;top:0}
+.fvdoc{background:#fff;color:#1d1a17;max-width:820px;margin:14px auto;padding:28px 32px;border-radius:6px;line-height:1.55;font-size:15px}
+.fvdoc table{border-collapse:collapse}.fvdoc td,.fvdoc th{border:1px solid #ccc;padding:4px 8px}
+.fvdoc img{max-width:100%}
+@media (max-width:600px){#fvroot{padding:0}.fv{border-radius:0}.fvact .btn span{display:none}.fvdoc{padding:18px;margin:0;border-radius:0}}
 .lvgl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .lvgnew{margin:4px 0 12px}
 details.lvgnew{border:1px solid var(--line);border-radius:12px;padding:10px 12px 14px}
@@ -3527,7 +3557,7 @@ const tSort = (a,b) => { const x = tState(a), y = tState(b); return tRank[x.st]-
 const tOpen = t => ["overdue","today","open"].includes(tState(t).st);
 function inputsHTML(list){
   return '<ul class="tkin">'+list.map(x=>'<li><b>'+esc(x.req)+':</b> '
-    + (x.file ? (x.file.url ? '<a href="'+x.file.url+'" target="_blank" rel="noopener">'+esc(x.file.name)+'</a>' : esc(x.file.name)+' <small>(sample file)</small>') : '')
+    + (x.file ? (x.file.url ? '<a href="'+x.file.url+'" target="_blank" rel="noopener" data-fv="'+esc(x.file.name)+'">'+esc(x.file.name)+'</a>' : esc(x.file.name)+' <small>(sample file)</small>') : '')
     + (x.link ? (x.file?' · ':'')+'<a href="'+esc(x.link)+'" target="_blank" rel="noopener">'+esc(x.link.replace(/^https?:\/\//,"").slice(0,42))+'</a>' : '')+'</li>').join("")+'</ul>';
 }
 const okLink = v => /^https?:\/\/\S+\.\S+/.test(String(v||"").trim());
@@ -6083,13 +6113,75 @@ function rptMark(tid, ix, key){
   USE.writes++;
   if(rptRead(t, e, S.as) && !rvOf(e, S.as)) setTimeout(()=>toast("All opened. Now say if it looks fine or needs a fix."), 60);
 }
-/* One attachment: a real link or uploaded file opens in a new tab; sample files open the preview viewer */
+/* ---------- Files open inside the app (12 Dec 2026): PDF, Excel, Word and photos, with Download. Nothing goes to another website. ---------- */
+const FV_LIB = {xlsx:"https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js", docx:"https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js",
+  pdf:"https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs", pdfw:"https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs"};
+const FVP = {}, fvLib = src => FVP[src] || (FVP[src] = new Promise((res, rej)=>{ const sc = document.createElement("script"); sc.src = src; sc.async = true; sc.onload = res; sc.onerror = ()=>{ delete FVP[src]; rej(new Error("load")); }; document.head.appendChild(sc); }));
+const fvKind = n => { const x = (/\.([a-z0-9]{1,5})$/i.exec(String(n||""))||[])[1]; const e = (x||"").toLowerCase();
+  return e==="pdf" ? "pdf" : ["xlsx","xls","xlsm","csv","ods"].includes(e) ? "sheet" : e==="docx" ? "doc" : ["jpg","jpeg","png","webp","gif"].includes(e) ? "img" : "other"; };
+let FVS = null;
+function fvClose(){ if(!FVS) return; (FVS.urls||[]).forEach(u=>{ try{ URL.revokeObjectURL(u); }catch(_){} }); FVS = null; const r = document.getElementById("fvroot"); if(r) r.remove(); document.documentElement.classList.remove("fvopen"); }
+function fvOpen(url, name, req){
+  fvClose(); FVS = {url, name:name||"File", req:req||"", kind:fvKind(name), urls:[], blob:null};
+  const root = document.createElement("div"); root.id = "fvroot";
+  root.innerHTML = '<div class="fv" role="dialog" aria-modal="true" aria-label="'+esc(FVS.name)+'"><div class="fvbar"><div class="fvt"><b>'+esc(FVS.name)+'</b>'+(FVS.req ? '<small>'+esc(FVS.req)+'</small>' : '')+'</div>'
+    + '<div class="fvact"><button type="button" class="btn sm" data-fvdl><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span>'+LX("Download","डाउनलोड")+'</span></button><button type="button" class="btn sm" data-fvx>'+LX("Close","बंद करें")+'</button></div></div>'
+    + '<div class="fvtabs" hidden></div><div class="fvbody"><div class="fvmsg"><span class="fvspin"></span>'+LX("Opening…","खुल रहा है…")+'</div></div></div>';
+  document.body.appendChild(root); document.documentElement.classList.add("fvopen");
+  fvLoad(FVS);
+}
+async function fvLoad(v){
+  const body = () => FVS===v && document.querySelector("#fvroot .fvbody"), touch = matchMedia("(pointer:coarse)").matches;
+  try{ const r = await fetch(v.url, {mode:"cors", credentials:"omit"}); if(!r.ok) throw new Error(r.status); v.blob = await r.blob(); }catch(_){ v.blob = null; }
+  const b = body(); if(!b) return;
+  const fail = msg => { const b2 = body(); if(b2) b2.innerHTML = '<div class="fvmsg">'+msg+'<div class="actions" style="justify-content:center"><button type="button" class="btn sm primary" data-fvdl>'+LX("Download","डाउनलोड")+'</button><a class="btn sm" href="'+esc(v.url)+'" target="_blank" rel="noopener">'+LX("Open in a new tab","नए टैब में खोलें")+'</a></div></div>'; };
+  if(!v.blob){
+    if(v.kind==="pdf" && !touch){ b.innerHTML = '<iframe class="fvpdf" src="'+esc(v.url)+'" title="'+esc(v.name)+'"></iframe>'; return; }
+    if(v.kind==="img"){ b.innerHTML = '<div class="fvimg"><img src="'+esc(v.url)+'" alt="'+esc(v.name)+'"></div>'; return; }
+    return fail(LX("This file can't be shown inside the app yet.","यह फ़ाइल अभी ऐप के अंदर नहीं दिख सकती।"));
+  }
+  try{
+    if(v.kind==="img"){ const u = URL.createObjectURL(v.blob); v.urls.push(u); b.innerHTML = '<div class="fvimg"><img src="'+u+'" alt="'+esc(v.name)+'"></div>'; return; }
+    if(v.kind==="pdf"){
+      if(!touch){ const u = URL.createObjectURL(new Blob([v.blob], {type:"application/pdf"})); v.urls.push(u); b.innerHTML = '<iframe class="fvpdf" src="'+u+'" title="'+esc(v.name)+'"></iframe>'; return; }
+      const pdfjs = await import(FV_LIB.pdf); pdfjs.GlobalWorkerOptions.workerSrc = FV_LIB.pdfw;
+      const doc = await pdfjs.getDocument({data: new Uint8Array(await v.blob.arrayBuffer())}).promise; const b2 = body(); if(!b2) return;
+      b2.innerHTML = '<div class="fvpages"></div>'; const host = b2.querySelector(".fvpages"), W = Math.min(host.clientWidth || 360, 1100);
+      for(let i = 1; i <= doc.numPages && FVS===v; i++){ const pg = await doc.getPage(i), vp0 = pg.getViewport({scale:1}), sc = W / vp0.width, vp = pg.getViewport({scale: sc * (window.devicePixelRatio||1)});
+        const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height; c.style.width = W+"px"; host.appendChild(c); await pg.render({canvasContext:c.getContext("2d"), viewport:vp}).promise; }
+      return;
+    }
+    if(v.kind==="sheet"){
+      await fvLib(FV_LIB.xlsx); const wb = XLSX.read(new Uint8Array(await v.blob.arrayBuffer()), {type:"array", cellDates:true}); const b2 = body(); if(!b2) return;
+      const tabs = document.querySelector("#fvroot .fvtabs"), show = k => { const ws = wb.Sheets[wb.SheetNames[k]], b3 = body(); if(!b3) return;
+        b3.innerHTML = '<div class="fvsheet">'+(ws && ws["!ref"] ? XLSX.utils.sheet_to_html(ws, {header:"", footer:""}) : '<p class="fvmsg">'+LX("This sheet is empty.","यह शीट ख़ाली है।")+'</p>')+'</div>';
+        tabs.querySelectorAll("button").forEach((t, j)=>t.classList.toggle("on", j===k)); };
+      if(wb.SheetNames.length > 1){ tabs.hidden = false; tabs.innerHTML = wb.SheetNames.map((n, k)=>'<button type="button" data-fvsheet="'+k+'">'+esc(n)+'</button>').join(""); tabs.onclick = ev=>{ const t = ev.target.closest("[data-fvsheet]"); if(t) show(+t.dataset.fvsheet); }; }
+      show(0); return;
+    }
+    if(v.kind==="doc"){ await fvLib(FV_LIB.docx); const out = await mammoth.convertToHtml({arrayBuffer: await v.blob.arrayBuffer()}); const b2 = body(); if(!b2) return;
+      const box = document.createElement("div"); box.className = "fvdoc"; box.innerHTML = out.value; box.querySelectorAll("script,iframe,object,embed").forEach(n=>n.remove()); b2.innerHTML = ""; b2.appendChild(box); return; }
+    fail(LX("There's no preview for this kind of file.","इस तरह की फ़ाइल का प्रीव्यू नहीं है।"));
+  }catch(err){ console.warn("[viewer]", err); fail(LX("Couldn't show this file.","यह फ़ाइल नहीं दिख सकी।")); }
+}
+function fvDownload(){ const v = FVS; if(!v) return;
+  if(v.blob){ const u = URL.createObjectURL(v.blob), a = document.createElement("a"); a.href = u; a.download = v.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u), 4000); toast(LX("Saved as ","इस नाम से सेव: ")+v.name); return; }
+  window.open(v.url, "_blank", "noopener"); }
+document.addEventListener("click", e=>{
+  const a = e.target.closest && e.target.closest("a[data-fv]");
+  if(a){ e.preventDefault(); fvOpen(a.getAttribute("href"), a.dataset.fv, a.dataset.fvreq||""); return; }
+  if(!FVS) return;
+  if(e.target.closest("[data-fvx]") || e.target.id==="fvroot"){ fvClose(); return; }
+  if(e.target.closest("[data-fvdl]")){ fvDownload(); return; }
+}, true);
+document.addEventListener("keydown", e=>{ if(FVS && e.key==="Escape") fvClose(); });
+/* One attachment: a link opens in a new tab; an uploaded file opens inside the app; sample files open the preview viewer */
 function rptAtt(t, ix, e, key, uid){
   const [i, kind] = key.split("."), x = (e.inputs||[])[+i] || {}, done = seenBy(e, uid).includes(key), ref = t.id+"|"+ix+"|"+key;
   const name = kind==="l" ? x.link.replace(/^https?:\/\//,"").slice(0,46) : x.file.name, icon = kind==="l" ? RX.link : /\.(xlsx?|csv)$/i.test(name) ? RX.sheet : RX.doc;
   const real = kind==="l" ? !e.sample : !!(x.file && x.file.url), href = kind==="l" ? x.link : (x.file && x.file.url);
   const inner = (done ? RX.tick : icon)+'<span><b>'+esc(name)+'</b><small>'+esc(x.req)+(done ? '<i class="uq"> · opened</i>' : '')+'</small></span>';
-  return real ? '<a class="rpa'+(done?' done':'')+'" href="'+esc(href)+'" target="_blank" rel="noopener" data-rpo="'+ref+'">'+inner+'</a>'
+  return real ? '<a class="rpa'+(done?' done':'')+'" href="'+esc(href)+'" target="_blank" rel="noopener" data-rpo="'+ref+'"'+(kind==="l" ? '' : ' data-fv="'+esc(name)+'" data-fvreq="'+esc(x.req||"")+'"')+'>'+inner+'</a>'
               : '<button type="button" class="rpa'+(done?' done':'')+'" data-rpo="'+ref+'">'+inner+'</button>';
 }
 function rptEntryHTML(t, it, uid){
@@ -12185,7 +12277,14 @@ function mediaPaths(v, path, out){
 }
 const atPath = (o, p) => p.reduce((x, k)=>x==null ? x : x[k], o);
 function setPath(o, p, val){ const last = p[p.length-1], par = atPath(o, p.slice(0,-1)); if(par && typeof par==="object") par[last] = val; }
-const extOf = t => ({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","audio/webm":"webm","audio/ogg":"ogg","audio/mp4":"m4a","application/pdf":"pdf"})[t] || (t && t.split("/")[1] || "bin").replace(/[^a-z0-9]/gi,"").slice(0,6);
+const extOf = t => ({"image/jpeg":"jpg","image/png":"png","image/webp":"webp","audio/webm":"webm","audio/ogg":"ogg","audio/mp4":"m4a","application/pdf":"pdf",
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":"xlsx","application/vnd.ms-excel":"xls","text/csv":"csv",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document":"docx","application/msword":"doc",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation":"pptx","application/vnd.ms-powerpoint":"ppt",
+  "text/plain":"txt","application/zip":"zip","image/heic":"heic"})[t] || (t && t.split("/")[1] || "bin").replace(/[^a-z0-9]/gi,"").slice(0,6);
+/* A document keeps its own name: the stored file ends in its real extension and downloads as "NOV SALARY 2026.xlsx" (12 Dec 2026) */
+const extOfName = n => { const m = /\.([a-z0-9]{1,5})$/i.exec(String(n||"")); return m ? m[1].toLowerCase() : ""; };
+const dispOf = n => { const a = String(n||"file").replace(/[^\x20-\x7e]/g, "_").replace(/["\\]/g, "_"); return 'inline; filename="'+a+'"; filename*=UTF-8\'\''+encodeURIComponent(String(n||"file")); };
 async function toBlob(s){ const r = await fetch(s); return await r.blob(); }
 function mediaStart(st, k, r, p){
   const mk = st.g+"|"+k+"|"+JSON.stringify(p), src = atPath(r, p);
@@ -12201,8 +12300,10 @@ async function mediaUpload(mk, blob){
   try{
     if(!navigator.onLine) throw new Error("offline");
     const face = M.st==="SELFS" || M.st==="OATT" || (M.st==="TEAM" && M.p[0]==="face");
-    const path = "media/"+myId()+"/"+(face ? "face" : "doc")+"-"+M.st.toLowerCase()+"-"+String(M.k).replace(/[^a-z0-9_-]/gi,"").slice(0,40)+"-"+Date.now().toString(36)+"."+extOf(blob.type);
-    const url = await FX().upload(path, blob);
+    const st0 = SDG[M.st], r0 = st0 && st0.get().find(x=>x && typeof x==="object" && keyOf(st0, x)===M.k), par = r0 && M.p[M.p.length-1]==="url" ? atPath(r0, M.p.slice(0,-1)) : null;
+    const fname = !face && par && typeof par.name==="string" ? par.name : "";
+    const path = "media/"+myId()+"/"+(face ? "face" : "doc")+"-"+M.st.toLowerCase()+"-"+String(M.k).replace(/[^a-z0-9_-]/gi,"").slice(0,40)+"-"+Date.now().toString(36)+"."+(extOfName(fname) || extOf(blob.type));
+    const url = await FX().upload(path, blob, fname ? {contentDisposition: dispOf(fname)} : null);
     const st = SDG[M.st], r = st.get().find(x=>x && typeof x==="object" && keyOf(st, x)===M.k);
     if(r && atPath(r, M.p)===M.src) setPath(r, M.p, url);
     if(r && M.st==="TEAM" && typeof atPath(r, M.p)==="string" && M.src.startsWith("data:")) setPath(r, M.p, url);

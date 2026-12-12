@@ -54,9 +54,9 @@ window.FBX = {
   },
   set(path, data) { return setDoc(doc(db, path), data); },
   del(path) { return deleteDoc(doc(db, path)); },
-  async upload(path, blob) {
+  async upload(path, blob, meta) {
     const r = ref(storage, path);
-    await uploadBytes(r, blob, { contentType: blob.type || "application/octet-stream" });
+    await uploadBytes(r, blob, Object.assign({ contentType: blob.type || "application/octet-stream" }, meta || {}));
     return getDownloadURL(r);
   },
   async pushToken(vapidKey, reg) {
