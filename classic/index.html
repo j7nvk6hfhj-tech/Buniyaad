@@ -3738,7 +3738,10 @@ function submitFace(uid, url, gps, when, x, other){
   const a = {id:"oa"+Date.now(), kind, uid, d:TODAY, m:S.now, gps, distM:n.m, office:n.o.name, score, status: ok ? "ok" : "review", photo:url, tries:O.tries};
   OATT.push(a); S.oa = null; USE.photos++; render();
   const what = kind==="out" ? "Check-out" : "Attendance";
-  if(ok) toast(kind==="out" ? "Checked out at "+fmt(a.m)+(a.m < SET.oEnd ? ", before "+fmt(SET.oEnd)+"." : ". See you tomorrow.") : "Attendance marked at "+fmt(a.m)+": "+OAK[oaAtt(a.m)].toLowerCase()+".");
+  const dy = kind==="in" ? oaDay(p, TODAY) : null, aw0 = dy && dy.aw && dy.aw.m < a.m ? dy.aw : null;
+  if(ok) toast(kind==="out" ? "Checked out at "+fmt(a.m)+(a.m < SET.oEnd ? ", before "+fmt(SET.oEnd)+"." : ". See you tomorrow.")
+    : aw0 ? LX("Back at the office at "+fmt(a.m)+". Your day started at "+fmt(aw0.m)+(aw0.why===MKT ? " in the market" : " outside the office")+": "+OAK[oaAtt(aw0.m)].toLowerCase()+".", fmt(a.m)+" पर ऑफ़िस वापस। आपका दिन "+fmt(aw0.m)+" पर "+(aw0.why===MKT ? "मार्केट में" : "ऑफ़िस के बाहर")+" शुरू हुआ: "+({ok:"समय पर", late:"देर से", half:"आधा दिन"})[oaAtt(aw0.m)]+"।")
+    : "Attendance marked at "+fmt(a.m)+": "+OAK[oaAtt(a.m)].toLowerCase()+".");
   else { toast(score==null ? (p.face && p.face.desc ? "Attendance saved. The face check couldn't run on this phone just now, so the Admin will check the photo." : "Attendance saved. Your face isn't registered yet, so the Admin will check the photo.") : "Your face didn't match after 3 tries. The Admin will check the photo.");
     notify("oatt", TEAM.filter(z=>STAFF_ROLES[z.role] && z.id!==uid).map(z=>z.id), what+" to review: "+p.name, (score==null ? "Face check not run" : "Face didn't match after 3 tries")+" at "+fmt(a.m)+", "+a.office+"."); }
 }
@@ -3763,7 +3766,7 @@ function adminOffice(){
     return '<article class="oacard"><div class="top"><div class="who"><span class="av">'+esc(initials(p.name))+'</span><div><b>'+esc(p.name)+'</b><small>'+esc(roleName(p))+'</small></div></div><span class="st '+OAC[x.k]+'">'+(x.label||OAK[x.k])+'</span></div>'
       + awayLine(p, day)
       + (a ? '<div class="facepair'+(o?' three':'')+'"><figure><img src="'+faceUrl(p)+'" alt="Registered face of '+esc(p.name)+'"><figcaption>Registered</figcaption></figure>'+fig(a,"In")+fig(o,"Out")+'</div>'
-          + '<dl class="fx"><dt>In at</dt><dd>'+fmt(a.m)+' <small>'+OAK[oaAtt(a.m, day)].toLowerCase()+editedTxt(a)+'</small></dd>'
+          + '<dl class="fx"><dt>In at</dt><dd>'+fmt(a.m)+' <small>'+(x.aw && x.aw.m < a.m ? LX(x.aw.why===MKT ? "back from the market" : "back at the office", x.aw.why===MKT ? "मार्केट से वापस" : "ऑफ़िस वापस") : OAK[oaAtt(a.m, day)].toLowerCase())+editedTxt(a)+'</small></dd>'
           + (needsOut(p) ? '<dt>Out at</dt><dd>'+(o ? fmt(o.m)+' <small>'+dur(o.m-a.m)+' at the office'+(x.early?' · <span class="bad">left early</span>':'')+editedTxt(o)+'</small>' : x.noOut ? '<span class="bad">Didn\'t check out</span>' : '<span class="hint">Not yet</span>')+'</dd>' : '')
           + (a.src!=="admin" ? '<dt>Where</dt><dd>'+esc(a.office)+' <small>'+a.distM+' m away · ±'+a.gps.acc+' m · <a href="'+mapUrl(a.gps)+'" target="_blank" rel="noopener">map</a></small></dd><dt>Face</dt><dd>'+(a.status==="review"?'<span class="bad">'+a.score+'% after '+a.tries+' tries</span>':'<span class="ok">'+a.score+'% match</span>')+(o && o.src!=="admin" ? ' <small>· out '+(o.status==="review"?'<span class="bad">'+o.score+'%</span>':o.score+'%')+'</small>' : '')+'</dd>' : '')+'</dl>'
           + revBtns(a) + revBtns(o)
@@ -10812,7 +10815,8 @@ function ppgSheet(){
     if(vv.length) extra.push(lpgSec(LX("Today's visits","आज की विज़िट"), i.visits.length, vv.map(v=>{ const d = dealer(v.dealer); return lpgRow(fmt(v.m)+' · '+esc(d ? d.name : (v.place||"")), '', ''); }), ''));
   } else if(needsFace(p) && (adm || self)){ const a = oaDay(p, TODAY);
     rows.push(lpgRow(LX("Today","आज"), '', esc(a.label || OAL[a.k] || "")));
-    if(a.a) rows.push(lpgRow(LX("Marked in","आए"), '', fmt(a.a.m)));
+    if(a.aw && (!a.a || a.aw.m < a.a.m)) rows.push(lpgRow(a.aw.why===MKT ? LX("In the market","मार्केट में") : LX("Started outside","बाहर से शुरुआत"), '', fmt(a.aw.m)));
+    if(a.a) rows.push(lpgRow(a.aw && a.aw.m < a.a.m ? LX("Back at the office","ऑफ़िस वापस") : LX("Marked in","आए"), '', fmt(a.a.m)));
     if(a.out) rows.push(lpgRow(LX("Checked out","गए"), '', fmt(a.out.m)));
   }
   const tks = TASKS.filter(t=>tVisible(t) && !t.closed && t.to===p.id && (adm || self || t.by===S.as) && ["overdue","today"].includes(tState(t).st));
