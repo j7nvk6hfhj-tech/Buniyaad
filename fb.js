@@ -54,9 +54,14 @@ window.FBX = {
     return s.exists() ? s.data() : null;
   },
   listen(colPath, wh, onChanges, onError) {
-    return onSnapshot(mkQuery(colPath, wh), (snap) => {
+    // includeMetadataChanges: Google also says "your copy is up to date" when nothing changed, so the app knows a full load finished
+    let lastFromCache = null;
+    return onSnapshot(mkQuery(colPath, wh), { includeMetadataChanges: true }, (snap) => {
       const ch = snap.docChanges().map((c) => ({ type: c.type, id: c.doc.id, data: c.type === "removed" ? null : plain(c.doc.data()) }));
-      onChanges(ch, { fromCache: snap.metadata.fromCache });
+      const fc = snap.metadata.fromCache;
+      if (!ch.length && fc === lastFromCache) return;          // only a pending-write flag changed: nothing for the app
+      lastFromCache = fc;
+      onChanges(ch, { fromCache: fc });
     }, (e) => onError && onError(e));
   },
   // What this phone already holds for a query, without asking Google (costs no reads)
