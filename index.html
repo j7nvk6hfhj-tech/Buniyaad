@@ -12244,7 +12244,7 @@ function sj(v){
   if(Array.isArray(v)) return "["+v.map(sj).join(",")+"]";
   return "{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+sj(v[k])).join(",")+"}";
 }
-const strip = o => { const r = Object.assign({}, o); delete r._u; delete r._d; return r; };
+const strip = o => { const r = Object.assign({}, o); delete r._u; delete r._d; delete r._at; return r; };
 const safeId = s => { s = String(s).replace(/\//g, "∕"); return s==="." || s===".." || /^__.*__$/.test(s) || !s ? "k_"+s : s; };
 const K_ = new WeakMap();
 function keyOf(st, r){
@@ -12332,6 +12332,7 @@ function put(path, data){
 function drop(path){
   SYNC.pend++; connChipSoon();
   FX().del(path).then(()=>{ SYNC.pend--; connChip(); }, e=>{ SYNC.pend--; refused(path, e); connChip(); });
+  FX().set("dlog/"+safeId(myId()+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)), {p:path, by:myId()}).catch(()=>{});
 }
 function refused(path, e){
   const code = String(e && (e.code || e.message) || e);
@@ -12435,12 +12436,69 @@ function applyRemote(){
   if(changed && SYNC.loaded && !S.login) safeRender();
   else if(changed && S.login && S.login.step==="wait"){ waitCheck(); if(S.login) render(); }
 }
+/* ---------- loading only what changed (12 Dec 2026) ----------
+   Each phone keeps a full copy. A full load from Google happens on the first open of each day (and the first ever);
+   other opens take the copy and ask Google only for records saved after the newest one the phone holds,
+   plus the deletion notes in dlog. Orders stay on full loading: the server updates them without a save time. */
+/* Lists a rep's screens never show: a rep's phone doesn't download them (12 Dec 2026).
+   Checked by comparing every rep screen with and without them. */
+const REP_SKIP = new Set(Array.isArray(window.BNY_REPSKIP) ? window.BNY_REPSKIP : ["SETLOG","OC","CHG"]);
+const repSkip = st => !!ACC && ACC.role==="rep" && REP_SKIP.has(st.g);
+const DELTA = {full: 20*3600e3, margin: 10*60e3, skip: new Set(["ord"]), known: new Map(), subs: new Map(), wait: []};
+const dMarkKey = colPath => "bny.sync|"+myId()+"|"+(ACC && ACC.role)+"|"+(ACC && ACC.level || "")+"|"+colPath;   // per person and role: a shared laptop never reuses another person's copy
+function dMark(colPath){ try{ return JSON.parse(localStorage.getItem(dMarkKey(colPath))||"null"); }catch(_){ return null; } }
+function dSetMark(colPath){ try{ localStorage.setItem(dMarkKey(colPath), JSON.stringify({full:Date.now()})); }catch(_){} }
+const okWh = (wh, d) => (wh||[]).every(([f, op, v])=>{ const x = d && d[f]; if(x===undefined) return false; return op==="==" ? x===v : op===">=" ? x>=v : op===">" ? x>v : op==="<=" ? x<=v : op==="<" ? x<v : true; });
 function sub(colPath, wh, st, col){
   let first = true; SYNC.waiting++;
   const done = () => { if(first){ first = false; SYNC.waiting--; if(SYNC.waiting<=0 && SYNC.firstDone) SYNC.firstDone(); } };
-  const un = FX().listen(colPath, wh, (changes, meta)=>{ onDocs(st, col, changes); done(); },
-    e=>{ console.warn("[live] can't read", colPath, e && (e.code || e.message)); done(); });
-  SYNC.subs.push(un);
+  DELTA.subs.set(colPath, {st, col, wh});
+  const w0 = DELTA.wait.filter(x=>x.par===colPath); if(w0.length){ DELTA.wait = DELTA.wait.filter(x=>x.par!==colPath); setTimeout(()=>w0.forEach(dlogApply), 0); }
+  const note = changes => changes.forEach(c=>{ const p = colPath+"/"+c.id; if(c.type==="removed") DELTA.known.delete(p); else if(c.data) DELTA.known.set(p, +c.data._at || 0); });
+  const full = () => {
+    let marked = false;
+    const un = FX().listen(colPath, wh, (changes, meta)=>{ note(changes); onDocs(st, col, changes); done();
+        if(!marked && meta && meta.fromCache===false){ marked = true; dSetMark(colPath); } },
+      e=>{ console.warn("[live] can't read", colPath, e && (e.code || e.message)); done(); });
+    SYNC.subs.push(un);
+  };
+  const m = dMark(colPath);
+  if(!SYNC.dlogOk || DELTA.skip.has(col) || !m || Date.now() - m.full > DELTA.full || Date.now() < m.full || !FX().fromCache) return full();
+  FX().fromCache(colPath, wh).then(docs=>{
+    let T = 0; docs.forEach(d=>{ const a = +((d.data||{})._at) || 0; if(a > T) T = a; });
+    note(docs.map(d=>({type:"added", id:d.id, data:d.data})));
+    onDocs(st, col, docs.map(d=>({type:"added", id:d.id, data:d.data})));
+    const un = FX().listen(colPath, [["_at", ">", T ? T - DELTA.margin : 0]], (changes)=>{
+        const ch = changes.map(c=>c.type==="removed" || okWh(wh, c.data) ? c : {type:"removed", id:c.id});
+        note(ch); onDocs(st, col, ch); done(); },
+      e=>{ console.warn("[live] can't read changes", colPath, e && (e.code || e.message)); done(); });
+    SYNC.subs.push(un);
+  }).catch(e=>{ console.warn("[live] phone copy not readable, loading in full", colPath, e && (e.message||e)); full(); });
+}
+/* Deletion notes: remove the record here too, unless it was saved again after the deletion */
+function dlogListen(){
+  if(!SYNC.dlogOk || !FX().fromCache) return;
+  FX().fromCache("dlog", []).then(docs=>{
+    let T = 0; docs.forEach(d=>{ const a = +((d.data||{})._at) || 0; if(a > T) T = a; });
+    const since = T ? T - DELTA.margin : Date.now() - 48*3600e3;
+    SYNC.subs.push(FX().listen("dlog", [["_at", ">", since]], changes=>{
+      changes.forEach(c=>{ if(c.type==="removed" || !c.data || !c.data.p) return; const p = String(c.data.p);
+        dlogApply({p, par:p.split("/").slice(0,-1).join("/"), at:+c.data._at || 0}); }); }, e=>console.warn("[live] deletion notes", e && (e.code||e.message))));
+  }).catch(()=>{});
+}
+function dlogApply(x){
+  const S0 = DELTA.subs.get(x.par); if(!S0){ if(DELTA.wait.length < 2000) DELTA.wait.push(x); return; }
+  if((DELTA.known.get(x.p) || 0) > x.at) return;                     // saved again after it was deleted
+  if(!DELTA.known.has(x.p)) return;                                    // this phone doesn't hold it
+  Promise.resolve(FX().exists ? FX().exists(x.p) : false).then(ex=>{ if(ex) return; DELTA.known.delete(x.p); onDocs(S0.st, S0.col, [{type:"removed", id:x.p.split("/").pop()}]); }).catch(()=>{});
+}
+/* Is the deletion-note rule published? Checked once a day; until it is, every open loads in full, as before. */
+function dlogProbe(){
+  let c = null; try{ c = JSON.parse(localStorage.getItem("bny.dlogok|"+myId())||"null"); }catch(_){}
+  SYNC.dlogOk = !!(c && c.ok);
+  if(c && c.ok && Date.now() - c.at < 12*3600e3) return;          // not confirmed yet: check again on every open
+  FX().set("dlog/probe-"+safeId(myId()), {p:"", by:myId()}).then(()=>{ try{ localStorage.setItem("bny.dlogok|"+myId(), JSON.stringify({ok:true, at:Date.now()})); }catch(_){} },
+    ()=>{ try{ localStorage.setItem("bny.dlogok|"+myId(), JSON.stringify({ok:false, at:Date.now()})); }catch(_){} SYNC.dlogOk = false; });
 }
 function winFrom(){ return addDays(TODAY, -(stf() ? (+CFG.daysStaff || 120) : (+CFG.daysOthers || 70))); }
 function groupOwners(g){
@@ -12450,17 +12508,18 @@ function groupOwners(g){
 }
 function startGroups(ids){
   SD.forEach(st=>(st.grp||[]).forEach(g=>{
-    if(g.fixed) return;
+    if(g.fixed || repSkip(st)) return;
     const all = stf() || (g.lvl==="pay" && ofc());
     ids.forEach(id=>{ if(!all && id!==myId()) return; if(g.lvl==="staff" && !stf()) return;
       sub(g.col+"/"+safeId(id)+"/r", st.win ? [["_d", ">=", winFrom()]] : [], st, g.col); });
   }));
 }
 function startSync(){
-  SYNC.on = true; SYNC.owners = new Set([myId()]);
+  SYNC.on = true; SYNC.owners = new Set([myId()]); dlogProbe(); dlogListen();
   const firstLoad = new Promise(res=>{ SYNC.firstDone = res; });
   SD.forEach(st=>{
     if(st.staffOnly && !stf()) return;
+    if(repSkip(st)) return;
     st.ld = true;
     if(st.col) sub(st.col, st.win && !st.obj ? [["d", ">=", winFrom()]] : [], st, st.col);
     (st.grp||[]).forEach(g=>{ if(g.fixed && stf()) sub(g.col+"/"+g.fixed+"/r", [], st, g.col); });
