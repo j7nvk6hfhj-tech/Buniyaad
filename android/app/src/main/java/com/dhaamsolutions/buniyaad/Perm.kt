@@ -48,7 +48,7 @@ object Perm {
 
     fun summary(c: Context): JSONObject = JSONObject()
         .put("fine", fine(c)).put("always", always(c)).put("activity", activity(c)).put("notif", notif(c))
-        .put("gps", gpsOn(c)).put("battery", batteryFree(c)).put("strict", strictBrand()).put("camera", camera(c))
+        .put("gps", gpsOn(c)).put("battery", batteryFree(c)).put("installs", c.packageManager.canRequestPackageInstalls()).put("strict", strictBrand()).put("camera", camera(c))
         .put("brand", Build.MANUFACTURER ?: "").put("model", Build.MODEL ?: "").put("sdk", Build.VERSION.SDK_INT)
 
     // ---- settings pages ----

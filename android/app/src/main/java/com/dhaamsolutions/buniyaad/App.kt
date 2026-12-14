@@ -9,6 +9,10 @@ class App : Application() {
         super.onCreate()
         initFirebase(this)
         Notes.channels(this)
+        // Every 6 hours or so: is there a newer app? (all app users, reps or not)
+        androidx.work.WorkManager.getInstance(this).enqueueUniquePeriodicWork("update", androidx.work.ExistingPeriodicWorkPolicy.KEEP,
+            androidx.work.PeriodicWorkRequestBuilder<UpdateWorker>(6, java.util.concurrent.TimeUnit.HOURS)
+                .setConstraints(androidx.work.Constraints.Builder().setRequiredNetworkType(androidx.work.NetworkType.CONNECTED).build()).build())
     }
 
     companion object {

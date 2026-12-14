@@ -130,6 +130,10 @@ class SyncWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
     }
 }
 
+class UpdateWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
+    override suspend fun doWork(): Result { runCatching { Updater.check(applicationContext) }; return Result.success() }
+}
+
 /** Every 15 minutes or so (Android decides): the regular check, and "Location off" if it is off */
 class QuietWorker(c: Context, p: WorkerParameters) : CoroutineWorker(c, p) {
     override suspend fun doWork(): Result {

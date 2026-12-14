@@ -5,6 +5,7 @@ name: Build the Buniyaad Android app
 # when it passed, buniyaad.apk. A commit whose message contains [release] is also published as
 # the latest GitHub release, so this link always gives the newest app:
 #   https://github.com/j7nvk6hfhj-tech/Buniyaad/releases/latest/download/buniyaad.apk
+# version.txt beside it holds the version number; the app checks it and updates itself.
 # Signing: repository secrets ANDROID_KS_B64 (the keystore, base64), ANDROID_KS_PASS, ANDROID_KS_ALIAS.
 # Without them the app is signed with a throwaway test key (fine for testing, not for the team).
 
@@ -70,6 +71,7 @@ jobs:
           { echo "outcome=$OUTCOME"; echo "commit=$SHA"; echo "run=$RUN"; echo "version=1.0.$RUN"; cat "$RUNNER_TEMP/signing.txt"; date -u; } > status.txt
           APK="$GITHUB_WORKSPACE/android/app/build/outputs/apk/release/app-release.apk"
           if [ -f "$APK" ]; then cp "$APK" buniyaad.apk; sha256sum buniyaad.apk >> status.txt; fi
+          echo "$RUN" > version.txt
           git init -q -b android-log
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
@@ -83,4 +85,6 @@ jobs:
           tag_name: app-1.0.${{ github.run_number }}
           name: Buniyaad app 1.0.${{ github.run_number }}
           make_latest: true
-          files: ${{ runner.temp }}/out/buniyaad.apk
+          files: |
+            ${{ runner.temp }}/out/buniyaad.apk
+            ${{ runner.temp }}/out/version.txt

@@ -98,7 +98,9 @@ class MainActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) { super.onSaveInstanceState(outState); web.saveState(outState) }
     override fun onNewIntent(intent: Intent) { super.onNewIntent(intent); takeIntent(intent); deliver() }
-    override fun onResume() { super.onResume(); resumed() }
+    override fun onResume() { super.onResume(); Updater.foreground = true; resumed()
+        lifecycleScope.launch(Dispatchers.IO) { runCatching { Updater.check(applicationContext) } } }
+    override fun onPause() { super.onPause(); Updater.foreground = false }
 
     /** Tell the page the app came back (after a settings page, for example) */
     fun resumed() {
@@ -198,6 +200,7 @@ class MainActivity : AppCompatActivity() {
                 "oem" -> settingsLauncher.launch(Perm.firstWorking(this, Perm.oemIntents()) ?: Perm.appSettings(this))
                 "gps" -> settingsLauncher.launch(Perm.locationSettings())
                 "camera" -> permLauncher.launch(arrayOf(Manifest.permission.CAMERA))
+                "installs" -> settingsLauncher.launch(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:$packageName")))
                 else -> settingsLauncher.launch(Perm.appSettings(this))
             }
         } catch (e: Exception) {
