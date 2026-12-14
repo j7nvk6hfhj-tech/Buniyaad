@@ -2373,6 +2373,9 @@ body{min-height:100vh;padding-top:env(safe-area-inset-top,0px)}
 #qmsheet .qmi{width:24px;height:24px;border-radius:50%;border:2px solid var(--line-2);display:grid;place-items:center;font-weight:700;color:#fff}
 #qmsheet li.ok .qmi{background:var(--done);border-color:var(--done)}
 @media (min-width:700px){#qmsheet .qmbg{place-items:center}}
+#appupd{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:250;display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--graphite);color:var(--on-graphite);border-radius:14px;padding:10px 12px;box-shadow:var(--sh-2);font-size:13.5px}
+#appupd .btn{background:var(--on-graphite);color:var(--graphite);border-color:transparent;white-space:nowrap}
+@media (min-width:1000px){#appupd{left:auto;right:20px;bottom:20px;max-width:420px}}
 .rights{margin:18px 0 8px;text-align:center;font-size:11.5px;color:var(--muted);letter-spacing:.01em}
 .gcard .rights{margin:4px 0 0}
 main .rights{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
@@ -13734,6 +13737,7 @@ function qmSteps(s){
     {k:"always", ok:!!s.always, req:true, t:LX("Location: Allow all the time","लोकेशन: हर समय अनुमति दें"), sub:LX("On the next screen choose “Allow all the time”.","अगली स्क्रीन पर “हर समय अनुमति दें” चुनें।"), b:LX("Allow","अनुमति दें")},
     {k:"activity", ok:s.activity!==false, req:true, t:LX("Physical activity: Allow","शारीरिक गतिविधि: अनुमति दें"), sub:LX("Tells the app when you start or stop moving.","ऐप को बताता है कि आप कब चले या रुके।"), b:LX("Allow","अनुमति दें")},
     {k:"notif", ok:!!s.notif, req:true, t:LX("Notifications: Allow","नोटिफ़िकेशन: अनुमति दें"), sub:LX("For tasks and the check-in reminder.","टास्क और चेक-इन रिमाइंडर के लिए।"), b:LX("Allow","अनुमति दें")},
+    {k:"installs", ok:s.installs!==false, req:true, t:LX("App updates: Allow","ऐप अपडेट: अनुमति दें"), sub:LX("Turn on “Allow from this source”, so the app keeps itself up to date.","“इस सोर्स से अनुमति दें” चालू करें, ताकि ऐप ख़ुद अपडेट होता रहे।"), b:LX("Allow","अनुमति दें")},
     {k:"battery", ok:!!s.battery, req:true, t:LX("Battery: No restrictions","बैटरी: कोई रोक नहीं"), sub:LX("Without this the phone may close Quiet mode.","इसके बिना फ़ोन क्वाइट मोड बंद कर सकता है।"), b:LX("Set","सेट करें")},
     ...(strict ? [{k:"oem", ok:(()=>{ try{ return localStorage.getItem("bny.oem")==="1"; }catch(_){ return false; } })(), req:false, t:LX("Auto-start: turn on for Buniyaad","ऑटो-स्टार्ट: बुनियाद के लिए चालू करें"), sub:LX(s.brand+" phones need this once.", s.brand+" फ़ोन में यह एक बार ज़रूरी है।"), b:LX("Open","खोलें"), done:true}] : [])
   ];
@@ -13830,7 +13834,8 @@ window.__bnyAppOpen = j => { APPOPEN.push(j || {}); appOpenNext(); };
 function appOpenNext(){
   if(!APPOPEN.length || !S.as || S.login || !TEAM.length) return;
   const j = APPOPEN.shift();
-  if(j.rule) goRule(j.rule);
+  if(j.rule==="appupdate"){ try{ window.BNYApp.update(); }catch(_){} }
+  else if(j.rule) goRule(j.rule);
   if(j.checkin){ const x = dealer(j.checkin), u = me(); if(x && u && u.role==="rep"){ S.tab.rep = "day"; S.ci = false; S.no = false; S.once = null; locate(); } }
   if(APPOPEN.length) setTimeout(appOpenNext, 300);
 }
@@ -13855,10 +13860,22 @@ TRKX.need = d => {
 };
 TRKX.range = ds => ds.forEach(d=>TRKX.need(d));
 
+/* ---- a newer app: it normally updates itself; this strip is the fallback ---- */
+function appUpdStrip(){
+  let el = document.getElementById("appupd");
+  let info = null; try{ info = window.BNYApp.updateInfo ? JSON.parse(window.BNYApp.updateInfo()) : null; }catch(_){}
+  const show = info && info.latest > info.ver && !S.login;
+  if(!show){ if(el) el.remove(); return; }
+  if(!el){ el = document.createElement("div"); el.id = "appupd"; el.setAttribute("data-noh", ""); el.setAttribute("data-nolk", ""); document.body.appendChild(el); }
+  const h = '<span>'+LX("A new version of the Buniyaad app is ready.","बुनियाद ऐप का नया वर्शन तैयार है।")+'</span><button class="btn sm" type="button" data-appupd>'+LX("Update now","अभी अपडेट करें")+'</button>';
+  if(el.__h!==h){ el.__h = h; el.innerHTML = h; }
+}
+document.addEventListener("click", e=>{ const t = e.target.closest && e.target.closest("[data-appupd]"); if(!t) return; try{ window.BNYApp.update(); }catch(_){} }, true);
+
 /* every redraw: keep the app up to date */
 if(APP){
   const pr0 = postRender;
-  postRender = function(){ appRenders++; pr0.apply(this, arguments); try{ appUser(); appEvents(); qmSheet(); appOpenNext(); }catch(e){ console.warn("[app]", e); } };
+  postRender = function(){ appRenders++; pr0.apply(this, arguments); try{ appUser(); appEvents(); qmSheet(); appOpenNext(); appUpdStrip(); }catch(e){ console.warn("[app]", e); } };
 } else {
   const pr0 = postRender;
   postRender = function(){ appRenders++; pr0.apply(this, arguments); };
