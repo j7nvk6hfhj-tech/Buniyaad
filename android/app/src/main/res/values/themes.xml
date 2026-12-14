@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.Buniyaad" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="android:statusBarColor">#0E1116</item>
+        <item name="android:navigationBarColor">#0E1116</item>
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>
