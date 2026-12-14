@@ -175,7 +175,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     // ---------- permissions and settings pages ----------
-    fun ask(what: String) = runOnUiThread {
+    fun ask(what: String): Unit = runOnUiThread {
         try {
             when (what) {
                 "loc" -> permLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
