@@ -9,9 +9,9 @@ object Cfg {
     const val STORAGE = "dhaam-buniyaad.firebasestorage.app"
     // From Firebase console → Project settings → the Android app (filled in after the app is registered)
     const val API_KEY = "AIzaSyBn46BAT-e7PkEPpBJR3xuNqDKqZP5R_U8"
-    const val APP_ID = "1:1097753227610:android:0000000000000000"
+    const val APP_ID = "1:1097753227610:android:4cf9d6b3e2174953968363"
     // Firebase console → Authentication → Sign-in method → Google → Web SDK configuration → Web client ID
-    const val WEB_CLIENT_ID = "1097753227610-REPLACE.apps.googleusercontent.com"
+    const val WEB_CLIENT_ID = "1097753227610-spqqntcfruvbhufcs2a7jacj9oj70cvv.apps.googleusercontent.com"
 
     // Quiet mode
     const val DEALER_RADIUS = 120f      // metres around a dealer
