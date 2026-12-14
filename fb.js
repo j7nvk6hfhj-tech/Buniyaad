@@ -1,10 +1,10 @@
 // Dhaam Buniyaad: connects the app to Firebase (Google sign-in, database, photo storage, phone notifications).
 // You don't need to change anything here. Your project's settings go in firebase-config.js.
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut as fbSignOut }
+import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signInWithCredential, onAuthStateChanged, signOut as fbSignOut }
   from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, getDocFromServer, setDoc, deleteDoc,
-         collection, query, where, onSnapshot, arrayUnion, getDocsFromCache, serverTimestamp, Timestamp, CACHE_SIZE_UNLIMITED } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+         collection, query, where, onSnapshot, arrayUnion, getDocs, getDocsFromCache, serverTimestamp, Timestamp, CACHE_SIZE_UNLIMITED } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 import { getMessaging, getToken, isSupported } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
 
@@ -24,7 +24,7 @@ try {
 const storage = getStorage(app);
 const provider = new GoogleAuthProvider();
 provider.setCustomParameters({ prompt: "select_account" });
-getRedirectResult(auth).catch((e) => console.warn("[fb] redirect sign-in", e));
+if (!self.BNYApp) getRedirectResult(auth).catch((e) => console.warn("[fb] redirect sign-in", e));
 
 // _at is Google's save time; the app works with it in milliseconds
 const plain = (d) => { if (d && d._at && typeof d._at.toMillis === "function") d._at = d._at.toMillis(); else if (d && d._at === null) delete d._at; return d; };
@@ -48,7 +48,14 @@ window.FBX = {
       throw e;
     }
   },
+  // The Android app signs in with Google itself (Google blocks sign-in pages inside apps) and hands over the token
+  signInWithIdToken(idToken) { return signInWithCredential(auth, GoogleAuthProvider.credential(idToken)); },
   signOut() { return fbSignOut(auth); },
+  // Every record in a list, once (used for past days of Reps on map)
+  async getAll(colPath) {
+    const snap = await getDocs(collection(db, colPath));
+    return snap.docs.map((d) => Object.assign({ _id: d.id }, plain(d.data())));
+  },
   async get(path) {
     const s = await getDoc(doc(db, path));
     return s.exists() ? s.data() : null;

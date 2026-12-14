@@ -1513,6 +1513,114 @@ html.fvopen,html.fvopen body{overflow:hidden}
 .fvdoc table{border-collapse:collapse}.fvdoc td,.fvdoc th{border:1px solid #ccc;padding:4px 8px}
 .fvdoc img{max-width:100%}
 @media (max-width:600px){#fvroot{padding:0}.fv{border-radius:0}.fvact .btn span{display:none}.fvdoc{padding:18px;margin:0;border-radius:0}}
+/* Reps on map (14 Dec 2026) */
+.rmv .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.rmv .head .seg{align-self:end}
+.rmgrid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-items:start}
+.rmgrid .rmmap,.rmgrid .rmhist{display:none}
+.rmgrid.has-sel .rmlist{display:none}
+.rmgrid.has-sel .rmmap,.rmgrid.has-sel .rmhist{display:block}
+.rmhist.rmpick{display:none}
+.rmback{display:none}
+.rmback b{margin-left:10px;font-size:15px}
+.rmback small{display:block;color:var(--muted);margin-top:6px}
+.rmgrid.has-sel .rmback{display:block}
+@media (min-width:1000px){
+  .rmgrid{grid-template-columns:300px minmax(300px,350px) minmax(0,1fr)}
+  .rmgrid .rmlist,.rmgrid .rmmap,.rmgrid.has-sel .rmlist{display:block}
+  .rmgrid .rmhist,.rmgrid .rmhist.rmpick{display:grid}
+  .rmgrid .rmback,.rmgrid.has-sel .rmback{display:none}
+.rmback b{margin-left:10px;font-size:15px}
+.rmback small{display:block;color:var(--muted);margin-top:6px}
+  .rmlist{grid-column:1;grid-row:1}.rmhist{grid-column:2;grid-row:1}.rmmap{grid-column:3;grid-row:1;position:sticky;top:12px}
+  .rmchips{flex-wrap:wrap;overflow:visible}
+  .rmcards{max-height:calc(100vh - 250px);overflow:auto;padding-right:2px}
+  .rmtl{max-height:calc(100vh - 380px);overflow:auto}
+}
+.rmdate{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rmdate input,.rmmctl select{font:inherit;padding:7px 10px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--ink);min-height:38px}
+.rmload{display:inline-flex;gap:6px;align-items:center;color:var(--muted);font-size:12.5px}
+.rmload svg{width:14px;height:14px}
+.rmchips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;margin:10px 0;scrollbar-width:none}
+.rmchips::-webkit-scrollbar{display:none}
+.rmcard{display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.rmcard.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.rmcard.bad{border-left:4px solid var(--accent)}
+.rmhit{appearance:none;background:none;border:0;padding:0;text-align:left;display:flex;gap:10px;align-items:center;color:inherit;font:inherit;cursor:pointer;min-width:0}
+.rmav{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font:600 12.5px var(--f-body);flex:none}
+.rmtx{display:grid;gap:2px;min-width:0}
+.rmtx b{font-size:14.5px}
+.rmtx small{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+.rmst.nosig,.rmst.none{color:var(--accent)}
+.rmst.dealer{color:var(--done)}
+.rmmiss{color:var(--accent);font-weight:600}
+.rmwhere{white-space:nowrap;justify-self:start}
+.rmcard .rmwhere{margin-left:44px}
+.rmhist{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;gap:12px;align-content:start}
+.rmgrid.has-sel .rmhist{display:grid}
+.rmpick{gap:10px;justify-items:start}
+.rmpick .empty{width:100%;box-sizing:border-box}
+.rmhh{display:flex;gap:10px;align-items:center}
+.rmhh > div{flex:1;min-width:0}
+.rmhh h3{margin:0;font:600 17px var(--f-display)}
+.rmhh small{color:var(--muted)}
+.rmhh .btn svg,.rmpick .btn svg,.rmmctl .btn svg{vertical-align:-3px;margin-right:4px}
+.rmboxes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rmbox{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px;background:var(--surface-2)}
+.rmbox span{font-weight:600;font-size:14px}
+.rmbox small{color:var(--muted)}
+.rmbox.on{border-color:var(--road);background:var(--road-soft)}
+.rmtl{list-style:none;margin:0;padding:0}
+.rmtl li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:7px 0;position:relative}
+.rmtl li::before{content:"";position:absolute;left:14px;top:0;bottom:0;border-left:2px dotted var(--line-2)}
+.rmtl li:first-child::before{top:50%}
+.rmtl li:last-child::before{bottom:50%}
+.rmtl li:only-child::before{display:none}
+.rmtl li > div{display:grid;gap:3px;min-width:0;justify-items:start}
+.rmtl b{font-weight:600;overflow-wrap:anywhere}
+.rmtl small{color:var(--muted);font-size:12.5px}
+.rmtl .rmempty{display:block;color:var(--muted);padding:10px 0}
+.rmtl .rmempty::before{display:none}
+.rmnum{position:relative;z-index:1;width:30px;height:30px;border-radius:50%;border:2px solid var(--surface);color:#fff;font:700 12.5px var(--f-body);cursor:pointer;box-shadow:var(--sh);padding:0}
+.rmnum.ok,.rmgp.ok{background:#55703F}.rmnum.miss,.rmgp.miss{background:#C77A1A}.rmnum.deal,.rmgp.deal{background:#566A78}.rmnum.oth,.rmgp.oth{background:#A9433D}
+.rmstop.on .rmnum{box-shadow:0 0 0 3px var(--ink)}
+.rmleg .rmi{position:relative;z-index:1;justify-self:center;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2px solid var(--line-2);margin-top:4px}
+.chip.warn{background:#F7E4CC;color:#8A4F0B}
+.chip.quiet{background:var(--void-soft);color:var(--void)}
+.rmwarn{margin:0;padding:8px 10px;border-radius:10px;background:var(--accent-soft);color:var(--accent-ink);font-size:13px}
+.rmmap{position:relative;min-width:0}
+.rmgm{position:relative;height:min(64vh,620px);min-height:320px;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--surface-2)}
+.rmgm .gmcanvas{position:absolute;inset:0;width:100%;height:100%}
+.rmgm .gmload{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted)}
+@media (max-width:999px){.rmgm{height:52vh}}
+.rmplaybtn{position:absolute;top:10px;left:10px;z-index:3;appearance:none;border:0;border-radius:99px;background:#fff;color:#222;padding:8px 14px;font:600 13px var(--f-body);box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;min-height:36px}
+.rmclock{position:absolute;top:16px;left:140px;z-index:3;font:600 13px var(--f-mono);background:rgba(255,255,255,.92);color:#222;border-radius:8px;padding:2px 8px}
+.rmclock:empty{display:none}
+.rmlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:8px}
+.rmlegend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.rmlegend i.ok{background:#55703F}.rmlegend i.miss{background:#C77A1A}.rmlegend i.oth{background:#A9433D}
+.rmov > *{position:absolute;transform:translate(-50%,-50%)}
+.rmgp{width:26px;height:26px;border-radius:50%;border:2px solid #fff;color:#fff;font:700 12px var(--f-body);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.35);padding:0}
+.rmgp.on{width:34px;height:34px;z-index:2;font-size:14px}
+.rmgr{width:32px;height:32px;border-radius:50%;border:2px solid #fff;color:#fff;font:700 11.5px var(--f-body);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 5px rgba(0,0,0,.4);padding:0}
+.rmgr.cur{box-shadow:0 0 0 6px rgba(42,36,32,.2),0 1px 5px rgba(0,0,0,.4);cursor:default;z-index:3}
+.rmgplay{width:16px;height:16px;border-radius:50%;background:#1A73E8;border:3px solid #fff;box-shadow:0 0 0 5px rgba(26,115,232,.25);pointer-events:none;z-index:4}
+.rmsvgwrap{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--surface-2)}
+#rmSvg{display:block;width:100%}
+.rmline{fill:none;stroke:#2A2420;stroke-opacity:.8;stroke-linejoin:round;stroke-linecap:round}
+.rmsp,.rmrp{cursor:pointer}
+.rmsp circle,.rmrp circle,.rmcur circle{stroke:#fff;stroke-width:2px;vector-effect:non-scaling-stroke}
+.rmsp text,.rmrp text,.rmcur text{fill:#fff;text-anchor:middle;font-weight:700;font-family:var(--f-body);pointer-events:none}
+.rmsp.ok circle{fill:#55703F}.rmsp.miss circle{fill:#C77A1A}.rmsp.deal circle{fill:#566A78}.rmsp.oth circle{fill:#A9433D}
+.rmsp.on circle{stroke:#1A73E8;stroke-width:4px}
+.rmplaydot{fill:#1A73E8;stroke:#fff;stroke-width:3px;vector-effect:non-scaling-stroke}
+.rmmissed{gap:12px}
+.rmmctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rmmiss-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rmmiss-list button{width:100%;appearance:none;display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;font:inherit;color:inherit;cursor:pointer}
+.rmmiss-list button > span:nth-child(2){flex:1;display:grid;gap:2px;min-width:0}
+.rmmiss-list small{color:var(--muted)}
+.rmgo{color:var(--road);font-weight:600;font-size:13px;white-space:nowrap}
 .lvgl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .lvgnew{margin:4px 0 12px}
 details.lvgnew{border:1px solid var(--line);border-radius:12px;padding:10px 12px 14px}
@@ -2248,6 +2356,23 @@ body{min-height:100vh;padding-top:env(safe-area-inset-top,0px)}
 @media (max-width:379px){.mbar .instbtn{display:none!important}}   /* small phones: Install app stays in the menu under your photo */
 .desk [data-oatt],.desk [data-tap],.desk [data-awmkt],.desk [data-offpunch],.desk [data-mthere],.desk .offl,.desk .oachoice{display:none!important}
 .desknote{margin:6px 0 0}
+/* Android app: Quiet mode agreement and setup (14 Dec 2026) */
+#qmsheet .qmbg{position:fixed;inset:0;z-index:300;background:rgba(20,16,14,.72);display:grid;place-items:end center;padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom,0px));overflow:auto}
+#qmsheet .qmcard{width:min(460px,100%);max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box;background:var(--surface);color:var(--ink);border-radius:18px;padding:18px;display:grid;gap:12px;box-shadow:var(--sh-2)}
+#qmsheet h3{margin:0;font-family:var(--f-display);font-size:20px}
+#qmsheet p{margin:0;line-height:1.5}
+#qmsheet .sub{color:var(--muted);font-size:13px}
+#qmsheet .btn.pri{background:var(--graphite);color:var(--on-graphite);border-color:var(--graphite);min-height:48px;font-weight:600}
+#qmsheet .qmwarn{background:var(--accent-soft);color:var(--accent-ink);border-radius:10px;padding:10px 12px;display:grid;gap:8px;justify-items:start}
+#qmsheet .qmsteps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#qmsheet .qmsteps li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+#qmsheet .qmsteps li > div{display:grid;gap:2px;min-width:0}
+#qmsheet .qmsteps li small{color:var(--muted)}
+#qmsheet .qmsteps li .btn + .btn{grid-column:3}
+#qmsheet .qmsteps li.ok{opacity:.65}
+#qmsheet .qmi{width:24px;height:24px;border-radius:50%;border:2px solid var(--line-2);display:grid;place-items:center;font-weight:700;color:#fff}
+#qmsheet li.ok .qmi{background:var(--done);border-color:var(--done)}
+@media (min-width:700px){#qmsheet .qmbg{place-items:center}}
 .rights{margin:18px 0 8px;text-align:center;font-size:11.5px;color:var(--muted);letter-spacing:.01em}
 .gcard .rights{margin:4px 0 0}
 main .rights{padding-bottom:calc(86px + env(safe-area-inset-bottom,0px))}
@@ -6982,6 +7107,7 @@ Object.assign(NAVI, {
   leave: SVG('<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17M8 3v4M16 3v4M9.5 13.5l5 4M14.5 13.5l-5 4"/>'),
   beats: SVG('<circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.8"/>'),
   coverage: SVG('<path d="M9 4.5 3.5 6.5v13l5.5-2 6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/>'),
+  repmap: SVG('<path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><path d="M9.5 10.5l1.8 1.8 3.4-3.6"/>'),
   leads: SVG('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'),
   once: SVG('<path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'),
   credit: SVG('<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M2.5 9.5h19M6.5 15h4"/>'),
@@ -6992,7 +7118,7 @@ Object.assign(NAVI, {
 const MAIN = [["live","Home","live"],["tasks","Tasks","tasks"],["orders","Orders","orders"],["money","Money","money"],["more","More","more"]];
 const SEGS = {orders:[["orders","Orders"],["rates","Rates"]], money:[["ledgers","Ledgers"],["cash","Cash"],["credit","Credit"]]};
 const MORE = [
-  {h:"Team", v:[["score","Scorecard","Everyone's score, rank and medals"],["summary","Targets","Sales against each rep's target"],["month","Attendance","Days, late starts, leave and payroll"],["office","Office check-ins","Who has checked in at the office today"],["leave","Leave","Requests to decide and leave balances"],["supdig","Supervisor's decisions","Approvals, discounts and leave he decided"],["review","Monday review","One page per person for last week, with 1:1 notes"],["survey","Dealer survey","Feedback each month from dealers picked at random"],["beats","Routes","Which dealers each rep visits on which day"],["coverage","Coverage map","Where the team has been this month"]]},
+  {h:"Team", v:[["score","Scorecard","Everyone's score, rank and medals"],["summary","Targets","Sales against each rep's target"],["month","Attendance","Days, late starts, leave and payroll"],["office","Office check-ins","Who has checked in at the office today"],["repmap","Reps on map","Where each rep went, stop by stop"],["leave","Leave","Requests to decide and leave balances"],["supdig","Supervisor's decisions","Approvals, discounts and leave he decided"],["review","Monday review","One page per person for last week, with 1:1 notes"],["survey","Dealer survey","Feedback each month from dealers picked at random"],["beats","Routes","Which dealers each rep visits on which day"],["coverage","Coverage map","Where the team has been this month"]]},
   {h:"Dealers", v:[["myv","My visits","Your own lists, map and monthly visiting goal"],["dealers","Dealers & sites","Every dealer, balance and last visit"],["leads","Leads","New sites and builders who may buy"],["once","One-time visits","Sites visited once, to approve"],["audits","Audits","Counter photos that check a visit"]]},
   {h:"Records and settings", v:[["log","Day log","Everything that happened today, minute by minute"],["settings","Settings","People, rules, rates and notifications"]]}
 ];
@@ -9735,6 +9861,7 @@ const SCR = {
   once:["One-time visits","एक बार की विज़िट","Sites visited once, to approve","एक बार गई साइट, मंज़ूरी के लिए"],
   audits:["Audits","ऑडिट","Counter photos that check a visit","काउंटर की फ़ोटो, जो विज़िट जाँचती हैं"],
   beats:["Routes","रूट","Which dealers each rep visits on which day","कौन-सा रिप किस दिन किस डीलर के पास जाता है"],
+  repmap:["Reps on map","नक्शे पर रिप","Where each rep went, stop by stop","हर रिप कहाँ-कहाँ गया, ठहराव दर ठहराव"],
   coverage:["Coverage map","कवरेज नक्शा","Where the team has been this month","इस महीने टीम कहाँ-कहाँ गई"],
   survey:["Dealer survey","डीलर सर्वे","Monthly feedback from dealers picked at random","हर महीने चुने हुए डीलरों की राय"],
   settings:["Settings","सेटिंग","People, rules, rates and notifications","लोग, नियम, रेट और नोटिफ़िकेशन"],
@@ -9747,7 +9874,7 @@ const HEADS = [
   {k:"tasks",   l:"Tasks",   h:"टास्क",   ic:"tasks",   v:[]},
   {k:"h:sales", l:"Sales",   h:"बिक्री",  ic:"orders",  d:"Orders, rates and targets.", dh:"ऑर्डर, रेट और टारगेट।", v:["orders","rates","summary"]},
   {k:"h:money", l:"Money",   h:"पैसा",    ic:"money",   d:"Dealer accounts, cash and credit.", dh:"डीलर के खाते, कैश और उधार।", v:["ledgers","cash","credit"]},
-  {k:"h:team",  l:"Team",    h:"टीम",     ic:"team",    d:"Attendance, leave and how everyone is doing.", dh:"हाज़िरी, छुट्टी और सबका काम।", v:["month","office","leave","adv","summary","score","review","supdig"]},
+  {k:"h:team",  l:"Team",    h:"टीम",     ic:"team",    d:"Attendance, leave and how everyone is doing.", dh:"हाज़िरी, छुट्टी और सबका काम।", v:["month","office","repmap","leave","adv","summary","score","review","supdig"]},
   {k:"h:dlr",   l:"Dealers", h:"डीलर",    ic:"dealers", d:"Dealers and sites, your visits, leads and maps.", dh:"डीलर और साइट, आपकी विज़िट, लीड और नक्शे।", v:["near","dealers","myv","leads","once","audits","beats","coverage","survey"]}
 ];
 const SYSV = ["settings","log","me"];
@@ -10283,7 +10410,7 @@ const GROUPS = [
   {k:"today",    l:"Today",    icon:"live",     v:[["live","Home"],["tasks","Tasks"],["office","Office"],["leave","Leave"],["log","Day log"]]},
   {k:"orders",   l:"Orders",   icon:"orders",   v:[["orders","Orders"],["rates","Rates"]]},
   {k:"money",    l:"Money",    icon:"cash",     v:[["ledgers","Ledgers"],["cash","Cash"],["credit","Credit"]]},
-  {k:"perf",     l:"Team",     icon:"summary",  v:[["summary","Targets"],["score","Scorecard"],["month","Attendance"],["beats","Routes"],["coverage","Coverage map"]]},
+  {k:"perf",     l:"Team",     icon:"summary",  v:[["summary","Targets"],["score","Scorecard"],["month","Attendance"],["beats","Routes"],["repmap","Reps on map"],["coverage","Coverage map"]]},
   {k:"dealers",  l:"Dealers",  icon:"dealers",  v:[["dealers","Dealers & sites"],["leads","Leads"],["once","One-time visits"],["audits","Audits"]]},
   {k:"settings", l:"Settings", icon:"settings", v:[["settings","Settings"]]}
 ];
@@ -10996,6 +11123,373 @@ document.addEventListener("click", e=>{ const t = e.target.closest && e.target.c
   else { const k = t.dataset.cvtype; S.cv.types[k] = S.cv.types[k]===false; S.cvSel = null; }
   if(typeof GM!=="undefined") GM.vb = null; render(); });
 
+/* ===== Reps on map (14 Dec 2026) =====
+   Quiet mode in the Buniyaad Android app notes where each rep goes during work hours: reaching and leaving a dealer,
+   moving 300 m, stopping and starting, a regular check every 15-30 minutes, and the answer to "Where is he now?".
+   They arrive as one record per rep per day (TRK[date][rep] = {pts, st}). This screen, for the Owner and the Supervisor,
+   shows them the way WheelsEye shows trucks: the reps, one rep's day as stops and drives, and the route on a map.
+   It never changes visits, targets or attendance: a visit counts only when the rep checks in. "Missed check-ins" lists
+   the dealers where a rep stayed 3 minutes or more without checking in. In the preview the points are made up. */
+const TRK = {};
+const TRKX = {need(d){ if(!TRK[d]) TRK[d] = rmSample(d); }, range(ds){ ds.forEach(d=>TRKX.need(d)); }, busy:()=>false, live:false};
+const RM_DWELL = 3, RM_STOP = 10, RM_NEAR = 0.15;       // minutes at a dealer for a visit; minutes in one place for a stop; km that count as "one place"
+const rmMs = (d, m) => Date.UTC(+d.slice(0,4), +d.slice(5,7)-1, +d.slice(8,10)) + Math.round((m - 330)*60000);
+const rmMin = t => { const x = new Date(t + 330*60000); return x.getUTCHours()*60 + x.getUTCMinutes() + x.getUTCSeconds()/60; };
+const rmT = t => fmt(rmMin(t));
+const rmG = p => ({lat:p.la, lng:p.ln});
+const rmNowMs = () => rmMs(TODAY, S.now);
+const RM_DL = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>';
+const rmDate = d => { const t = dobj(d); return LX(["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][t.getDay()]+" "+t.getDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][t.getMonth()],
+  ["रवि","सोम","मंगल","बुध","गुरु","शुक्र","शनि"][t.getDay()]+" "+t.getDate()+" "+["जन","फ़र","मार्च","अप्रै","मई","जून","जुला","अग","सित","अक्टू","नव","दिस"][t.getMonth()]); };
+const RMK = {in:"Reached", out:"Left", c:"Moved 300 m", s:"Stopped", v:"Started moving", p:"Regular check", o:"Location from another app", w:"Where is he now?"};
+
+/* ---- one rep's day, worked out from the points ---- */
+const RMC = new Map();
+function rmDay(uid, d){
+  const doc = (TRK[d]||{})[uid] || null, pts0 = doc && Array.isArray(doc.pts) ? doc.pts : [];
+  const ck = day(uid, d, 1440).visits;
+  const sig = d+"|"+uid+"|"+pts0.length+"|"+(pts0.length ? pts0[pts0.length-1].t : 0)+"|"+ck.length+"|"+(d===TODAY ? Math.floor(S.now/5) : 0)+"|"+DEALERS.length;
+  const hit = RMC.get(uid+"|"+d); if(hit && hit.sig===sig) return hit;
+  const pts = pts0.filter(p=>p && typeof p.la==="number" && typeof p.ln==="number" && p.t).slice().sort((a,b)=>a.t-b.t);
+  const upto = d===TODAY ? rmNowMs() + 5*60000 : Infinity;
+  const P = pts.filter(p=>p.t <= upto);
+  const checked = new Map(); ck.forEach(v=>{ if(!checked.has(v.dealer)) checked.set(v.dealer, v.m); });
+
+  // dealer visits: "Reached" to "Left"
+  const visits = [], open = {};
+  P.forEach(p=>{ if(!p.dl) return;
+    if(p.k==="in"){ if(!open[p.dl]) open[p.dl] = {dl:p.dl, from:p.t, to:null, lat:p.la, lng:p.ln}; }
+    else if(p.k==="out" && open[p.dl]){ open[p.dl].to = p.t; visits.push(open[p.dl]); delete open[p.dl]; } });
+  Object.values(open).forEach(v=>visits.push(v));
+
+  // other stops: points that stay within 150 m for 10 minutes or more
+  const groups = []; let g = null;
+  P.forEach((p, i)=>{ if(g && km(rmG(p), g.c) <= RM_NEAR){ g.last = p.t; g.n++; g.k.add(p.k); }
+    else { if(g){ g.next = p; groups.push(g); } g = {c:rmG(p), first:p.t, last:p.t, n:1, k:new Set([p.k])}; } });
+  if(g) groups.push(g);
+  groups.forEach(x=>{ if(x.next && ["c","v","out"].includes(x.next.k) && x.next.t - x.last < 3*3600000) x.last = Math.max(x.last, x.next.t - 2*60000); });
+
+  // put them together; a stop at a dealer's door is that dealer's visit
+  const stops = [];
+  visits.forEach(v=>{ const to = v.to || (d===TODAY ? Math.max(v.from, Math.min(rmNowMs(), P.length ? P[P.length-1].t : v.from)) : v.from);
+    const x = dealer(v.dl); stops.push({kind:"dealer", dl:v.dl, x, from:v.from, to, open:!v.to, lat:x && x.lat!=null ? x.lat : v.lat, lng:x && x.lng!=null ? x.lng : v.lng}); });
+  groups.forEach(x=>{ const mins = (x.last - x.first)/60000;
+    if(mins < RM_STOP && !(x.k.has("s") && x.next && (x.next.t - x.first)/60000 >= RM_STOP)) return;
+    const to = x.next && x.k.has("s") && !(mins >= RM_STOP) ? x.next.t - 2*60000 : x.last;
+    if(stops.some(s=>s.kind==="dealer" && s.from <= to + 5*60000 && s.to >= x.first - 5*60000 && km({lat:s.lat, lng:s.lng}, x.c) <= 0.3)) return;
+    const near = rmNearest(x.c);
+    if(near && near.km <= 0.06) return stops.push({kind:"dealer", dl:near.x.id, x:near.x, from:x.first, to, lat:near.x.lat, lng:near.x.lng, guess:true});
+    stops.push({kind:"other", from:x.first, to, lat:x.c.lat, lng:x.c.lng, near}); });
+  stops.sort((a,b)=>a.from-b.from);
+  stops.forEach(s=>{ s.mins = Math.max(0, (s.to - s.from)/60000);
+    if(s.kind==="dealer"){ s.checked = checked.has(s.dl); s.cm = checked.get(s.dl); s.missed = !s.checked && s.mins >= RM_DWELL; } });
+  const shown = stops.filter(s=>s.kind!=="dealer" || s.mins >= RM_DWELL || s.checked || s.open);
+
+  // drives between stops, and the whole day's distance (straight lines between points, so roads add a little)
+  let kmAll = 0, moveMs = 0;
+  for(let i=1;i<P.length;i++){ const k = km(rmG(P[i-1]), rmG(P[i])); if(k >= 0.05 && !(P[i].mk || P[i-1].mk)) kmAll += k; }
+  const legs = [];
+  for(let i=0;i<=shown.length;i++){ const a = shown[i-1], b = shown[i], t0 = a ? a.to : (P[0] ? P[0].t : 0), t1 = b ? b.from : (P.length ? P[P.length-1].t : t0);
+    if(!(t1 > t0)) { legs.push(null); continue; }
+    const seg = P.filter(p=>p.t >= t0 && p.t <= t1).map(rmG); if(a) seg.unshift({lat:a.lat, lng:a.lng}); if(b) seg.push({lat:b.lat, lng:b.lng});
+    let k = 0; for(let j=1;j<seg.length;j++) k += km(seg[j-1], seg[j]);
+    if(k < 0.08 && !(a && b)){ legs.push(null); continue; }
+    moveMs += t1 - t0; legs.push({from:t0, to:t1, km:k}); }
+  const st = doc && doc.st || null, last = P[P.length-1] || null;
+  const out = {sig, uid, d, doc, pts:P, stops:shown, legs, km:kmAll, moveMin:moveMs/60000, stopMin:shown.reduce((t,s)=>t+s.mins,0), st, last,
+               missed:shown.filter(s=>s.missed), mock:P.some(p=>p.mk) || !!(st && st.mockAt && rmDayOf(st.mockAt)===d), checks:ck.length};
+  RMC.set(uid+"|"+d, out); return out;
+}
+const rmDayOf = t => new Date(t + 330*60000).toISOString().slice(0,10);
+function rmNearest(g){ let b = null, bd = 1e9; DEALERS.forEach(x=>{ if(x.gone || x.lat==null) return; const k = km(g, x); if(k < bd){ bd = k; b = x; } }); return b ? {x:b, km:bd} : null; }
+function rmPlace(g){ const n = rmNearest(g); if(n && n.km <= 0.12) return LX("At "+n.x.name, n.x.name+" पर");
+  if(n && n.km < 2) return LX(dist(n.km)+" from "+n.x.name, n.x.name+" से "+dist(n.km)); return nearLoc(g); }
+
+/* ---- where a rep is now, for the list ---- */
+function rmNow(p){
+  const D = rmDay(p.id, S.rm.d), today = S.rm.d===TODAY, st = D.st, last = D.last;
+  const s0 = status(p, S.rm.d);
+  if(!D.doc || (!last && !st)){
+    if(["leave","off"].includes(s0.k)) return {k:"off", t:s0.label || LX("Not working today","आज छुट्टी")};
+    return {k:"none", t:today ? LX("Nothing from the phone yet today","आज अभी तक फ़ोन से कुछ नहीं आया") : LX("Nothing from the phone this day","इस दिन फ़ोन से कुछ नहीं आया")};
+  }
+  if(today && st && st.gps===false) return {k:"nosig", t:LX("Location is off on the phone","फ़ोन पर लोकेशन बंद है")+" · "+LX("checked ","जाँचा ")+rmT(st.at), bad:true};
+  if(today && st && st.always===false) return {k:"nosig", t:LX("Location permission removed","लोकेशन की अनुमति हटा दी गई"), bad:true};
+  const seen = Math.max(last ? last.t : 0, st && st.at || 0);
+  if(today && st && st.on===false && last) return {k:"done", t:LX("Day over · last seen ","दिन ख़त्म · आख़िरी बार ")+rmT(last.t)+" · "+rmPlace(rmG(last))};
+  if(today && seen && rmNowMs() - seen > 45*60000) return {k:"nosig", t:LX("No signal since ","सिग्नल नहीं: ")+rmT(seen)+(last ? " · "+rmPlace(rmG(last)) : ""), bad:true};
+  const cur = D.stops[D.stops.length-1];
+  if(today && cur && cur.kind==="dealer" && cur.open) return {k:"dealer", t:LX("At "+cur.x.name+" since "+rmT(cur.from), cur.x.name+" पर "+rmT(cur.from)+" से"), s:cur};
+  if(today && cur && last && cur.to >= last.t - 60000) return {k:"stop", t:LX("Stopped since "+rmT(cur.from), rmT(cur.from)+" से रुके हैं")+" · "+(cur.kind==="dealer" ? cur.x.name : rmPlace(cur)), s:cur};
+  if(!today) return {k:"done", t:LX("Last seen ","आख़िरी बार ")+rmT(last.t)+" · "+rmPlace(rmG(last))};
+  return {k:"move", t:LX("Moving · ","चल रहे हैं · ")+rmT(last.t)+" · "+rmPlace(rmG(last))};
+}
+const RMF = [["all","All","सभी"],["move","Moving","चल रहे"],["stop","Stopped","रुके हुए"],["dealer","At a dealer","डीलर पर"],["nosig","No signal","सिग्नल नहीं"]];
+const rmIn = (n, f) => f==="all" || n.k===f || (f==="nosig" && n.k==="none") || (f==="stop" && n.k==="dealer");
+
+/* ---- the screen ---- */
+function adminRepMap(){
+  S.rm = S.rm || {d:TODAY, sel:null, f:"all", tab:"map", range:"week", who:"all", stop:null};
+  const R = S.rm; if(R.d > TODAY) R.d = TODAY;
+  TRKX.need(R.d);
+  const list = reps().filter(p=>!p.gone);
+  const head = '<div class="head"><div><h2>'+LX("Reps on map","नक्शे पर रिप")+'</h2><p class="sub">'+LX("Where each rep went, from Quiet mode in the Buniyaad app. Visits still count only from check-ins.","बुनियाद ऐप के क्वाइट मोड से: हर रिप कहाँ गया। विज़िट अब भी सिर्फ़ चेक-इन से गिनी जाती है।")+'</p></div>'
+    + '<div class="seg" role="group" aria-label="View">'+[["map",LX("On map","नक्शे पर")],["missed",LX("Missed check-ins","छूटे चेक-इन")]].map(([k,l])=>'<button type="button" data-rmtab="'+k+'" aria-pressed="'+(R.tab===k)+'">'+l+'</button>').join("")+'</div></div>';
+  if(R.tab==="missed") return '<section class="view rmv">'+head+rmMissedView(list)+'</section>';
+  const sel = R.sel && list.find(p=>p.id===R.sel) ? person(R.sel) : null; if(!sel) R.sel = null;
+  const N = list.map(p=>({p, n:rmNow(p), D:rmDay(p.id, R.d)}));
+  const cnt = f => N.filter(x=>rmIn(x.n, f)).length;
+  const dateRow = '<div class="rmdate"><label class="sr" for="rmD">'+LX("Day","दिन")+'</label><input type="date" id="rmD" value="'+R.d+'" max="'+TODAY+'">'
+    + (R.d!==TODAY ? '<button class="btn sm" type="button" data-rmtoday>'+LX("Today","आज")+'</button>' : '')
+    + (TRKX.busy(R.d) ? '<span class="rmload">'+ICON.spin+LX("Loading…","लोड हो रहा है…")+'</span>' : '')+'</div>';
+  const chips = '<div class="rmchips" role="group" aria-label="Filter">'+RMF.map(([k,l,h])=>'<button type="button" class="fchip" data-rmf="'+k+'" aria-pressed="'+(R.f===k)+'">'+LX(l,h)+' <b>'+cnt(k)+'</b></button>').join("")+'</div>';
+  const cards = N.filter(x=>rmIn(x.n, R.f)).map(({p, n, D})=>{
+    const col = repColor(p.id), on = R.sel===p.id;
+    const kmTxt = D.km >= 0.1 ? D.km.toFixed(1)+" km" : "0 km";
+    return '<div class="rmcard'+(on?' on':'')+(n.bad?' bad':'')+'"><button type="button" class="rmhit" data-rmsel="'+esc(p.id)+'" aria-pressed="'+on+'">'
+      + '<span class="rmav" style="background:'+col+'">'+esc(initials(p.name))+'</span><span class="rmtx"><b>'+esc(p.name)+'</b><small class="rmst '+n.k+'">'+esc(n.t)+'</small>'
+      + '<small>'+LX(D.checks+" check-in"+(D.checks===1?"":"s"),D.checks+" चेक-इन")+' · '+kmTxt+(D.missed.length ? ' · <span class="rmmiss">'+LX(D.missed.length+" missed","छूटे "+D.missed.length)+'</span>' : '')+(D.mock ? ' · <span class="rmmiss">'+LX("fake GPS seen","नकली GPS दिखा")+'</span>' : '')+'</small></span></button>'
+      + (R.d===TODAY && whereCan(p) ? '<button type="button" class="btn sm rmwhere" data-whereask="'+esc(p.id)+'">'+LX("Where is he now?","अभी कहाँ हैं?")+'</button>' : '')+'</div>';
+  }).join("") || '<p class="empty">'+LX("No rep in this filter.","इस फ़िल्टर में कोई रिप नहीं।")+'</p>';
+  const listCol = '<aside class="rmlist">'+dateRow+chips+'<div class="rmcards">'+cards+'</div></aside>';
+  const hist = sel ? rmHistory(sel) : '<div class="rmhist rmpick"><p class="empty">'+LX("Pick a rep to see the day as stops and drives.","दिन के ठहराव और सफ़र देखने के लिए कोई रिप चुनें।")+'</p>'
+    + '<button class="btn sm" type="button" data-rmdl>'+RM_DL+LX("Download the day (Excel)","दिन की फ़ाइल (Excel)")+'</button></div>';
+  const map = '<div class="rmmap">'+rmMapHTML(sel, N)+'</div>';
+  return '<section class="view rmv">'+head+'<div class="rmgrid'+(sel?' has-sel':'')+'">'+listCol+(sel ? '<div class="rmback"><button class="btn sm" type="button" data-rmsel="">'+LX("← All reps","← सभी रिप")+'</button><b>'+esc(sel.name)+'</b><small>'+(R.d===TODAY ? LX("Today","आज") : rmDate(R.d))+' · '+esc(rmNow(sel).t)+'</small></div>' : '')+map+hist+'</div></section>';
+}
+
+function rmHistory(p){
+  const R = S.rm, D = rmDay(p.id, R.d);
+  const box = (k, big, small) => '<div class="rmbox'+(R.stop==null && k==="all"?' on':'')+'"><span>'+big+'</span><small>'+small+'</small></div>';
+  const tops = '<div class="rmboxes">'+box("all", LX("Moving","चलते रहे")+': '+D.km.toFixed(1)+' km', dur(D.moveMin))
+    + box("stops", LX("Stops","ठहराव")+': '+D.stops.length, dur(D.stopMin))+'</div>';
+  let rows = "", n = 0;
+  D.stops.forEach((s, i)=>{ const L = D.legs[i];
+    if(L) rows += '<li class="rmleg"><i class="rmi"></i><div><b>'+LX("Moved for ","चले: ")+dur((L.to-L.from)/60000)+'</b><small>'+LX("Covered about "+L.km.toFixed(1)+" km","लगभग "+L.km.toFixed(1)+" km")+' · '+rmT(L.from)+'–'+rmT(L.to)+'</small></div></li>';
+    n++; const cls = s.kind==="dealer" ? (s.checked ? "ok" : s.missed ? "miss" : "deal") : "oth";
+    const title = s.kind==="dealer" ? esc(s.x ? s.x.name : s.dl) : esc(s.near && s.near.km < 2 ? LX(dist(s.near.km)+" from "+s.near.x.name, s.near.x.name+" से "+dist(s.near.km)) : nearLoc(s));
+    const tag = s.kind==="dealer" ? (s.checked ? '<span class="chip">✓ '+LX("checked in","चेक-इन")+(s.cm!=null ? " "+fmt(s.cm) : "")+'</span>' : s.missed ? '<span class="chip warn">⚠ '+LX("no check-in","चेक-इन नहीं")+'</span>' : '')
+      : '<span class="chip quiet">'+LX("not a dealer","डीलर नहीं")+'</span>';
+    rows += '<li class="rmstop '+cls+(R.stop===i?' on':'')+'"><button type="button" class="rmnum '+cls+'" data-rmstop="'+i+'" aria-label="'+LX("Show stop "+n+" on the map","नक्शे पर ठहराव "+n)+'">'+n+'</button><div><b>'+title+'</b>'
+      + '<small>'+rmT(s.from)+'–'+(s.open ? LX("now","अभी") : rmT(s.to))+' · '+dur(s.mins)+'</small>'+tag
+      + (s.kind==="other" && !s.guess && me().role==="admin" ? '' : '')+'</div></li>'; });
+  const tail = D.legs[D.stops.length]; if(tail) rows += '<li class="rmleg"><i class="rmi"></i><div><b>'+LX("Moved for ","चले: ")+dur((tail.to-tail.from)/60000)+'</b><small>'+LX("Covered about "+tail.km.toFixed(1)+" km","लगभग "+tail.km.toFixed(1)+" km")+' · '+rmT(tail.from)+'–'+rmT(tail.to)+'</small></div></li>';
+  if(!rows) rows = '<li class="rmempty">'+(D.pts.length ? LX("No stops yet: the rep has been on the move.","अभी कोई ठहराव नहीं: रिप चलते रहे।") : LX("Nothing from the phone this day. Quiet mode runs only in the Buniyaad Android app, in work hours.","इस दिन फ़ोन से कुछ नहीं आया। क्वाइट मोड सिर्फ़ बुनियाद एंड्रॉयड ऐप में, काम के समय चलता है।"))+'</li>';
+  const st = D.st, warn = [];
+  if(D.mock) warn.push(LX("A fake GPS app was seen on this phone"+(st && st.mockAt ? " at "+rmT(st.mockAt) : "")+". Points from it are marked and left out of the km.","इस फ़ोन पर नकली GPS ऐप दिखा"+(st && st.mockAt ? " ("+rmT(st.mockAt)+")" : "")+"। उसके पॉइंट km में नहीं जोड़े गए।"));
+  if(st && st.batFree===false && R.d===TODAY) warn.push(LX("Battery setting on this phone may delay Quiet mode (not set to No restrictions).","इस फ़ोन की बैटरी सेटिंग से क्वाइट मोड में देर हो सकती है (‘कोई रोक नहीं’ पर नहीं है)।"));
+  const wb = R.d===TODAY ? whereBox(p) : "";
+  return '<div class="rmhist"><div class="rmhh"><span class="rmav" style="background:'+repColor(p.id)+'">'+esc(initials(p.name))+'</span><div><h3>'+esc(p.name)+'</h3><small>'+(R.d===TODAY ? LX("Today","आज") : rmDate(R.d))+(st && st.model ? ' · '+esc(st.model) : '')+(st && st.bat!=null ? ' · '+LX("battery ","बैटरी ")+st.bat+'%' : '')+'</small></div>'
+    + '<button class="btn sm" type="button" data-rmdl>'+RM_DL+'<span class="sr">'+LX("Download","डाउनलोड")+'</span>Excel</button></div>'
+    + (R.d===TODAY && whereCan(p) ? '<button type="button" class="btn sm rmwhere" data-whereask="'+esc(p.id)+'">'+LX("Where is he now?","अभी कहाँ हैं?")+'</button>' : '')
+    + wb + warn.map(w=>'<p class="rmwarn">'+esc(w)+'</p>').join("") + tops
+    + '<ol class="rmtl">'+rows+'</ol></div>';
+}
+
+/* ---- missed check-ins ---- */
+function rmRange(){ const R = S.rm, out = [];
+  const from = R.range==="today" ? TODAY : R.range==="month" ? TODAY.slice(0,8)+"01" : addDays(TODAY, -6);
+  for(let d = from; d <= TODAY; d = addDays(d, 1)) out.push(d); return out; }
+function rmMissedView(list){
+  const R = S.rm, days = rmRange(); TRKX.range(days);
+  const rows = [];
+  days.forEach(d=>list.forEach(p=>{ if(R.who!=="all" && R.who!==p.id) return; rmDay(p.id, d).missed.forEach(s=>rows.push({p, d, s})); }));
+  rows.sort((a,b)=>b.s.from - a.s.from);
+  const per = {}; days.forEach(d=>list.forEach(p=>{ const m = rmDay(p.id, d).missed.length; if(m) per[p.id] = (per[p.id]||0) + m; }));
+  const busy = days.some(d=>TRKX.busy(d));
+  const ctl = '<div class="rmmctl"><div class="seg" role="group" aria-label="Period">'+[["today",LX("Today","आज")],["week",LX("Last 7 days","पिछले 7 दिन")],["month",LX("This month","इस महीने")]].map(([k,l])=>'<button type="button" data-rmrange="'+k+'" aria-pressed="'+(R.range===k)+'">'+l+'</button>').join("")+'</div>'
+    + '<label class="sr" for="rmWho">Rep</label><select id="rmWho"><option value="all">'+LX("All reps","सभी रिप")+'</option>'+list.map(p=>'<option value="'+esc(p.id)+'"'+(R.who===p.id?' selected':'')+'>'+esc(p.name)+'</option>').join("")+'</select>'
+    + '<button class="btn sm" type="button" data-rmdlm>'+RM_DL+'Excel</button>'+(busy ? '<span class="rmload">'+ICON.spin+LX("Loading…","लोड हो रहा है…")+'</span>' : '')+'</div>';
+  const counts = Object.keys(per).length ? '<div class="rmchips">'+list.filter(p=>per[p.id]).sort((a,b)=>per[b.id]-per[a.id]).map(p=>'<button type="button" class="fchip" data-rmwho="'+esc(p.id)+'" aria-pressed="'+(R.who===p.id)+'"><i style="background:'+repColor(p.id)+'"></i>'+esc(fname(p))+' <b>'+per[p.id]+'</b></button>').join("")+'</div>' : '';
+  const body = rows.length ? '<ul class="rmmiss-list">'+rows.map(({p, d, s})=>'<li><button type="button" data-rmgo="'+esc(p.id)+'|'+d+'|'+s.from+'"><span class="rmav" style="background:'+repColor(p.id)+'">'+esc(initials(p.name))+'</span>'
+      + '<span><b>'+esc(s.x ? s.x.name : s.dl)+'</b><small>'+esc(p.name)+' · '+(d===TODAY ? LX("today","आज") : rmDate(d))+' · '+rmT(s.from)+'–'+(s.open ? LX("now","अभी") : rmT(s.to))+' ('+dur(s.mins)+')</small></span><span class="rmgo">'+LX("Map","नक्शा")+' ›</span></button></li>').join("")+'</ul>'
+    : '<p class="empty">'+(busy ? LX("Loading…","लोड हो रहा है…") : LX("No missed check-ins in this period. 👍","इस अवधि में कोई चेक-इन नहीं छूटा। 👍"))+'</p>';
+  return '<div class="panel rmmissed"><p class="sub">'+LX("Dealers where a rep stayed 3 minutes or more but didn't check in. These are not counted as visits.","वे डीलर जहाँ रिप 3 मिनट या ज़्यादा रुके पर चेक-इन नहीं किया। ये विज़िट में नहीं गिने जाते।")+'</p>'+ctl+counts+body+'</div>';
+}
+
+/* ---- the map: Google Maps when the key works, otherwise the app's own drawing ---- */
+function rmMapData(sel, N){
+  const R = S.rm;
+  if(sel){ const D = rmDay(sel.id, R.d);
+    const line = D.pts.filter(p=>!p.mk).map(rmG);
+    const pins = D.stops.map((s, i)=>({lat:s.lat, lng:s.lng, n:i+1, cls:s.kind==="dealer" ? (s.checked ? "ok" : s.missed ? "miss" : "deal") : "oth", i,
+      t:(s.kind==="dealer" ? (s.x ? s.x.name : s.dl) : LX("Stop","ठहराव"))+" · "+rmT(s.from)+"–"+(s.open ? LX("now","अभी") : rmT(s.to))}));
+    const cur = R.d===TODAY && D.last ? {lat:D.last.la, lng:D.last.ln, t:LX("Last point ","आख़िरी पॉइंट ")+rmT(D.last.t), col:repColor(sel.id), ini:initials(sel.name)} : null;
+    return {line, pins, cur, reps:[], times:D.pts.filter(p=>!p.mk).map(p=>p.t)};
+  }
+  const repsOn = N.filter(x=>x.D.last && rmIn(x.n, R.f)).map(x=>({lat:x.D.last.la, lng:x.D.last.ln, id:x.p.id, col:repColor(x.p.id), ini:initials(x.p.name), t:x.p.name+" · "+x.n.t}));
+  return {line:[], pins:[], cur:null, reps:repsOn, times:[]};
+}
+function rmBox(pts){
+  if(!pts.length) return {n:OFFICE.lat+0.03, s:OFFICE.lat-0.03, e:OFFICE.lng+0.04, w:OFFICE.lng-0.04};
+  let n = -90, s = 90, e = -180, w = 180; pts.forEach(g=>{ n = Math.max(n, g.lat); s = Math.min(s, g.lat); e = Math.max(e, g.lng); w = Math.min(w, g.lng); });
+  const pl = Math.max(0.004, (n-s)*0.12), pg = Math.max(0.005, (e-w)*0.12); return {n:n+pl, s:s-pl, e:e+pg, w:w-pg};
+}
+function rmMapHTML(sel, N){
+  const M = rmMapData(sel, N), all = M.line.concat(M.pins, M.reps, M.cur ? [M.cur] : []);
+  const play = sel && M.line.length > 1 ? '<button type="button" class="rmplaybtn" data-rmplay>'+(RMP.on ? '❚❚ '+LX("Stop","रोकें") : '▶ '+LX("Play route","रूट चलाएँ"))+'</button><span class="rmclock" id="rmClock"></span>' : '';
+  const legend = sel ? '<div class="rmlegend"><span><i class="ok"></i>'+LX("Dealer, checked in","डीलर, चेक-इन हुआ")+'</span><span><i class="miss"></i>'+LX("Dealer, no check-in","डीलर, चेक-इन नहीं")+'</span><span><i class="oth"></i>'+LX("Not a dealer","डीलर नहीं")+'</span></div>' : '';
+  if(gmOn()){
+    RMG.data = M; RMG.box = rmBox(all); RMG.key = (sel ? sel.id : "all")+"|"+S.rm.d+"|"+S.rm.f+"|"+(S.rm.stop==null ? "" : S.rm.stop);
+    return '<div class="rmgm" data-rmslot>'+(GM.state!=="ready" ? '<div class="gmload">'+LX("Loading Google map…","Google नक्शा खुल रहा है…")+'</div>' : '')+'</div>'+play+legend;
+  }
+  // own drawing (no Google key, or Google failed)
+  const b = rmBox(all), X0 = mx(b.w), X1 = mx(b.e), Y0 = my(b.n), Y1 = my(b.s), w = X1-X0, h = Y1-Y0;
+  const ww = 640, hh = Math.round(Math.min(560, Math.max(300, ww*h/w))), u = Math.max(w/ww, h/hh), F = v => v.toFixed(1);
+  let tiles = ""; const tx0 = Math.floor(X0/TS), tx1 = Math.floor(X1/TS), ty0 = Math.floor(Y0/TS), ty1 = Math.floor(Y1/TS);
+  if((tx1-tx0+1)*(ty1-ty0+1) <= 30) for(let x=tx0; x<=tx1; x++) for(let y=ty0; y<=ty1; y++) tiles += '<image href="https://tile.openstreetmap.org/'+MZ+'/'+x+'/'+y+'.png" x="'+x*TS+'" y="'+y*TS+'" width="'+TS+'" height="'+TS+'"/>';
+  const line = M.line.length > 1 ? '<polyline class="rmline" points="'+M.line.map(g=>F(mx(g.lng))+","+F(my(g.lat))).join(" ")+'" stroke-width="'+F(4*u)+'"/>' : '';
+  const pin = q => '<g class="rmsp '+q.cls+(S.rm.stop===q.i?' on':'')+'" data-rmstop="'+q.i+'" role="button" tabindex="0" aria-label="'+esc(q.t)+'"><title>'+esc(q.t)+'</title><circle cx="'+F(mx(q.lng))+'" cy="'+F(my(q.lat))+'" r="'+F(10*u)+'"/><text x="'+F(mx(q.lng))+'" y="'+F(my(q.lat)+3.6*u)+'" font-size="'+F(10.5*u)+'">'+q.n+'</text></g>';
+  const rp = q => '<g class="rmrp" data-rmsel="'+esc(q.id)+'" role="button" tabindex="0" aria-label="'+esc(q.t)+'"><title>'+esc(q.t)+'</title><circle cx="'+F(mx(q.lng))+'" cy="'+F(my(q.lat))+'" r="'+F(12*u)+'" fill="'+q.col+'"/><text x="'+F(mx(q.lng))+'" y="'+F(my(q.lat)+3.8*u)+'" font-size="'+F(10*u)+'">'+esc(q.ini)+'</text></g>';
+  const cur = M.cur ? '<g class="rmcur"><title>'+esc(M.cur.t)+'</title><circle cx="'+F(mx(M.cur.lng))+'" cy="'+F(my(M.cur.lat))+'" r="'+F(13*u)+'" fill="'+M.cur.col+'"/><text x="'+F(mx(M.cur.lng))+'" y="'+F(my(M.cur.lat)+3.8*u)+'" font-size="'+F(10*u)+'">'+esc(M.cur.ini)+'</text></g>' : '';
+  RMG.svg = {u, line:M.line, times:M.times};
+  return '<div class="rmsvgwrap"><svg id="rmSvg" viewBox="'+[X0,Y0,w,h].map(F).join(" ")+'" preserveAspectRatio="xMidYMid meet" style="height:'+hh+'px" role="img" aria-label="'+LX("Map of the route","रूट का नक्शा")+'">'
+    + '<rect class="cvbg" x="'+F(X0-TS)+'" y="'+F(Y0-TS)+'" width="'+F(w+2*TS)+'" height="'+F(h+2*TS)+'"/><g class="cvtiles">'+tiles+'</g>'+line+M.pins.map(pin).join("")+M.reps.map(rp).join("")+cur
+    + '<circle id="rmPlaySvg" r="'+F(8*u)+'" cx="-9" cy="-9" class="rmplaydot"/></svg><div class="cvattr">© OpenStreetMap</div></div>'+play+legend;
+}
+
+const RMG = {map:null, ov:null, line:null, el:null, data:null, box:null, key:"", fitted:"", sig:""};
+function rmOverlay(){
+  const g = GM.lib;
+  return class extends g.OverlayView {
+    constructor(){ super(); this.box = document.createElement("div"); this.box.className = "rmov"; this.items = []; this.play = null; }
+    onAdd(){ this.getPanes().overlayMouseTarget.appendChild(this.box); }
+    onRemove(){ this.box.remove(); }
+    setItems(items){ this.items = items;
+      this.box.innerHTML = items.map(q=>q.kind==="pin" ? '<button type="button" class="rmgp '+q.cls+(S.rm.stop===q.i?' on':'')+'" data-rmstop="'+q.i+'" title="'+esc(q.t)+'" aria-label="'+esc(q.t)+'">'+q.n+'</button>'
+        : q.kind==="rep" ? '<button type="button" class="rmgr" data-rmsel="'+esc(q.id)+'" title="'+esc(q.t)+'" aria-label="'+esc(q.t)+'" style="background:'+q.col+'">'+esc(q.ini)+'</button>'
+        : q.kind==="cur" ? '<span class="rmgr cur" title="'+esc(q.t)+'" style="background:'+q.col+'">'+esc(q.ini)+'</span>'
+        : '<span class="rmgplay"></span>').join("");
+      [...this.box.children].forEach(b=>g.OverlayView.preventMapHitsAndGesturesFrom(b)); this.draw(); }
+    draw(){ const pr = this.getProjection(); if(!pr) return; [...this.box.children].forEach((el, j)=>{ const q = this.items[j]; if(!q || q.lat==null) { el.style.display = "none"; return; }
+      el.style.display = ""; const p = pr.fromLatLngToDivPixel(new g.LatLng(q.lat, q.lng)); el.style.left = p.x+"px"; el.style.top = p.y+"px"; }); }
+  };
+}
+function rmMount(){
+  const slot = document.querySelector("[data-rmslot]");
+  if(!slot){ if(RMP.on && !document.getElementById("rmSvg")) rmPlayStop(); if(document.getElementById("rmSvg")) rmPlayPaint(); return; }
+  if(GM.state!=="ready"){ gmLoad(); return; }
+  const g = GM.lib; if(!g || !g.Map) return;
+  if(!RMG.el){ RMG.el = document.createElement("div"); RMG.el.className = "gmcanvas"; RMG.el.setAttribute("data-noh", ""); RMG.el.setAttribute("data-nolk", ""); }
+  if(RMG.el.parentNode!==slot) slot.appendChild(RMG.el);
+  if(!RMG.map){
+    try{ const OV = rmOverlay(); RMG.ov = new OV(); }catch(e){ console.warn("[rmap] overlay", e); GM.state = "failed"; render(); return; }
+    RMG.map = new g.Map(RMG.el, {center:OFFICE, zoom:12, gestureHandling:"cooperative", clickableIcons:false, streetViewControl:false, fullscreenControl:true,
+      mapTypeControl:true, mapTypeControlOptions:{position:g.ControlPosition.TOP_RIGHT, mapTypeIds:["roadmap","hybrid"]},
+      styles:[{featureType:"poi.business", stylers:[{visibility:"off"}]}]});
+    RMG.ov.setMap(RMG.map);
+    const PL = (window.google && google.maps && google.maps.Polyline) || null;
+    if(PL) RMG.line = new PL({map:RMG.map, strokeColor:"#2A2420", strokeOpacity:.85, strokeWeight:4, clickable:false});
+  }
+  const M = RMG.data || {line:[], pins:[], reps:[], cur:null};
+  const items = M.pins.map(q=>Object.assign({kind:"pin"}, q)).concat(M.reps.map(q=>Object.assign({kind:"rep"}, q)), M.cur ? [Object.assign({kind:"cur"}, M.cur)] : [], [{kind:"play", lat:null, lng:null}]);
+  const sig = JSON.stringify([items, S.rm.stop]);
+  if(sig!==RMG.sig){ RMG.sig = sig; RMG.ov.setItems(items); if(RMG.line) RMG.line.setPath(M.line); }
+  if(RMG.fitted!==RMG.key){ RMG.fitted = RMG.key; const b = RMG.box;
+    const st = S.rm.stop!=null && M.pins.find(p=>p.i===S.rm.stop);
+    if(st){ RMG.map.panTo({lat:st.lat, lng:st.lng}); if(RMG.map.getZoom() < 15) RMG.map.setZoom(15); }
+    else RMG.map.fitBounds({north:b.n, south:b.s, east:b.e, west:b.w}, 24); }
+  rmPlayPaint();
+}
+
+/* ---- Play route: a dot runs along the day in about 15 seconds ---- */
+const RMP = {on:false, t0:0, raf:0, f:0};
+function rmPath(){ const M = RMG.data && document.querySelector("[data-rmslot]") ? RMG.data : null, line = M ? M.line : (RMG.svg ? RMG.svg.line : []), times = M ? M.times : (RMG.svg ? RMG.svg.times : []);
+  const cum = [0]; for(let i=1;i<line.length;i++) cum.push(cum[i-1] + km(line[i-1], line[i])); return {line, times, cum, tot:cum[cum.length-1] || 0}; }
+function rmPlayAt(f){ const P = rmPath(); if(P.line.length < 2 || !P.tot) return null; const want = f*P.tot; let i = 1; while(i < P.cum.length-1 && P.cum[i] < want) i++;
+  const a = P.line[i-1], b = P.line[i], seg = (P.cum[i]-P.cum[i-1]) || 1, k = Math.min(1, Math.max(0, (want - P.cum[i-1])/seg));
+  const t = P.times.length===P.line.length ? P.times[i-1] + (P.times[i]-P.times[i-1])*k : 0;
+  return {lat:a.lat + (b.lat-a.lat)*k, lng:a.lng + (b.lng-a.lng)*k, t}; }
+function rmPlayPaint(){
+  const at = RMP.on ? rmPlayAt(RMP.f) : null, ck = document.getElementById("rmClock"); if(ck) ck.textContent = at && at.t ? rmT(at.t) : "";
+  const dot = document.getElementById("rmPlaySvg"); if(dot){ if(at){ dot.setAttribute("cx", mx(at.lng).toFixed(1)); dot.setAttribute("cy", my(at.lat).toFixed(1)); } else { dot.setAttribute("cx", -9); dot.setAttribute("cy", -9); } }
+  if(RMG.ov && RMG.ov.items && RMG.ov.items.length){ const q = RMG.ov.items[RMG.ov.items.length-1]; if(q && q.kind==="play"){ q.lat = at ? at.lat : null; q.lng = at ? at.lng : null; RMG.ov.draw(); } }
+}
+function rmPlayStart(){ RMP.on = true; RMP.t0 = performance.now(); RMP.f = 0; cancelAnimationFrame(RMP.raf);
+  const step = now => { if(!RMP.on) return; RMP.f = Math.min(1, (now - RMP.t0)/15000); rmPlayPaint(); if(RMP.f >= 1){ RMP.on = false; rmBtn(); setTimeout(rmPlayPaint, 1200); return; } RMP.raf = requestAnimationFrame(step); };
+  RMP.raf = requestAnimationFrame(step); rmBtn(); }
+function rmPlayStop(){ RMP.on = false; cancelAnimationFrame(RMP.raf); rmPlayPaint(); rmBtn(); }
+function rmBtn(){ const b = document.querySelector("[data-rmplay]"); if(b) b.textContent = RMP.on ? "❚❚ "+LX("Stop","रोकें") : "▶ "+LX("Play route","रूट चलाएँ"); }
+
+/* ---- Excel ---- */
+function rmDownload(){
+  const R = S.rm, sel = R.sel && person(R.sel), when = R.d===TODAY ? LX("today","आज") : R.d;
+  if(sel){ const D = rmDay(sel.id, R.d), rows = [["#","What","Place","From","To","Minutes","Km before this stop","Check-in"]]; let n = 0;
+    D.stops.forEach((s, i)=>{ const L = D.legs[i]; n++;
+      rows.push([n, s.kind==="dealer" ? "Dealer" : "Stop", s.kind==="dealer" ? (s.x ? s.x.name : s.dl) : (s.near && s.near.km < 2 ? dist(s.near.km)+" from "+s.near.x.name : nearLoc(s)),
+        rmT(s.from), s.open ? "now" : rmT(s.to), Math.round(s.mins), L ? +L.km.toFixed(2) : "", s.kind==="dealer" ? (s.checked ? "Yes"+(s.cm!=null ? " "+fmt(s.cm) : "") : s.missed ? "No" : "") : ""]); });
+    rows.push([], ["", "Total moving", D.km.toFixed(1)+" km", "", "", Math.round(D.moveMin)], ["", "Total stopped", D.stops.length+" stops", "", "", Math.round(D.stopMin)]);
+    const pts = [["Time","Latitude","Longitude","Accuracy (m)","What happened","Dealer","Fake GPS","Battery %"]].concat(D.pts.map(p=>[rmT(p.t), p.la, p.ln, p.a||"", RMK[p.k]||p.k, p.dl ? ((dealer(p.dl)||{}).name || p.dl) : "", p.mk ? "Yes" : "", p.b!=null ? p.b : ""]));
+    saveFile(sel.name+" - day "+R.d+".xlsx", xlsx([{name:"Stops", rows}, {name:"Points", rows:pts}]), LX(fname(sel)+"'s day saved.", fname(sel)+" का दिन सेव हो गया।")); return; }
+  const rows = [["Rep","Status","First point","Last point","Km","Stops","Check-ins","Missed check-ins","Fake GPS"]];
+  reps().filter(p=>!p.gone).forEach(p=>{ const D = rmDay(p.id, R.d), n = rmNow(p); rows.push([p.name, n.t, D.pts[0] ? rmT(D.pts[0].t) : "", D.last ? rmT(D.last.t) : "", +D.km.toFixed(1), D.stops.length, D.checks, D.missed.length, D.mock ? "Seen" : ""]); });
+  saveFile("Reps on map "+R.d+".xlsx", xlsx([{name:"Reps", rows}]), LX("Saved.","सेव हो गया।"));
+}
+function rmDownloadMissed(){
+  const R = S.rm, rows = [["Date","Rep","Dealer","Reached","Left","Minutes"]], list = reps().filter(p=>!p.gone);
+  rmRange().forEach(d=>list.forEach(p=>{ if(R.who!=="all" && R.who!==p.id) return; rmDay(p.id, d).missed.forEach(s=>rows.push([d, p.name, s.x ? s.x.name : s.dl, rmT(s.from), s.open ? "now" : rmT(s.to), Math.round(s.mins)])); }));
+  saveFile("Missed check-ins.xlsx", xlsx([{name:"Missed check-ins", rows}]), LX("Saved.","सेव हो गया।"));
+}
+
+document.addEventListener("click", e=>{
+  const t = e.target.closest && e.target.closest("[data-rmtab],[data-rmf],[data-rmsel],[data-rmstop],[data-rmtoday],[data-rmplay],[data-rmdl],[data-rmdlm],[data-rmrange],[data-rmwho],[data-rmgo]"); if(!t || !S.rm) return;
+  const R = S.rm;
+  if(t.hasAttribute("data-rmtab")){ R.tab = t.dataset.rmtab; rmPlayStop(); }
+  else if(t.hasAttribute("data-rmf")) R.f = t.dataset.rmf;
+  else if(t.hasAttribute("data-rmsel")){ const id = t.dataset.rmsel || null; R.sel = id && (R.sel!==id || t.closest(".rmov,.rmsvgwrap")) ? id : null; R.stop = null; rmPlayStop(); window.scrollTo(0,0); }
+  else if(t.hasAttribute("data-rmstop")){ const i = +t.dataset.rmstop; R.stop = R.stop===i ? null : i; }
+  else if(t.hasAttribute("data-rmtoday")){ R.d = TODAY; R.stop = null; rmPlayStop(); }
+  else if(t.hasAttribute("data-rmplay")){ RMP.on ? rmPlayStop() : rmPlayStart(); return; }
+  else if(t.hasAttribute("data-rmdl")){ rmDownload(); return; }
+  else if(t.hasAttribute("data-rmdlm")){ rmDownloadMissed(); return; }
+  else if(t.hasAttribute("data-rmrange")) R.range = t.dataset.rmrange;
+  else if(t.hasAttribute("data-rmwho")) R.who = R.who===t.dataset.rmwho ? "all" : t.dataset.rmwho;
+  else if(t.hasAttribute("data-rmgo")){ const [uid, d, from] = t.dataset.rmgo.split("|"); R.tab = "map"; R.sel = uid; R.d = d; const D = rmDay(uid, d); const i = D.stops.findIndex(s=>String(s.from)===from); R.stop = i >= 0 ? i : null; window.scrollTo(0,0); }
+  render();
+});
+document.addEventListener("change", e=>{ const t = e.target; if(!S.rm) return;
+  if(t.id==="rmD" && /^\d{4}-\d\d-\d\d$/.test(t.value)){ S.rm.d = t.value > TODAY ? TODAY : t.value; S.rm.stop = null; rmPlayStop(); render(); }
+  if(t.id==="rmWho"){ S.rm.who = t.value; render(); } });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && S && S.rm && S.tab && S.tab.admin==="repmap" && (S.rm.stop!=null || S.rm.sel)){ if(S.rm.stop!=null) S.rm.stop = null; else S.rm.sel = null; rmPlayStop(); render(); } });
+
+/* ---- made-up points for the preview, from each rep's real sample check-ins ---- */
+function rmSample(d){
+  const out = {}, upto = d===TODAY ? S.now : 1440, seed = +d.replace(/-/g, "");
+  reps().filter(p=>!p.gone).forEach((p, ri)=>{
+    const r = rng(seed*7 + ri*131 + 17), vis = day(p.id, d, 1440).visits.filter(v=>{ const x = dealer(v.dealer); return x && x.lat!=null; });
+    if(!vis.length) return;
+    const pts = [], add = (m, g, k, dl, extra) => { if(m > upto) return; pts.push(Object.assign({t:rmMs(d, m), la:+(g.lat + (r()-.5)*.0003).toFixed(6), ln:+(g.lng + (r()-.5)*.0003).toFixed(6), a:8 + Math.round(r()*20), k, b:Math.max(12, 96 - Math.round((m-540)/9))}, dl ? {dl} : {}, extra||{})); };
+    const home = p.home || {lat:OFFICE.lat + (r()-.5)*.05, lng:OFFICE.lng + (r()-.5)*.05};
+    const drive = (a, b, m0, m1) => { const k = km(a, b), n = Math.max(0, Math.floor(k/0.35)); for(let i=1;i<=n;i++){ const f = i/(n+1); add(m0 + (m1-m0)*f, {lat:a.lat + (b.lat-a.lat)*f + (r()-.5)*.0012, lng:a.lng + (b.lng-a.lng)*f + (r()-.5)*.0012}, "c"); } };
+    const driveMin = (a, b) => Math.max(4, Math.round(km(a, b)/18*60));   // about 18 km/h in town traffic
+    const go = (to, arr) => { const dm = driveMin(prev, to), leave = Math.max(prevM + 1, arr - dm);
+      if(leave - prevM > 30){ const L = LOCS[Math.floor(r()*LOCS.length)], spot = {lat:prev.lat + (L[1]-prev.lat)*.15, lng:prev.lng + (L[2]-prev.lng)*.15};
+        const t1 = prevM + driveMin(prev, spot), t2 = leave - driveMin(spot, to) - 2;
+        if(t2 - t1 >= 12){ drive(prev, spot, prevM, t1); add(t1, spot, "s"); for(let m = t1 + 15; m < t2; m += 15 + Math.round(r()*10)) add(m, spot, "p"); add(t2, spot, "v"); prev = spot; prevM = t2; } }
+      const lv = Math.max(prevM + 1, arr - driveMin(prev, to)); if(lv > prevM + 1) add(lv, prev, "v"); drive(prev, to, lv, arr - 1); };
+    let prev = home, prevM = vis[0].m - 40;
+    add(prevM - 15, home, "p");
+    const beat = typeof beatOf==='function' ? beatOf(p.id, d).filter(x=>x.lat!=null && !vis.some(v=>v.dealer===x.id)) : [];
+    const missAt = beat.length && r() < .8 ? Math.floor(r()*vis.length) : -1;
+    vis.forEach((v, i)=>{
+      const x = dealer(v.dealer);
+      if(i===missAt){ const y = beat[Math.floor(r()*beat.length)], arr = prevM + driveMin(prev, y) + 1, stay = 6 + Math.round(r()*9);
+        if(arr + stay + driveMin(y, x) < v.m - 1){ go(y, arr); add(arr, y, "in", y.id); add(arr + stay, y, "out", y.id); prev = y; prevM = arr + stay; } }
+      const arr = Math.max(prevM + driveMin(prev, x), v.m - 1 - Math.round(r()*2)), stay = 8 + Math.round(r()*18);
+      go(x, arr); add(arr, x, "in", x.id); if(stay > 12) add(arr + Math.round(stay/2), x, "p"); add(arr + stay, x, "out", x.id);
+      prev = x; prevM = arr + stay; });
+    if(prevM + 60 < upto){ const dm = driveMin(prev, home); add(prevM + 1, prev, "v"); drive(prev, home, prevM + 1, prevM + dm); add(prevM + dm + 1, home, "s"); }
+    if(!pts.length) return;
+    const lastM = Math.min(upto, pts.length ? rmMin(pts[pts.length-1].t) : upto);
+    const st = {at:rmMs(d, Math.min(upto, lastM + 12)), gps:true, always:true, act:true, notif:true, bat:pts[pts.length-1].b, batFree:ri!==1, on:d===TODAY && upto < (SET.homeBy||1200), ver:3, model:["Redmi Note 12","vivo Y28","Samsung Galaxy A15","realme C55"][ri%4]};
+    if(d===TODAY && ri===2 && upto > 720){ st.gps = false; st.at = rmMs(d, upto - 6); }
+    if(ri===3 && d===addDays(TODAY, -1)) { st.mockAt = pts[Math.floor(pts.length/2)].t; pts[Math.floor(pts.length/2)].mk = 1; }
+    out[p.id] = {uid:p.id, d, pts, st};
+  });
+  return out;
+}
+/* ===== end Reps on map ===== */
+
 /* ===== Google Maps (3 Dec 2026) =====
    With a key in firebase-config.js (mapsKey), the Coverage and My visits maps show on Google Maps. The page still
    draws its own map (kept hidden); the pins, squares and heat spots are read from it and laid over one Google map that
@@ -11161,7 +11655,7 @@ function renderNow0(){
   $("tabbar").innerHTML = nav.map(nb).join("");
   $("tabbar").className = "tabbar on";
   $("tabbar").style.gridTemplateColumns = "repeat("+nav.length+",1fr)";
-  let html = admin ? (V2 && V2AV[cur]) ? V2AV[cur]() : cur.startsWith("h:") ? hubView(cur) : ({live:adminLive, log:adminLog, orders:adminOrders, summary:adminSummary, rates:adminRates, dealers:adminDealers, audits:adminAudits, month:adminMonth, coverage:adminCoverage, once:adminOnce, credit:adminCredit, leads:leadsView, ledgers:adminLedgers, cash:cashView, settings:adminSettings, leave:adminLeave, beats:adminBeats, tasks:tasksView, office:adminOffice, score:scoreView, more:moreView, survey:surveyView, supdig:supDigView, review:reviewView, myv:myVisitsView, near:nearView, me:meView, adv:advView}[cur]||adminLive)()
+  let html = admin ? (V2 && V2AV[cur]) ? V2AV[cur]() : cur.startsWith("h:") ? hubView(cur) : ({live:adminLive, log:adminLog, orders:adminOrders, summary:adminSummary, rates:adminRates, dealers:adminDealers, audits:adminAudits, month:adminMonth, coverage:adminCoverage, repmap:adminRepMap, once:adminOnce, credit:adminCredit, leads:leadsView, ledgers:adminLedgers, cash:cashView, settings:adminSettings, leave:adminLeave, beats:adminBeats, tasks:tasksView, office:adminOffice, score:scoreView, more:moreView, survey:surveyView, supdig:supDigView, review:reviewView, myv:myVisitsView, near:nearView, me:meView, adv:advView}[cur]||adminLive)()
                      : isAcc() ? (V2 ? ({home:v2AccToday, tasks:tasksView, money:v2AccMoney, ledgers:accLedgers, cash:cashView, me:v2AccMe}[cur]||v2AccToday) : ({home:accHome, tasks:tasksView, ledgers:accLedgers, cash:cashView, me:accMe}[cur]||accHome))() : (V2 ? ({day:v2Today, summary:()=>v2Sub(repSummary()), dealers:repDealers, history:()=>v2Sub(repHistory()), tasks:tasksView, near:nearView, me:v2Me, mepay:()=>v2Sub(meView(), LX("Pay, slips and advances","तनख़्वाह, स्लिप और एडवांस"))}[cur]||v2Today) : ({day:repDay, summary:repSummary, dealers:repDealers, history:repHistory, tasks:tasksView, near:nearView, me:meView}[cur]||repDay))();
   if(admin && cur==="month") html = html.replace(/<\/section>\s*$/, payrollPanel()+"</section>");
   const myDay = admin && needsFace(u) ? oaDay(u,TODAY) : null;
@@ -11186,6 +11680,7 @@ function renderNow0(){
   if(V2 && !admin && !isAcc()) try{ v2Words($("main")); }catch(e){ console.warn("v2 words", e); }
   try{ linkNames($("main")); }catch(e){ console.warn("links", e); }
   try{ gmMount(); }catch(e){ console.warn("map", e); }
+  try{ rmMount(); }catch(e){ console.warn("reps map", e); }
   if(S.goPend && S.as && !S.login){ const r = S.goPend; S.goPend = null; setTimeout(()=>goRule(r), 0); }
   renderPv();
   checkWins();
@@ -12177,7 +12672,7 @@ const SD = [
   {g:"NOTIF", obj:1, col:"notif", w:"staff"},
   {g:"STMT", obj:1, col:"stmt"},
   {g:"PB", obj:1, col:"pb"},
-  {g:"TEAM", col:"team", own:"id", grp:[{col:"team_p", lvl:"self", f:["consent","consentV","consentHow","lang","device","device2","home","homeSet","face"]}, {col:"team_pay", lvl:"pay", f:["pay","lvOpen"]}]},
+  {g:"TEAM", col:"team", own:"id", grp:[{col:"team_p", lvl:"self", f:["consent","consentV","consentHow","lang","device","device2","home","homeSet","face","qm"]}, {col:"team_pay", lvl:"pay", f:["pay","lvOpen"]}]},
   {g:"DEALERS", col:"dealers"},
   {g:"EV", col:"ev", win:1, own:"uid", grp:[{col:"ev_p", lvl:"self", f:["gps","shot","ps"]}]},
   {g:"AUD", col:"aud", win:1, own:"uid", grp:[{col:"aud_p", lvl:"self", f:["photo","read","phoneGps"]}]},
@@ -13163,6 +13658,211 @@ html.v2peek .tabs{top:var(--pkh,48px)!important;max-height:calc(100vh - var(--pk
   const um0 = userMenu;
   userMenu = function(){ um0(); try{ const um = $("umenu"); if(um && !um.hidden && !um.querySelector(".cls2")){ const b = um.querySelector("[data-install]"); if(b) b.insertAdjacentHTML("beforebegin", '<a class="btn sm primary cls2" href="../">'+LX("Open Buniyaad 2.0","बुनियाद 2.0 खोलें")+'</a>'); } }catch(_){} };
 })();
+
+/* ---------- The Buniyaad Android app (14 Dec 2026) ----------
+   Inside the app, window.BNYApp is there. The page then:
+   - signs in through the app (Google doesn't allow its sign-in page inside apps),
+   - tells the app who is signed in, the work hours, holidays, leave and the dealers (for Quiet mode),
+   - tells it about check-ins and "Reached home", so the check-in reminder and Quiet mode stop at the right time,
+   - asks a rep to agree to Quiet mode once and to allow what it needs, and blocks check-ins until location is "All the time",
+   - refuses a check-in when the phone reports a fake GPS app,
+   - hands files (Excel, PDF, photos) to the app to save, since app pages can't download them the browser way.
+   Reps on map (Owner and Supervisor) reads the points from trk/<date>/r. */
+const APP = (()=>{ try{ return window.BNYApp ? JSON.parse(window.BNYApp.info()) : null; }catch(_){ return null; } })();
+const APPCB = {}; let appSeq = 0;
+window.__bnyAppCb = (id, data) => { const f = APPCB[id]; delete APPCB[id]; if(f) try{ f(data || {}); }catch(e){ console.warn("[app]", e); } };
+const appCall = fn => new Promise(res=>{ const id = "c"+(++appSeq); APPCB[id] = res;
+  try{ window.BNYApp[fn](id); }catch(e){ delete APPCB[id]; res({ok:false, err:String(e)}); }
+  setTimeout(()=>{ if(APPCB[id]){ delete APPCB[id]; res({ok:false, err:"timeout"}); } }, 90000); });
+const appStatus = () => { try{ return JSON.parse(window.BNYApp.status()); }catch(_){ return {}; } };
+const appAsk = what => { try{ window.BNYApp.ask(what); }catch(e){ console.warn("[app] ask", e); } };
+
+if(APP){
+  document.documentElement.classList.add("isapp", "inapp");
+  const patch = () => { const F = window.FBX; if(!F || F.__app) return; F.__app = true;
+    const out0 = F.signOut.bind(F);
+    F.signIn = async () => {
+      const r = await appCall("signIn");
+      if(r.ok && r.idToken) return F.signInWithIdToken(r.idToken);
+      if(r.cancel) return;
+      const e = new Error(r.err || "Sign-in didn't work"); e.code = "app/sign-in"; throw e; };
+    F.signOut = () => { try{ window.BNYApp.signOut(); }catch(_){} return out0(); };
+    // notifications come through the app: its own address is saved by the app itself
+    F.pushToken = async () => null; };
+  patch(); window.addEventListener("fbx-ready", patch);
+  enablePush = async quiet => { const s = appStatus(); if(!s.notif && !quiet) appAsk("notif"); return !!s.notif; };
+}
+
+/* ---- who is signed in, and today's rules, for the app ---- */
+let appSent = "", appSentAt = 0;
+const APPEV = new Map();
+function appUser(force){
+  if(!APP || !ACC || !S.as || S.login || PEEK) return;
+  const u = me(); if(!u) return;
+  const rep = u.role==="rep", qm = rep && !!(u.qm && u.qm.v);
+  const key = [u.id, u.role, S.lang, qm, SET.start, SET.homeBy, SET.off, SET.radius, DEALERS.length, (HOL||[]).length, (LEAVE||[]).length, TODAY].join("|");
+  if(!force && key===appSent && Date.now() - appSentAt < 10*60000) return;
+  const days = []; for(let i=0, d=TODAY; i<45; i++, d=addDays(d, 1)) days.push(d);
+  const leave = rep ? days.filter(d=>{ const l = leaveOn(u.id, d); return l && !l.part; }) : [];
+  const hol = days.filter(d=>holOn(d));
+  const dealers = rep ? DEALERS.filter(x=>!x.gone && x.lat!=null && x.lng!=null).map(x=>({id:x.id, n:x.name, la:+x.lat, ln:+x.lng})) : [];
+  try{ window.BNYApp.setUser(JSON.stringify({uid:safeId(u.id), id:u.id, role:u.role, name:u.name, lang:S.lang, email:ACC.email || "", qm,
+    start:SET.start, homeBy:SET.homeBy, off:SET.off, radius:SET.radius, hol, leave, dealers})); appSent = key; appSentAt = Date.now(); }
+  catch(e){ console.warn("[app] setUser", e); }
+}
+/* check-ins and "Reached home" today */
+function appEvents(){
+  if(!APP || !ACC || !S.as || S.login || PEEK) return;
+  const u = me(); if(!u || u.role!=="rep") return;
+  const mine = EV.filter(e=>e.uid===u.id && e.d===TODAY && e.m <= S.now + 1);
+  mine.forEach(e=>{ const k = e.type==="visit" ? "visit" : e.type==="home" ? "home" : ["once","office","in"].includes(e.type) ? "in" : null;
+    if(!k || APPEV.has(e.id)) return; APPEV.set(e.id, k);
+    try{ window.BNYApp.event(JSON.stringify({k, dealer:e.dealer || "", t:rmMs(TODAY, e.m)})); }catch(_){} });
+  const homeNow = mine.some(e=>e.type==="home");
+  if(!homeNow && [...APPEV.values()].includes("home")){ [...APPEV].forEach(([id, k])=>{ if(k==="home") APPEV.delete(id); }); try{ window.BNYApp.event(JSON.stringify({k:"unhome"})); }catch(_){} }
+}
+
+/* ---- a rep in the app: agree once, then allow what Quiet mode needs ---- */
+const QM_TXT = {
+  en:["Quiet mode","During work hours, the Buniyaad app shares your location with the company: when you reach and leave a dealer, when you move, and when the Owner or Supervisor asks where you are. Outside work hours, on holidays and on leave, nothing is shared. There is no permanent notification, and it uses very little battery.","Visits, targets and attendance still count only from your own check-ins."],
+  hi:["क्वाइट मोड","काम के समय में बुनियाद ऐप आपकी लोकेशन कंपनी के साथ शेयर करता है: जब आप किसी डीलर पर पहुँचते या वहाँ से निकलते हैं, जब आप चलते हैं, और जब मालिक या सुपरवाइज़र पूछते हैं कि आप कहाँ हैं। काम के समय के बाहर, छुट्टी और अवकाश के दिन कुछ भी शेयर नहीं होता। कोई स्थायी नोटिफ़िकेशन नहीं है और बैटरी बहुत कम लगती है।","विज़िट, टारगेट और हाज़िरी अब भी सिर्फ़ आपके अपने चेक-इन से गिनी जाती है।"]};
+let QMS = {skip:"", busy:false};
+function qmSteps(s){
+  const strict = s.strict;
+  return [
+    {k:"gps", ok:s.gps!==false, req:true, t:LX("Turn on Location (GPS)","लोकेशन (GPS) चालू करें"), b:LX("Turn on","चालू करें")},
+    {k:"always", ok:!!s.always, req:true, t:LX("Location: Allow all the time","लोकेशन: हर समय अनुमति दें"), sub:LX("On the next screen choose “Allow all the time”.","अगली स्क्रीन पर “हर समय अनुमति दें” चुनें।"), b:LX("Allow","अनुमति दें")},
+    {k:"activity", ok:s.activity!==false, req:true, t:LX("Physical activity: Allow","शारीरिक गतिविधि: अनुमति दें"), sub:LX("Tells the app when you start or stop moving.","ऐप को बताता है कि आप कब चले या रुके।"), b:LX("Allow","अनुमति दें")},
+    {k:"notif", ok:!!s.notif, req:true, t:LX("Notifications: Allow","नोटिफ़िकेशन: अनुमति दें"), sub:LX("For tasks and the check-in reminder.","टास्क और चेक-इन रिमाइंडर के लिए।"), b:LX("Allow","अनुमति दें")},
+    {k:"battery", ok:!!s.battery, req:true, t:LX("Battery: No restrictions","बैटरी: कोई रोक नहीं"), sub:LX("Without this the phone may close Quiet mode.","इसके बिना फ़ोन क्वाइट मोड बंद कर सकता है।"), b:LX("Set","सेट करें")},
+    ...(strict ? [{k:"oem", ok:(()=>{ try{ return localStorage.getItem("bny.oem")==="1"; }catch(_){ return false; } })(), req:false, t:LX("Auto-start: turn on for Buniyaad","ऑटो-स्टार्ट: बुनियाद के लिए चालू करें"), sub:LX(s.brand+" phones need this once.", s.brand+" फ़ोन में यह एक बार ज़रूरी है।"), b:LX("Open","खोलें"), done:true}] : [])
+  ];
+}
+function qmNeeded(){
+  if(!APP || !ACC || !S.as || S.login || PEEK) return null;
+  const u = me(); if(!u || u.role!=="rep") return null;
+  const s = appStatus(), consent = !!(u.qm && u.qm.v), steps = qmSteps(s), miss = steps.filter(x=>!x.ok);
+  const nativeOff = s.native!==undefined && ACC.email && String(s.native).toLowerCase()!==String(ACC.email).toLowerCase();
+  if(consent && !nativeOff && !miss.some(x=>x.req) && (!miss.length || QMS.skip===TODAY)) return null;
+  return {u, s, consent, steps, nativeOff};
+}
+function qmSheet(){
+  let box = document.getElementById("qmsheet");
+  const N = qmNeeded();
+  if(!N){ if(box) box.remove(); return; }
+  if(!box){ box = document.createElement("div"); box.id = "qmsheet"; box.setAttribute("data-noh", ""); box.setAttribute("data-nolk", ""); document.body.appendChild(box); }
+  const T = QM_TXT[S.lang==="hi" ? "hi" : "en"];
+  let inner;
+  if(!N.consent){
+    inner = '<h3>'+esc(T[0])+'</h3><p>'+esc(T[1])+'</p><p><b>'+esc(T[2])+'</b></p>'
+      + '<button class="btn pri" type="button" data-qmok'+(QMS.busy?' disabled':'')+'>'+LX("I agree","मैं सहमत हूँ")+'</button>'
+      + '<p class="sub">'+LX("The app works only after you agree. Questions? Ask Niket or Vikas Rawat.","सहमति के बाद ही ऐप चलेगा। कोई सवाल हो तो निकेत या विकास रावत से पूछें।")+'</p>';
+  } else {
+    const rows = N.steps.map(x=>'<li class="'+(x.ok?'ok':'')+'"><span class="qmi">'+(x.ok?'✓':'')+'</span><div><b>'+esc(x.t)+'</b>'+(x.sub && !x.ok ? '<small>'+esc(x.sub)+'</small>' : '')+'</div>'
+      + (x.ok ? '' : '<button class="btn sm" type="button" data-qmask="'+x.k+'">'+esc(x.b)+'</button>'+(x.done ? '<button class="btn sm" type="button" data-qmdone="'+x.k+'">'+LX("Done","हो गया")+'</button>' : ''))+'</li>').join("");
+    const reqLeft = N.steps.some(x=>!x.ok && x.req) || N.nativeOff;
+    inner = '<h3>'+LX("Set up Quiet mode","क्वाइट मोड सेट करें")+'</h3><p class="sub">'+LX("A few one-time settings. Check-ins work once the required ones are done.","कुछ एक-बार की सेटिंग। ज़रूरी सेटिंग के बाद चेक-इन चलेंगे।")+'</p>'
+      + (N.nativeOff ? '<p class="qmwarn">'+LX("Sign in once more so Quiet mode can save your location.","क्वाइट मोड के लिए एक बार फिर साइन इन करें।")+' <button class="btn sm" type="button" data-qmsign>'+LX("Sign in","साइन इन")+'</button></p>' : '')
+      + '<ol class="qmsteps">'+rows+'</ol>'
+      + (reqLeft ? '' : '<button class="btn" type="button" data-qmlater>'+LX("Later","बाद में")+'</button>');
+  }
+  const html = '<div class="qmbg"><div class="qmcard" role="dialog" aria-modal="true" aria-label="'+esc(T[0])+'">'+inner+'</div></div>';
+  if(box.__h!==html){ box.__h = html; box.innerHTML = html; }
+}
+document.addEventListener("click", e=>{
+  const t = e.target.closest && e.target.closest("[data-qmok],[data-qmask],[data-qmdone],[data-qmlater],[data-qmsign]"); if(!t) return;
+  if(t.hasAttribute("data-qmok")){ const u = me(); if(!u) return; u.qm = {v:1, at:Date.now(), how:"app", ver:APP && APP.ver}; QMS.busy = true;
+    toast(LX("Thank you. Now a few settings.","धन्यवाद। अब कुछ सेटिंग।")); setTimeout(()=>{ QMS.busy = false; }, 1500); appUser(true); render(); return; }
+  if(t.hasAttribute("data-qmask")){ const k = t.dataset.qmask; if(k==="oem"){ try{ localStorage.setItem("bny.oem", "1"); }catch(_){} } appAsk(k); return; }
+  if(t.hasAttribute("data-qmdone")){ try{ localStorage.setItem("bny.oem", "1"); }catch(_){} qmSheet(); return; }
+  if(t.hasAttribute("data-qmlater")){ QMS.skip = TODAY; qmSheet(); return; }
+  if(t.hasAttribute("data-qmsign")){ appCall("signIn").then(r=>{ if(!r.ok && !r.cancel) toast(LX("Sign-in didn't work: ","साइन इन नहीं हुआ: ")+(r.err||"")); qmSheet(); }); return; }
+}, true);
+window.__bnyAppResume = () => { try{ appUser(true); qmSheet(); }catch(e){ console.warn("[app] resume", e); } };
+
+/* ---- check-ins: refuse a fake GPS app, and wait until Quiet mode can run ---- */
+if(APP){
+  const gt0 = gpsThen;
+  const stopFlows = () => { S.busy = null; S.visit = null; S.once = null; S.oa = null; if(S.near) S.near = null; render(); };
+  gpsThen = function(fn){
+    const u = me();
+    if(u && u.role==="rep" && !PEEK){
+      const s = appStatus();
+      if(!(u.qm && u.qm.v) || !s.always || s.gps===false){ stopFlows(); qmSheet();
+        toast(LX("Check-ins work only with Quiet mode set up and location set to “Allow all the time”.","चेक-इन तभी चलेंगे जब क्वाइट मोड सेट हो और लोकेशन “हर समय अनुमति दें” पर हो।")); return; }
+    }
+    appCall("fix").then(r=>{
+      if(r.ok && r.mock){ stopFlows(); toast(LX("A fake GPS app is on in this phone. Turn it off to check in.","इस फ़ोन में नकली GPS ऐप चालू है। चेक-इन के लिए उसे बंद करें।")); return; }
+      if(r.ok && typeof r.lat==="number"){ GEO.fix = {lat:+r.lat.toFixed(6), lng:+r.lng.toFixed(6), acc:Math.max(1, Math.round(r.acc || 0))}; GEO.at = Date.now(); GEO.err = null; }
+      gt0(fn); });
+  };
+}
+
+/* ---- files made by the page: the app saves them ---- */
+if(APP) document.addEventListener("click", e=>{
+  const a = e.target && e.target.closest && e.target.closest("a[download]"); if(!a) return;
+  const href = a.getAttribute("href") || ""; if(!/^(blob:|data:)/.test(href)) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const name = a.getAttribute("download") || "file";
+  fetch(href).then(r=>r.blob()).then(b=>new Promise((res, rej)=>{ const fr = new FileReader(); fr.onload = ()=>res([b.type, String(fr.result).split(",")[1] || ""]); fr.onerror = rej; fr.readAsDataURL(b); }))
+    .then(([type, b64])=>{ window.BNYApp.save(name, type || "application/octet-stream", b64); })
+    .catch(err=>{ console.warn("[app] save", err); toast(LX("Couldn't save the file.","फ़ाइल सेव नहीं हो पाई।")); });
+}, true);
+
+/* ---- the phone's Back button, and screens opened from a notification ---- */
+let appRenders = 0;
+window.__bnyAppBack = () => {
+  try{
+    if(document.getElementById("qmsheet")) return true;
+    const n0 = appRenders, fv = typeof FVS!=="undefined" && FVS;
+    document.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape", bubbles:true}));
+    if(appRenders!==n0 || (fv && !FVS)) return true;
+    if(S.umenu){ S.umenu = false; render(); return true; }
+    const bk = [...document.querySelectorAll("[data-navback],.v2back,[data-rmsel='']")].find(b=>b.offsetParent);
+    if(bk){ bk.click(); return true; }
+    const key = tabKey(), home = key==="acc" ? "home" : key==="admin" ? "live" : "day";
+    if(S.tab[key] && S.tab[key]!==home){ S.tab[key] = home; render(); window.scrollTo(0,0); return true; }
+  }catch(e){ console.warn("[app] back", e); }
+  return false;
+};
+const APPOPEN = [];
+window.__bnyAppOpen = j => { APPOPEN.push(j || {}); appOpenNext(); };
+function appOpenNext(){
+  if(!APPOPEN.length || !S.as || S.login || !TEAM.length) return;
+  const j = APPOPEN.shift();
+  if(j.rule) goRule(j.rule);
+  if(j.checkin){ const x = dealer(j.checkin), u = me(); if(x && u && u.role==="rep"){ S.tab.rep = "day"; S.ci = false; S.no = false; S.once = null; locate(); } }
+  if(APPOPEN.length) setTimeout(appOpenNext, 300);
+}
+/* ---- Reps on map: the real points ---- */
+const TRKL = {subs:{}, busy:{}, got:{}};
+TRKX.live = true;
+TRKX.busy = d => !!TRKL.busy[d];
+TRKX.need = d => {
+  if(!stf() || PEEK) { if(!TRK[d]) TRK[d] = {}; return; }
+  if(!TRK[d]) TRK[d] = {};
+  if(d===TODAY){
+    if(TRKL.subs[d]) return; TRKL.busy[d] = true;
+    TRKL.subs[d] = FX().listen("trk/"+d+"/r", [], (ch, meta)=>{
+      ch.forEach(c=>{ if(c.type==="removed") delete TRK[d][c.id]; else TRK[d][(c.data && c.data.uid) || c.id] = c.data; });
+      if(!meta || !meta.fromCache) TRKL.busy[d] = false;
+      RMC.clear(); safeRender(); }, e=>{ console.warn("[live] trk", e); TRKL.busy[d] = false; delete TRKL.subs[d]; safeRender(); });
+    return; }
+  if(TRKL.got[d]) return; TRKL.got[d] = true; TRKL.busy[d] = true;
+  FX().getAll("trk/"+d+"/r").then(list=>{ TRK[d] = {}; list.forEach(x=>{ TRK[d][x.uid || x._id] = x; }); })
+    .catch(e=>{ console.warn("[live] trk", d, e); TRKL.got[d] = false; })
+    .finally(()=>{ TRKL.busy[d] = false; RMC.clear(); safeRender(); });
+};
+TRKX.range = ds => ds.forEach(d=>TRKX.need(d));
+
+/* every redraw: keep the app up to date */
+if(APP){
+  const pr0 = postRender;
+  postRender = function(){ appRenders++; pr0.apply(this, arguments); try{ appUser(); appEvents(); qmSheet(); appOpenNext(); }catch(e){ console.warn("[app]", e); } };
+} else {
+  const pr0 = postRender;
+  postRender = function(){ appRenders++; pr0.apply(this, arguments); };
+}
 
 liveBoot();
 })();
