@@ -97,10 +97,18 @@ service cloud.firestore {
       allow create: if member() && request.resource.data.by == myId();
     }
 
-    // Deletion notes: phones that load only what changed learn here what was removed
+    // Deletion notes: phones that load only what changed learn here what was removed (12 Dec 2026)
     match /dlog/{id} {
       allow read: if member();
       allow create, update: if member() && request.resource.data.by == myId();
+    }
+
+    // Quiet mode in the Buniyaad Android app: where a rep's phone was in work hours, one record per rep per day.
+    // The rep's own phone writes it; the Owner and the Supervisor read it (Reps on map).
+    match /trk/{d}/r/{uid} {
+      allow read: if member() && (staff() || uid == myId());
+      allow create, update: if member() && uid == myId();
+      allow delete: if admin();
     }
 
     // Phone notification tokens: each person writes their own; only the server reads them
