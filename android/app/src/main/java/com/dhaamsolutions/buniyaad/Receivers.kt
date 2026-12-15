@@ -59,8 +59,11 @@ class FenceReceiver : BroadcastReceiver() {
                         if (loc != null) Track.add(c, loc, "in", dealer = d)
                     }
                     Geofence.GEOFENCE_TRANSITION_EXIT -> {
-                        Store.setInside(c, d, 0L)
-                        if (loc != null) { Track.add(c, loc, "out", dealer = d); moved = true }
+                        // only a dealer he was noted arriving at (Android can report "left" for circles just drawn)
+                        if (Store.insideSince(c, d) != 0L) {
+                            Store.setInside(c, d, 0L)
+                            if (loc != null) { Track.add(c, loc, "out", dealer = d); moved = true }
+                        }
                         Notes.clearNudge(c, d)
                     }
                     Geofence.GEOFENCE_TRANSITION_DWELL -> {

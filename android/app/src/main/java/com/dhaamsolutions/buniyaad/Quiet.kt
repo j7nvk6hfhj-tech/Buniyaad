@@ -20,6 +20,8 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.firebase.auth.FirebaseAuth
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.concurrent.TimeUnit
@@ -36,6 +38,8 @@ import java.util.concurrent.TimeUnit
  */
 object Quiet {
     private const val MV = "mv"
+    /** One change at a time: the app, the alarms and the workers can all ask at once */
+    private val lock = Mutex()
 
     // ---------- is it on now? ----------
     fun consented(c: Context): Boolean {
@@ -60,7 +64,9 @@ object Quiet {
 
     // ---------- turn on / off ----------
     /** Called whenever anything might have changed. Cheap when nothing did. */
-    suspend fun sync(c: Context, force: Boolean = false) {
+    suspend fun sync(c: Context, force: Boolean = false) = lock.withLock { syncNow(c, force) }
+
+    private suspend fun syncNow(c: Context, force: Boolean) {
         scheduleAlarms(c)
         if (consented(c)) ensurePeriodic(c) else WorkManager.getInstance(c).cancelUniqueWork("quiet")
         if (wanted(c)) {
@@ -88,7 +94,8 @@ object Quiet {
                 .setMinUpdateIntervalMillis(2 * 60_000L).setMinUpdateDistanceMeters(150f).build()
             LocationServices.getFusedLocationProviderClient(c).requestLocationUpdates(req, Pi.passive(c)).await()
         }
-        if (here != null) Track.add(c, here, "p", force = true) else Track.state(c)
+        // the first point of the day (not again if one was sent a moment ago)
+        if (here != null && System.currentTimeMillis() - Store.lastT(c) > 2 * 60_000L) Track.add(c, here, "p", force = true) else Track.state(c)
     }
 
     suspend fun stop(c: Context) {
@@ -136,8 +143,8 @@ object Quiet {
     }
 
     /** After every new point: redraw the moving circle there, and pick new dealers after a long ride */
-    suspend fun afterPoint(c: Context, loc: Location) {
-        if (!Store.active(c)) return
+    suspend fun afterPoint(c: Context, loc: Location) = lock.withLock {
+        if (!Store.active(c)) return@withLock
         if (Track.dist(loc.latitude, loc.longitude, Store.fenceLat(c), Store.fenceLng(c)) > Cfg.REFRESH_KM * 1000) registerFences(c, loc)
         else setMoveCircle(c, loc.latitude, loc.longitude)
     }
