@@ -1513,6 +1513,20 @@ html.fvopen,html.fvopen body{overflow:hidden}
 .fvdoc table{border-collapse:collapse}.fvdoc td,.fvdoc th{border:1px solid #ccc;padding:4px 8px}
 .fvdoc img{max-width:100%}
 @media (max-width:600px){#fvroot{padding:0}.fv{border-radius:0}.fvact .btn span{display:none}.fvdoc{padding:18px;margin:0;border-radius:0}}
+/* Gestures and the keyboard (15 Dec 2026) */
+.sheet{max-height:min(90vh,calc(var(--vvh,100vh) - 8px));overscroll-behavior:contain}
+html.kbopen .sheetbg{inset:auto 0 auto 0;top:var(--vvt,0px);height:var(--vvh,100vh)}
+html.kbopen .sheet{border-radius:22px 22px 0 0}
+html.v2 .v2plus{display:flex;flex-direction:column;overflow:hidden}
+html.v2 .v2plus > *{flex:none}
+html.v2 .v2plus #v2qsr{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -6px;padding:0 6px 4px}
+#gxedge{position:fixed;left:0;top:50%;z-index:500;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--muted);box-shadow:var(--sh-2);transform:translate(-60px,-50%);pointer-events:none;transition:background .15s,color .15s}
+#gxedge.go{background:var(--graphite);color:var(--on-graphite)}
+#gxpull{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top,0px));z-index:500;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--muted);box-shadow:var(--sh-2);transform:translate(-50%,-70px);pointer-events:none}
+#gxpull.go{color:var(--ink)}
+#gxpull.spin svg{animation:gxspin .8s linear infinite}
+@keyframes gxspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#gxpull.spin svg{animation:none}}
 /* Reps on map (14 Dec 2026) */
 .rmv .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .rmv .head .seg{align-self:end}
@@ -7992,6 +8006,7 @@ function festSettings(){
 
 /* After every render: voice buttons, the festival look, the daily welcome, the image sheet, and small celebrations */
 function postRender(){
+  GX.r++;
   addMics();
   document.documentElement.dataset.fest = festKey();
   let s = document.getElementById("imgsheet"); if(!s){ s = document.createElement("div"); s.id = "imgsheet"; document.body.appendChild(s); } s.innerHTML = imgSheetHTML();
@@ -11126,6 +11141,131 @@ document.addEventListener("click", e=>{ const t = e.target.closest && e.target.c
   else { const k = t.dataset.cvtype; S.cv.types[k] = S.cv.types[k]===false; S.cvSel = null; }
   if(typeof GM!=="undefined") GM.vb = null; render(); });
 
+/* ===== Gestures (15 Dec 2026) =====
+   - Pull a bottom sheet down by its top (handle, heading, or anywhere while its list is at the top) to close it.
+   - Swipe from the left edge of the screen to the right to go back (in the installed app and the Android app; a browser
+     tab already has its own back swipe).
+   - Pull down at the top of a screen to refresh (installed app and Android app; browsers already do this).
+   - In the file viewer, pull the title bar (or a picture) down to close.
+   - On iPhone, a sheet stays above the keyboard, so the search box in the + sheet never slides out of sight. */
+const GX = {r:0, on:false};
+const gxStandalone = () => { try{ return !!(window.BNYApp || navigator.standalone || matchMedia("(display-mode: standalone)").matches); }catch(_){ return false; } };
+const gxReduce = () => { try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(_){ return false; } };
+const gxIOSBrowser = () => /iP(hone|ad|od)/.test(navigator.userAgent) && !gxStandalone();
+
+/* Close a bottom sheet the same way a tap on its dark background does */
+function sheetClose(bg){ if(bg && bg.isConnected) bg.dispatchEvent(new MouseEvent("click", {bubbles:true, cancelable:true})); }
+
+/* One step back: viewer, sheet, open panel, sub-screen, then the home tab. True when something happened. */
+function goBack(){
+  try{
+    if(document.getElementById("fvroot") && typeof fvClose==="function"){ fvClose(); return true; }
+    const bgs = [...document.querySelectorAll(".sheetbg")].filter(b=>b.offsetParent || getComputedStyle(b).position==="fixed");
+    if(bgs.length){ sheetClose(bgs[bgs.length-1]); return true; }
+    const n0 = GX.r;
+    document.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape", bubbles:true}));
+    if(GX.r!==n0) return true;
+    if(S.umenu){ S.umenu = false; render(); return true; }
+    const bk = [...document.querySelectorAll("[data-navback],.v2back,[data-rmsel='']")].find(b=>b.offsetParent);
+    if(bk){ bk.click(); return true; }
+    const key = tabKey(), home = key==="acc" ? "home" : key==="admin" ? "live" : "day";
+    if(S.tab && S.tab[key] && S.tab[key]!==home){ S.tab[key] = home; render(); window.scrollTo(0,0); return true; }
+  }catch(e){ console.warn("[back]", e); }
+  return false;
+}
+
+/* ---- keyboard on iPhone: keep sheets inside the part of the screen you can see ---- */
+(function(){
+  const vv = window.visualViewport; if(!vv) return;
+  const set = () => { const de = document.documentElement, kb = window.innerHeight - vv.height > 120;
+    de.style.setProperty("--vvh", Math.round(vv.height)+"px"); de.style.setProperty("--vvt", Math.round(vv.offsetTop)+"px");
+    de.classList.toggle("kbopen", kb); };
+  vv.addEventListener("resize", set); vv.addEventListener("scroll", set); set();
+})();
+
+/* ---- touches ---- */
+let GT = null;
+const gxScrollable = el => { for(let e = el; e && e!==document.body; e = e.parentElement){ const cs = getComputedStyle(e);
+  if(/(auto|scroll)/.test(cs.overflowY) && e.scrollHeight > e.clientHeight + 2) return e; } return null; };
+const gxHorizontal = el => { for(let e = el; e && e!==document.body; e = e.parentElement){ const cs = getComputedStyle(e);
+  if(/(auto|scroll)/.test(cs.overflowX) && e.scrollWidth > e.clientWidth + 2) return true; } return false; };
+const gxNoGesture = el => !!(el.closest && el.closest("input,textarea,select,[contenteditable],.gmcanvas,.rmgm,.rmsvgwrap,#rmSvg,.cvmap,.cvwrap,svg[id],canvas,video,iframe,.fvpdf,.fvsheet,[data-nogx]"));
+
+document.addEventListener("touchstart", e=>{
+  if(e.touches.length!==1){ GT = null; return; }
+  const t = e.touches[0], el = e.target, now = Date.now();
+  GT = {x:t.clientX, y:t.clientY, t:now, mode:null, el};
+  // 1) a bottom sheet
+  const bg = el.closest && el.closest(".sheetbg");
+  if(bg){ const sh = bg.querySelector(".sheet,.v2cele"); if(!sh || !sh.contains(el)) return;
+    const r = sh.getBoundingClientRect(), top = t.clientY - r.top < 72 || !!el.closest(".v2grab,.v2shd,h3,.v2sh2");
+    const sc = gxScrollable(el), atTop = !sc || !sh.contains(sc) || sc.scrollTop <= 0;
+    if(!el.closest("input,textarea,select,[contenteditable]") && (top || (atTop && !gxNoGesture(el)))) GT.sheet = {bg, sh, top, sc};
+    return; }
+  // 2) the file viewer
+  const fv = el.closest && el.closest("#fvroot");
+  if(fv){ const bar = el.closest(".fvbar"), img = el.closest(".fvimg");
+    if(bar || (img && (!window.visualViewport || window.visualViewport.scale <= 1.01))) GT.fv = fv.querySelector(".fv");
+    return; }
+  if(!gxStandalone() || gxIOSBrowser()) return;
+  if(document.querySelector(".sheetbg,#qmsheet .qmbg")) return;
+  // 3) back from the left edge
+  if(t.clientX < 24) { GT.edge = true; return; }
+  // 4) pull to refresh at the top of the screen
+  if(window.scrollY <= 0 && !gxNoGesture(el) && !gxHorizontal(el)){ const sc = gxScrollable(el); if(!sc || sc.scrollTop <= 0) GT.pull = true; }
+}, {passive:true});
+
+const gxEdgeEl = () => { let d = document.getElementById("gxedge"); if(!d){ d = document.createElement("div"); d.id = "gxedge"; d.setAttribute("aria-hidden", "true");
+  d.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'; document.body.appendChild(d); } return d; };
+const gxPullEl = () => { let d = document.getElementById("gxpull"); if(!d){ d = document.createElement("div"); d.id = "gxpull"; d.setAttribute("aria-hidden", "true");
+  d.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg>'; document.body.appendChild(d); } return d; };
+
+document.addEventListener("touchmove", e=>{
+  if(!GT || e.touches.length!==1) return;
+  const t = e.touches[0], dx = t.clientX - GT.x, dy = t.clientY - GT.y;
+  if(!GT.mode){
+    if(Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+    if(GT.sheet && dy > 0 && dy > Math.abs(dx) * 1.2){ const sc = GT.sheet.sc; if(GT.sheet.top || !sc || sc.scrollTop <= 0) GT.mode = "sheet"; }
+    else if(GT.fv && dy > 0 && dy > Math.abs(dx) * 1.2) GT.mode = "fv";
+    else if(GT.edge && dx > 0 && dx > Math.abs(dy) * 1.5) GT.mode = "edge";
+    else if(GT.pull && dy > 0 && dy > Math.abs(dx) * 1.5 && window.scrollY <= 0) GT.mode = "pull";
+    if(!GT.mode){ GT = null; return; }
+  }
+  if(e.cancelable) e.preventDefault();
+  if(GT.mode==="sheet"){ const d = Math.max(0, dy); GT.sheet.sh.style.transition = "none"; GT.sheet.sh.style.transform = "translateY("+d+"px)";
+    GT.sheet.bg.style.backgroundColor = "rgba(33,28,25,"+(0.42*Math.max(0, 1 - d/400)).toFixed(3)+")"; }
+  else if(GT.mode==="fv"){ const d = Math.max(0, dy); GT.fv.style.transition = "none"; GT.fv.style.transform = "translateY("+d+"px)"; GT.fv.style.opacity = String(Math.max(.35, 1 - d/600)); }
+  else if(GT.mode==="edge"){ const d = Math.min(90, Math.max(0, dx)), el = gxEdgeEl(); el.style.transform = "translate("+(d - 46)+"px,-50%)"; el.classList.toggle("go", dx > 70); }
+  else if(GT.mode==="pull"){ const d = Math.min(90, dy/2), el = gxPullEl(); el.style.transform = "translate(-50%,"+(d - 50)+"px) rotate("+Math.round(dy*1.6)+"deg)"; el.classList.toggle("go", dy/2 >= 60); }
+}, {passive:false});
+
+document.addEventListener("touchend", e=>{
+  if(!GT) return; const g = GT; GT = null; if(!g.mode) return;
+  const t = e.changedTouches[0], dx = t.clientX - g.x, dy = t.clientY - g.y, ms = Math.max(1, Date.now() - g.t), v = dy/ms;
+  const anim = !gxReduce();
+  if(g.mode==="sheet"){ const sh = g.sheet.sh, h = sh.getBoundingClientRect().height;
+    if(dy > Math.min(140, h*0.3) || (v > 0.6 && dy > 40)){
+      if(anim){ sh.style.transition = "transform .18s ease-in"; sh.style.transform = "translateY("+(h+40)+"px)"; setTimeout(()=>sheetClose(g.sheet.bg), 170); }
+      else sheetClose(g.sheet.bg);
+    } else { sh.style.transition = "transform .2s ease-out"; sh.style.transform = ""; g.sheet.bg.style.backgroundColor = ""; setTimeout(()=>{ sh.style.transition = ""; }, 220); }
+    return; }
+  if(g.mode==="fv"){ const f = g.fv;
+    if(dy > 120 || (v > 0.6 && dy > 40)){ if(typeof fvClose==="function") fvClose(); }
+    else { f.style.transition = "transform .2s ease-out, opacity .2s"; f.style.transform = ""; f.style.opacity = ""; setTimeout(()=>{ f.style.transition = ""; }, 220); }
+    return; }
+  if(g.mode==="edge"){ const el = gxEdgeEl(); el.style.transform = ""; el.classList.remove("go"); if(dx > 70 && Math.abs(dy) < 80) goBack(); return; }
+  if(g.mode==="pull"){ const el = gxPullEl();
+    if(dy/2 >= 60){ el.classList.add("spin"); el.style.transform = "translate(-50%,16px)";
+      setTimeout(()=>{ if(window.__bnyLive) location.reload(); else { render(); toast(LX("Up to date","सब ताज़ा है")); el.classList.remove("spin","go"); el.style.transform = ""; } }, 350); }
+    else { el.style.transform = ""; el.classList.remove("go"); }
+  }
+}, {passive:true});
+document.addEventListener("touchcancel", ()=>{ if(!GT) return; const g = GT; GT = null;
+  if(g.sheet && g.sheet.sh){ g.sheet.sh.style.transform = ""; g.sheet.bg.style.backgroundColor = ""; }
+  if(g.fv){ g.fv.style.transform = ""; g.fv.style.opacity = ""; }
+  const a = document.getElementById("gxedge"), b = document.getElementById("gxpull"); if(a) a.style.transform = ""; if(b){ b.style.transform = ""; b.classList.remove("go"); } }, {passive:true});
+/* ===== end Gestures ===== */
+
 /* ===== Reps on map (14 Dec 2026) =====
    Quiet mode in the Buniyaad Android app notes where each rep goes during work hours: reaching and leaving a dealer,
    moving 300 m, stopping and starting, a regular check every 15-30 minutes, and the answer to "Where is he now?".
@@ -13671,6 +13811,7 @@ html.v2peek .tabs{top:var(--pkh,48px)!important;max-height:calc(100vh - var(--pk
    - refuses a check-in when the phone reports a fake GPS app,
    - hands files (Excel, PDF, photos) to the app to save, since app pages can't download them the browser way.
    Reps on map (Owner and Supervisor) reads the points from trk/<date>/r. */
+window.__bnyLive = true;   // pull-to-refresh reloads the real data
 const APP = (()=>{ try{ return window.BNYApp ? JSON.parse(window.BNYApp.info()) : null; }catch(_){ return null; } })();
 const APPCB = {}; let appSeq = 0;
 window.__bnyAppCb = (id, data) => { const f = APPCB[id]; delete APPCB[id]; if(f) try{ f(data || {}); }catch(e){ console.warn("[app]", e); } };
@@ -13814,21 +13955,7 @@ if(APP) document.addEventListener("click", e=>{
 }, true);
 
 /* ---- the phone's Back button, and screens opened from a notification ---- */
-let appRenders = 0;
-window.__bnyAppBack = () => {
-  try{
-    if(document.getElementById("qmsheet")) return true;
-    const n0 = appRenders, fv = typeof FVS!=="undefined" && FVS;
-    document.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape", bubbles:true}));
-    if(appRenders!==n0 || (fv && !FVS)) return true;
-    if(S.umenu){ S.umenu = false; render(); return true; }
-    const bk = [...document.querySelectorAll("[data-navback],.v2back,[data-rmsel='']")].find(b=>b.offsetParent);
-    if(bk){ bk.click(); return true; }
-    const key = tabKey(), home = key==="acc" ? "home" : key==="admin" ? "live" : "day";
-    if(S.tab[key] && S.tab[key]!==home){ S.tab[key] = home; render(); window.scrollTo(0,0); return true; }
-  }catch(e){ console.warn("[app] back", e); }
-  return false;
-};
+window.__bnyAppBack = () => { if(document.getElementById("qmsheet")) return true; return goBack(); };
 const APPOPEN = [];
 window.__bnyAppOpen = j => { APPOPEN.push(j || {}); appOpenNext(); };
 function appOpenNext(){
@@ -13875,10 +14002,7 @@ document.addEventListener("click", e=>{ const t = e.target.closest && e.target.c
 /* every redraw: keep the app up to date */
 if(APP){
   const pr0 = postRender;
-  postRender = function(){ appRenders++; pr0.apply(this, arguments); try{ appUser(); appEvents(); qmSheet(); appOpenNext(); appUpdStrip(); }catch(e){ console.warn("[app]", e); } };
-} else {
-  const pr0 = postRender;
-  postRender = function(){ appRenders++; pr0.apply(this, arguments); };
+  postRender = function(){ pr0.apply(this, arguments); try{ appUser(); appEvents(); qmSheet(); appOpenNext(); appUpdStrip(); }catch(e){ console.warn("[app]", e); } };
 }
 
 liveBoot();
