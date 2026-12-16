@@ -13428,10 +13428,12 @@ function gHead(){ if(GHEAD!=null) return GHEAD; const t = S.login; S.login = {st
   const a = h.indexOf('<div class="gcard">'), b = h.indexOf('<div><h2>'); GHEAD = a>=0 && b>a ? h.slice(a+19, b) : ""; return GHEAD; }
 const gateHTML_0 = gateHTML;
 const RIGHTS = '<p class="rights" data-noh>All rights are reserved to Niket Sharma.</p>';
-gateHTML = function(){ const h = gateHTML1(); return h ? h.replace(/<\/(div|form)>\s*$/, RIGHTS+"</$1>") : h; };
+/* The opening screens (sign-in, checking the account, loading, errors) are always in English (16 Dec 2026) */
+gateHTML = function(){ const gEl = document.getElementById("gate"); if(gEl) gEl.setAttribute("data-noh", "");   // not translated to Hindi on screen either
+  const l0 = S.lang; S.lang = "en"; let h; try{ h = gateHTML1(); } finally { S.lang = l0; } return h ? h.replace(/<\/(div|form)>\s*$/, RIGHTS+"</$1>") : h; };
 function gateHTML1(){
   const L = S.login || {}, H = gHead(), card = inner => '<div class="gcard">'+H+inner+'</div>';
-  const langBtn = '<button class="linkbtn" type="button" data-lang>'+(S.lang==="hi" ? "English" : "हिंदी में देखें")+'</button>';
+  const langBtn = '';
   if(L.step==="wait") return gateHTML_0();
   if(L.step==="loading") return card('<div class="gwait"><div class="ic">'+ICON.spin+'</div><h2>'+LX(L.msg||"Opening…", L.msgHi||"खुल रहा है…")+'</h2>'+(L.sub ? '<p class="sub">'+esc(L.sub)+'</p>' : '')+'</div>');
   if(L.step==="notmember") return card('<div><h2>'+LX("Not on the team list","टीम सूची में नाम नहीं")+'</h2><p class="sub">'+LX(esc(L.mail||"This account")+" isn't registered. Ask the office to add this Gmail address in Settings → Team, then sign in again.", esc(L.mail||"यह खाता")+" दर्ज नहीं है। ऑफ़िस से कहें कि Settings → Team में यह Gmail पता जोड़ें, फिर दोबारा साइन इन करें।")+'</p></div>'
@@ -13466,10 +13468,10 @@ async function afterSignIn(user){
   if(!acc && email===OWNER_EMAIL){
     let setup = null; try{ setup = await FX().get("meta/setup"); }catch(e){ if(!err) err = e; }
     if(!setup && !err){ gate("setup", {mail:email, name:user.name||""}); return; }
-    if(!setup && err){ console.error("[live] database", err); gate("error", {msg:LX("Couldn't reach the database. Check the internet and try again.","डेटाबेस तक नहीं पहुँच पाए। इंटरनेट देखकर फिर कोशिश करें।")+" ("+(err.code||err.message||err)+")"}); return; }
+    if(!setup && err){ console.error("[live] database", err); gate("error", {msg:"Couldn't reach the database. Check the internet and try again."+" ("+(err.code||err.message||err)+")"}); return; }
     acc = {id:"owner", role:"admin", active:true};
   }
-  if(!acc && err){ gate("error", {msg:LX("Couldn't reach the database. Check the internet and try again.","डेटाबेस तक नहीं पहुँच पाए। इंटरनेट देखकर फिर कोशिश करें।")+" ("+(err.code||err.message||err)+")"}); return; }
+  if(!acc && err){ gate("error", {msg:"Couldn't reach the database. Check the internet and try again."+" ("+(err.code||err.message||err)+")"}); return; }
   if(!acc || acc.active===false){ gate("notmember", {mail:email}); return; }
   if(email===OWNER_EMAIL) acc = Object.assign({}, acc, {role:"admin"});
   ACC = Object.assign({}, acc, {email}); saveAcc(ACC);
@@ -13503,7 +13505,7 @@ function devName(){
 try{ if(navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) navigator.userAgentData.getHighEntropyValues(["model"]).then(v=>{ if(v && v.model) DEVNAME = v.model; }).catch(()=>{}); }catch(_){}
 function deviceCheck(){
   const p = person(myId());
-  if(!p){ gate("error", {msg:LX("Your name isn't in the team list yet. Ask the Owner to add you in Settings → Team.","आपका नाम अभी टीम सूची में नहीं है। मालिक से Settings → Team में जोड़ने को कहें।")}); return; }
+  if(!p){ gate("error", {msg:"Your name isn't in the team list yet. Ask the Owner to add you in Settings → Team."}); return; }
   const id = devId(), two = twoDev(p), mine = d => !!d && d.id===id;
   if(p.id==="owner" || ACC && ACC.email===OWNER_EMAIL || !p.device || !p.device.id || mine(p.device) || two && mine(p.device2)){
     if(!p.device || !p.device.id) p.device = {name:devName(), id, since:TODAY, desk:DESK};
@@ -13579,7 +13581,7 @@ document.addEventListener("click", ev=>{
   const t = ev.target.closest && ev.target.closest("[data-lgoogle],[data-lout],[data-lretry],[data-gcheck],[data-pvdisp],[data-ldx],[data-notifon],[data-install],[data-gback]"); if(!t) return;
   const stop = () => { ev.preventDefault(); ev.stopImmediatePropagation(); };
   if(t.hasAttribute("data-lgoogle")){ stop(); S.login = {step:"start", busy:true}; render();
-    FX().signIn().catch(e=>{ const c = String(e && (e.code||e.message) || e); gate("start", {err: /popup-closed|cancelled/.test(c) ? "" : LX("Sign-in didn't finish: ","साइन इन पूरा नहीं हुआ: ")+c}); }); return; }
+    FX().signIn().catch(e=>{ const c = String(e && (e.code||e.message) || e); gate("start", {err: /popup-closed|cancelled/.test(c) ? "" : "Sign-in didn't finish: "+c}); }); return; }
   if(t.hasAttribute("data-lout") || (t.hasAttribute("data-gback") && S.login && S.login.step==="wait")){ stop(); signOut(); return; }
   if(t.hasAttribute("data-lretry")){ stop(); if(authUser) afterSignIn(authUser); else gate("start"); return; }
   if(t.hasAttribute("data-gcheck")){ stop(); waitCheck(); if(S.login) toast(LX("Not approved yet. The office has been told.","अभी मंज़ूरी नहीं मिली। ऑफ़िस को बता दिया गया है।")); return; }
