@@ -9399,19 +9399,34 @@ function autoProg(t){
   if(A.k==="one"){ const x = dealer(A.id); return {done: x && dlrDone(x) ? 1 : 0, all:1}; }
   return null;
 }
+/* Reps' birthday and anniversary tasks are paused until 1 January 2027 (16 Dec 2026): December is too busy, the team
+   fills the dates in January. Open ones are closed with a note and none are added; on 1 January they open again,
+   due on the 10th. The Supervisor's own task (everyone's birthday and joining date) is not paused. */
+const bdHold = () => SET.bdHold || "2027-01-01";
+const BD_WHY = "Paused for December. The team fills these dates in January.";
+const bdRep = t => t.auto && (t.auto.k==="dlr" || t.auto.k==="one");
+/* a dealer added or given to a rep during the pause: due with the rest, on 10 January */
+const bdDue = d => d >= "2026-12-16" && d < bdHold() ? addDays(bdHold(), 9) : addDays(d, 5);
 function syncAutoTasks(){
   const L = SET.launch; if(!L || L > TODAY) return;
   const owner = (TEAM.find(z=>z.role==="admin")||{}).id, has = new Set(TASKS.filter(t=>t.autoKey).map(t=>t.autoKey));
+  const hold = TODAY < bdHold(), resumeDue = addDays(bdHold(), 9);
+  if(isAdmin() && owner){
+    if(hold) TASKS.filter(t=>bdRep(t) && !t.closed && !["done","closed"].includes(tState(t).st)).forEach(t=>{
+      t.closed = {by:owner, d:TODAY, m:S.now, why:BD_WHY, hold:1}; t.log.push({what:"closed", by:owner, d:TODAY, m:S.now, note:BD_WHY}); });
+    else TASKS.filter(t=>t.closed && t.closed.hold).forEach(t=>{
+      delete t.closed; if(!t.due || t.due < resumeDue) t.due = resumeDue; t.log.push({what:"reopened", by:owner, d:TODAY, m:S.now, note:"Back after the December pause."}); });
+  }
   const add = (key, o) => { if(has.has(key)) return; has.add(key); TASKS.push(Object.assign({id:"ta-"+key.replace(/[^a-z0-9]/gi,""), autoKey:key, by:owner, kind:"once", need:[], log:[{what:"added", by:owner, d:o.d, m:o.m, note:"Added by the app"}]}, o)); };
   TEAM.filter(p=>p.role==="supervisor" && !p.gone).forEach(p=>add("launch:staff:"+p.id, {to:p.id, d:L, m:540, due:addDays(L,10), auto:{k:"staff"},
     title:"Enter everyone's birthday and joining date", note:"Settings, Team spirit: day and month of each person's birthday, and the date they joined Dhaam. Ask each person first."}));
-  reps().forEach(p=>add("launch:dlr:"+p.id, {to:p.id, d:L, m:540, due:addDays(L,10), auto:{k:"dlr", uid:p.id},
+  if(!hold) reps().forEach(p=>add("launch:dlr:"+p.id, {to:p.id, d:L, m:540, due:addDays(L,10), auto:{k:"dlr", uid:p.id},
     title:"Birthday and anniversary of every dealer, architect and builder on your list", note:"Dealers tab, Birthdays and anniversaries. If they won't share a date, tick Not known."}));
   /* one birthday task per dealer per person: a dealer that is new and then assigned must not get two */
   const oneFor = (id, to) => TASKS.some(t=>t.auto && t.auto.k==="one" && t.auto.id===id && t.to===to);
-  DEALERS.filter(x=>x.on && x.on > L && dealerVisible(x) && reps().some(r=>r.id===ownerOf(x)) && !oneFor(x.id, ownerOf(x))).forEach(x=>add("nd:"+x.id, {to:ownerOf(x), d:x.on, m:x.onM||600, due:addDays(x.on,5), auto:{k:"one", id:x.id},
+  if(!hold) DEALERS.filter(x=>x.on && x.on > L && dealerVisible(x) && reps().some(r=>r.id===ownerOf(x)) && !oneFor(x.id, ownerOf(x))).forEach(x=>add("nd:"+x.id, {to:ownerOf(x), d:x.on, m:x.onM||600, due:bdDue(x.on), auto:{k:"one", id:x.id},
     title:"Birthday and anniversary for "+x.name, note:"New "+KLAB(x)+". Fill these within 5 days."}));
-  DEALERS.filter(x=>x.asg && x.asg.d >= L && x.asg.to===ownerOf(x) && dealerVisible(x) && reps().some(r=>r.id===x.asg.to) && !dlrDone(x) && !oneFor(x.id, x.asg.to)).forEach(x=>add("asg:"+x.id+":"+x.asg.to+":"+x.asg.d, {to:x.asg.to, d:x.asg.d, m:x.asg.m||600, due:addDays(x.asg.d,5), auto:{k:"one", id:x.id},
+  if(!hold) DEALERS.filter(x=>x.asg && x.asg.d >= L && x.asg.to===ownerOf(x) && dealerVisible(x) && reps().some(r=>r.id===x.asg.to) && !dlrDone(x) && !oneFor(x.id, x.asg.to)).forEach(x=>add("asg:"+x.id+":"+x.asg.to+":"+x.asg.d, {to:x.asg.to, d:x.asg.d, m:x.asg.m||600, due:bdDue(x.asg.d), auto:{k:"one", id:x.id},
     title:"Birthday and anniversary for "+x.name, note:"Newly on your list. Fill these within 5 days."}));
   const seenOne = new Set();
   TASKS.filter(t=>t.auto && t.auto.k==="one").sort((a,b)=>(a.d+String(a.m).padStart(5,"0")).localeCompare(b.d+String(b.m).padStart(5,"0"))).forEach(t=>{ const k = t.auto.id+"|"+t.to;
@@ -9429,6 +9444,7 @@ function autoLine(t){
 function taskCard(t){ const h = taskCard1(t); if(!t.auto) return h; const al = autoLine(t); return al ? h.replace(/<\/article>\s*$/, al+'</article>') : h; }
 /* The rep fills dates from the Dealers tab */
 function dfPanel(p){
+  if(TODAY < bdHold()) return "";          // paused for December
   const L = myDealers(p.id).filter(dealerVisible), left = L.filter(x=>!dlrDone(x)); if(!left.length) return "";
   const t = TASKS.find(z=>z.autoKey==="launch:dlr:"+p.id), due = t ? tState(t).due : null, open = !!S.dfOpen;
   if(!open) return '<button type="button" class="sline" data-dfgo>'+HX.cake+'<span><b>Birthdays and anniversaries · '+left.length+' left</b><small>'+(due ? 'Due '+(due===TODAY ? 'today' : fdate(due))+'. ' : '')+'The app reminds you on each day to send wishes</small></span>'+HX.chev+'</button>';
