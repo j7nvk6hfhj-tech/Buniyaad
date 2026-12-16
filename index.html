@@ -13090,15 +13090,18 @@ const okWh = (wh, d) => (wh||[]).every(([f, op, v])=>{ const x = d && d[f]; if(x
 function sub(colPath, wh, st, col){
   let first = true; SYNC.waiting++;
   const done = () => { if(first){ first = false; SYNC.waiting--; if(SYNC.waiting<=0 && SYNC.firstDone) SYNC.firstDone(); } };
-  DELTA.subs.set(colPath, {st, col, wh});
+  const entry = {st, col, wh, note:null, un:null};
+  DELTA.subs.set(colPath, entry);
+  SYNC.subs.push(()=>{ if(entry.un){ try{ entry.un(); }catch(_){} entry.un = null; } });
   const w0 = DELTA.wait.filter(x=>x.par===colPath); if(w0.length){ DELTA.wait = DELTA.wait.filter(x=>x.par!==colPath); setTimeout(()=>w0.forEach(dlogApply), 0); }
   const note = changes => changes.forEach(c=>{ const p = colPath+"/"+c.id; if(c.type==="removed") DELTA.known.delete(p); else if(c.data) DELTA.known.set(p, +c.data._at || 0); });
+  entry.note = note;
   const full = () => {
     let marked = false;
     const un = FX().listen(colPath, wh, (changes, meta)=>{ note(changes); onDocs(st, col, changes); done();
         if(!marked && meta && meta.fromCache===false){ marked = true; dSetMark(colPath); } },
       e=>{ console.warn("[live] can't read", colPath, e && (e.code || e.message)); done(); });
-    SYNC.subs.push(un);
+    entry.un = un;
   };
   const m = dMark(colPath);
   if(!SYNC.dlogOk || DELTA.skip.has(col) || !m || Date.now() - m.full > DELTA.full || Date.now() < m.full || !FX().fromCache) return full();
@@ -13110,7 +13113,7 @@ function sub(colPath, wh, st, col){
         const ch = changes.map(c=>c.type==="removed" || okWh(wh, c.data) ? c : {type:"removed", id:c.id});
         note(ch); onDocs(st, col, ch); done(); },
       e=>{ console.warn("[live] can't read changes", colPath, e && (e.code || e.message)); done(); });
-    SYNC.subs.push(un);
+    entry.un = un;
   }).catch(e=>{ console.warn("[live] phone copy not readable, loading in full", colPath, e && (e.message||e)); full(); });
 }
 /* Deletion notes: remove the record here too, unless it was saved again after the deletion */
@@ -13118,12 +13121,56 @@ function dlogListen(){
   if(!SYNC.dlogOk || !FX().fromCache) return;
   FX().fromCache("dlog", []).then(docs=>{
     let T = 0; docs.forEach(d=>{ const a = +((d.data||{})._at) || 0; if(a > T) T = a; });
-    const since = T ? T - DELTA.margin : Date.now() - 48*3600e3;
-    SYNC.subs.push(FX().listen("dlog", [["_at", ">", since]], changes=>{
-      changes.forEach(c=>{ if(c.type==="removed" || !c.data || !c.data.p) return; const p = String(c.data.p);
-        dlogApply({p, par:p.split("/").slice(0,-1).join("/"), at:+c.data._at || 0}); }); }, e=>console.warn("[live] deletion notes", e && (e.code||e.message))));
+    DELTA.dlogT = Math.max(DELTA.dlogT || 0, T);
+    dlogOn(T ? T - DELTA.margin : Date.now() - 48*3600e3);
   }).catch(()=>{});
 }
+function dlogOn(since){
+  if(DELTA.dlogUn){ try{ DELTA.dlogUn(); }catch(_){} }
+  DELTA.dlogUn = FX().listen("dlog", [["_at", ">", since]], changes=>{
+    changes.forEach(c=>{ if(c.type==="removed" || !c.data || !c.data.p) return; const p = String(c.data.p), at = +c.data._at || 0;
+      if(at > (DELTA.dlogT || 0)) DELTA.dlogT = at;
+      dlogApply({p, par:p.split("/").slice(0,-1).join("/"), at}); }); }, e=>console.warn("[live] deletion notes", e && (e.code||e.message)));
+  if(!DELTA.dlogStop){ DELTA.dlogStop = true; SYNC.subs.push(()=>{ if(DELTA.dlogUn){ try{ DELTA.dlogUn(); }catch(_){} DELTA.dlogUn = null; } }); }
+}
+/* ---------- closed while the app is in the background (16 Dec 2026) ----------
+   When a connection comes back after 30 minutes away, Google charges a full read of every list again (about 1,400 records
+   for the Owner) - that, not opening the app, was most of the day's reads. So the list connections close when the app goes
+   to the background (on a laptop: after 3 minutes, or when it wakes from sleep), and on return each list asks only for
+   records saved since the newest one this phone already holds. Deletions in the meantime come through the deletion notes. */
+const PAUSE = {on:false, timer:null, beat:Date.now(), hidAt:0};
+function colT(colPath){ let T = 0; const pre = colPath+"/";
+  DELTA.known.forEach((a, p)=>{ if(a > T && p.startsWith(pre) && p.indexOf("/", pre.length) < 0) T = a; }); return T; }
+function syncPause(){
+  if(PAUSE.on || !SYNC.on || !SYNC.dlogOk) return;
+  PAUSE.on = true; PAUSE.at = Date.now();
+  DELTA.subs.forEach(e=>{ if(e.un){ try{ e.un(); }catch(_){} e.un = null; } });
+  if(DELTA.dlogUn){ try{ DELTA.dlogUn(); }catch(_){} DELTA.dlogUn = null; }
+}
+function syncResume(){
+  if(!PAUSE.on) return; PAUSE.on = false;
+  if(!SYNC.on) return;
+  dlogOn(DELTA.dlogT ? DELTA.dlogT - DELTA.margin : PAUSE.at - 30*60e3);
+  DELTA.subs.forEach((e, colPath)=>{
+    if(e.un) return;
+    const err = x=>console.warn("[live] can't read", colPath, x && (x.code || x.message));
+    if(DELTA.skip.has(e.col)){ e.un = FX().listen(colPath, e.wh, ch=>{ e.note(ch); onDocs(e.st, e.col, ch); }, err); return; }
+    const T = colT(colPath);
+    // an empty list: anything saved since the pause (with half an hour to spare for clock differences)
+    e.un = FX().listen(colPath, [["_at", ">", T ? T - DELTA.margin : PAUSE.at - 30*60e3]], ch=>{
+      const c2 = ch.map(c=>c.type==="removed" || okWh(e.wh, c.data) ? c : {type:"removed", id:c.id}); e.note(c2); onDocs(e.st, e.col, c2); }, err);
+  });
+}
+const pauseTouch = (()=>{ try{ return matchMedia("(pointer:coarse)").matches || !!window.BNYApp; }catch(_){ return false; } })();
+document.addEventListener("visibilitychange", ()=>{
+  if(document.hidden){ PAUSE.hidAt = Date.now(); clearTimeout(PAUSE.timer);
+    if(pauseTouch) syncPause(); else PAUSE.timer = setTimeout(syncPause, 3*60e3); }
+  else { clearTimeout(PAUSE.timer); PAUSE.beat = Date.now(); syncResume(); }
+});
+window.addEventListener("pagehide", ()=>syncPause());
+window.addEventListener("pageshow", ()=>{ if(!document.hidden) syncResume(); });
+/* a laptop that slept: timers stop while asleep, so a long gap means it just woke up */
+setInterval(()=>{ const now = Date.now(); if(now - PAUSE.beat > 4*60e3 && !document.hidden && SYNC.on){ syncPause(); syncResume(); } PAUSE.beat = now; }, 30e3);
 function dlogApply(x){
   const S0 = DELTA.subs.get(x.par); if(!S0){ if(DELTA.wait.length < 2000) DELTA.wait.push(x); return; }
   if((DELTA.known.get(x.p) || 0) > x.at) return;                     // saved again after it was deleted
@@ -13135,7 +13182,7 @@ function dlogProbe(){
   let c = null; try{ c = JSON.parse(localStorage.getItem("bny.dlogok|"+myId())||"null"); }catch(_){}
   SYNC.dlogOk = !!(c && c.ok);
   if(c && c.ok && Date.now() - c.at < 12*3600e3) return;          // not confirmed yet: check again on every open
-  FX().set("dlog/probe-"+safeId(myId()), {p:"", by:myId()}).then(()=>{ try{ localStorage.setItem("bny.dlogok|"+myId(), JSON.stringify({ok:true, at:Date.now()})); }catch(_){} },
+  FX().set("dlog/probe-"+safeId(myId()), {p:"", by:myId()}).then(()=>{ try{ localStorage.setItem("bny.dlogok|"+myId(), JSON.stringify({ok:true, at:Date.now()})); }catch(_){} SYNC.dlogOk = true; },
     ()=>{ try{ localStorage.setItem("bny.dlogok|"+myId(), JSON.stringify({ok:false, at:Date.now()})); }catch(_){} SYNC.dlogOk = false; });
 }
 function winFrom(){ return addDays(TODAY, -(stf() ? (+CFG.daysStaff || 120) : (+CFG.daysOthers || 70))); }
@@ -13178,7 +13225,7 @@ function startSync(){
   SYNC.subs.push(FX().listen("inbox/"+safeId(myId())+"/r", [["at", ">=", SYNC.started - 120000]], inboxIn, e=>console.warn("[live] inbox", e)));
   return Promise.race([firstLoad, new Promise(res=>setTimeout(res, +CFG.loadWaitMs || 12000))]);
 }
-function stopSync(){ SYNC.subs.forEach(u=>{ try{ u(); }catch(_){} }); SYNC.subs = []; SYNC.on = false; SYNC.loaded = false; SYNC.waiting = 0; }
+function stopSync(){ SYNC.subs.forEach(u=>{ try{ u(); }catch(_){} }); SYNC.subs = []; DELTA.subs.clear(); DELTA.dlogStop = false; PAUSE.on = false; SYNC.on = false; SYNC.loaded = false; SYNC.waiting = 0; }
 
 /* The team list in the database decides who may sign in. Staff keep it in step with Settings → Team. */
 function syncAccess(){
