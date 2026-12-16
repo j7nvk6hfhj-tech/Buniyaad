@@ -9399,24 +9399,21 @@ function autoProg(t){
   if(A.k==="one"){ const x = dealer(A.id); return {done: x && dlrDone(x) ? 1 : 0, all:1}; }
   return null;
 }
-/* Reps' birthday and anniversary tasks are paused until 1 January 2027 (16 Dec 2026): December is too busy, the team
-   fills the dates in January. Open ones are closed with a note and none are added; on 1 January they open again,
-   due on the 10th. The Supervisor's own task (everyone's birthday and joining date) is not paused. */
-const bdHold = () => SET.bdHold || "2027-01-01";
-const BD_WHY = "Paused for December. The team fills these dates in January.";
+/* Reps' birthday and anniversary tasks are switched off (16 Dec 2026) until the Owner asks for them back: the open ones
+   are closed with a note (tasks can't be deleted: the rules keep every task as history), none are added, and the reps'
+   "Birthdays and anniversaries" prompt is hidden. The Supervisor's own task (everyone's birthday and joining date) is
+   not affected. They stay off with no date set; to bring them back, decide then how (reopen these or start fresh). */
+const bdHold = () => SET.bdHold || "9999-12-31";
 const bdRep = t => t.auto && (t.auto.k==="dlr" || t.auto.k==="one");
-/* a dealer added or given to a rep during the pause: due with the rest, on 10 January */
+/* a dealer added or given to a rep while switched off: due 10 days after they come back */
 const bdDue = d => d >= "2026-12-16" && d < bdHold() ? addDays(bdHold(), 9) : addDays(d, 5);
 function syncAutoTasks(){
   const L = SET.launch; if(!L || L > TODAY) return;
   const owner = (TEAM.find(z=>z.role==="admin")||{}).id, has = new Set(TASKS.filter(t=>t.autoKey).map(t=>t.autoKey));
-  const hold = TODAY < bdHold(), resumeDue = addDays(bdHold(), 9);
-  if(isAdmin() && owner){
-    if(hold) TASKS.filter(t=>bdRep(t) && !t.closed && !["done","closed"].includes(tState(t).st)).forEach(t=>{
-      t.closed = {by:owner, d:TODAY, m:S.now, why:BD_WHY, hold:1}; t.log.push({what:"closed", by:owner, d:TODAY, m:S.now, note:BD_WHY}); });
-    else TASKS.filter(t=>t.closed && t.closed.hold).forEach(t=>{
-      delete t.closed; if(!t.due || t.due < resumeDue) t.due = resumeDue; t.log.push({what:"reopened", by:owner, d:TODAY, m:S.now, note:"Back after the December pause."}); });
-  }
+  const hold = TODAY < bdHold();
+  if(hold && isAdmin() && owner) TASKS.filter(t=>bdRep(t) && !t.closed && !["done","closed"].includes(tState(t).st)).forEach(t=>{
+    const why = "Switched off for now by the Owner. Birthdays and anniversaries will be filled later.";
+    t.closed = {by:owner, d:TODAY, m:S.now, why, hold:1}; t.log.push({what:"closed", by:owner, d:TODAY, m:S.now, note:why}); });
   const add = (key, o) => { if(has.has(key)) return; has.add(key); TASKS.push(Object.assign({id:"ta-"+key.replace(/[^a-z0-9]/gi,""), autoKey:key, by:owner, kind:"once", need:[], log:[{what:"added", by:owner, d:o.d, m:o.m, note:"Added by the app"}]}, o)); };
   TEAM.filter(p=>p.role==="supervisor" && !p.gone).forEach(p=>add("launch:staff:"+p.id, {to:p.id, d:L, m:540, due:addDays(L,10), auto:{k:"staff"},
     title:"Enter everyone's birthday and joining date", note:"Settings, Team spirit: day and month of each person's birthday, and the date they joined Dhaam. Ask each person first."}));
@@ -9444,7 +9441,7 @@ function autoLine(t){
 function taskCard(t){ const h = taskCard1(t); if(!t.auto) return h; const al = autoLine(t); return al ? h.replace(/<\/article>\s*$/, al+'</article>') : h; }
 /* The rep fills dates from the Dealers tab */
 function dfPanel(p){
-  if(TODAY < bdHold()) return "";          // paused for December
+  if(TODAY < bdHold()) return "";          // switched off for now (16 Dec 2026)
   const L = myDealers(p.id).filter(dealerVisible), left = L.filter(x=>!dlrDone(x)); if(!left.length) return "";
   const t = TASKS.find(z=>z.autoKey==="launch:dlr:"+p.id), due = t ? tState(t).due : null, open = !!S.dfOpen;
   if(!open) return '<button type="button" class="sline" data-dfgo>'+HX.cake+'<span><b>Birthdays and anniversaries · '+left.length+' left</b><small>'+(due ? 'Due '+(due===TODAY ? 'today' : fdate(due))+'. ' : '')+'The app reminds you on each day to send wishes</small></span>'+HX.chev+'</button>';
