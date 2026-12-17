@@ -1610,6 +1610,21 @@ html.v2 .v2plus #v2qsr{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-beh
 .rmplaybtn{position:absolute;top:10px;left:10px;z-index:3;appearance:none;border:0;border-radius:99px;background:#fff;color:#222;padding:8px 14px;font:600 13px var(--f-body);box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;min-height:36px}
 .rmclock{position:absolute;top:16px;left:140px;z-index:3;font:600 13px var(--f-mono);background:rgba(255,255,255,.92);color:#222;border-radius:8px;padding:2px 8px}
 .rmclock:empty{display:none}
+.rmfullbtn{position:absolute;top:10px;right:10px;z-index:3;appearance:none;border:0;border-radius:8px;background:#fff;color:#222;width:40px;height:40px;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer;padding:0}
+.rmfullbtn.gm{top:60px}
+.rmmap.rmfull{position:fixed;inset:0;z-index:50;display:flex!important;flex-direction:column;gap:8px;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 8px) 8px calc(env(safe-area-inset-bottom,0px) + 8px);margin:0;max-width:none}
+.rmmap.rmfull .rmfbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 4px;min-height:40px}
+.rmmap.rmfull .rmfbar b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rmmap.rmfull .rmgm,.rmmap.rmfull .rmsvgwrap{flex:1;height:auto;min-height:0}
+.rmmap.rmfull .rmsvgwrap svg{height:100%!important;width:100%}
+.rmmap.rmfull .rmplaybtn{top:calc(env(safe-area-inset-top,0px) + 66px);left:18px}
+.rmmap.rmfull .rmclock{top:calc(env(safe-area-inset-top,0px) + 72px);left:148px}
+.rmmap.rmfull .rmfullbtn{display:none}
+.rmmap.rmfull .rmlegend{margin:0;padding:0 4px}
+.rmfinfo{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px}
+.rmfinfo .rmgp{flex:none;cursor:default}
+html.rmfullon,html.rmfullon body{overflow:hidden}
+html.rmfullon .toast{z-index:52}
 .rmlegend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:8px}
 .rmlegend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .rmlegend i.ok{background:#55703F}.rmlegend i.miss{background:#C77A1A}.rmlegend i.oth{background:#A9433D}
@@ -11177,6 +11192,7 @@ function goBack(){
     if(document.getElementById("fvroot") && typeof fvClose==="function"){ fvClose(); return true; }
     const bgs = [...document.querySelectorAll(".sheetbg")].filter(b=>b.offsetParent || getComputedStyle(b).position==="fixed");
     if(bgs.length){ sheetClose(bgs[bgs.length-1]); return true; }
+    if(S.rmFull){ S.rmFull = false; RMG.fitted = ""; render(); return true; }
     const n0 = GX.r;
     document.dispatchEvent(new KeyboardEvent("keydown", {key:"Escape", bubbles:true}));
     if(GX.r!==n0) return true;
@@ -11412,7 +11428,7 @@ function adminRepMap(){
   const listCol = '<aside class="rmlist">'+dateRow+chips+'<div class="rmcards">'+cards+'</div></aside>';
   const hist = sel ? rmHistory(sel) : '<div class="rmhist rmpick"><p class="empty">'+LX("Pick a rep to see the day as stops and drives.","दिन के ठहराव और सफ़र देखने के लिए कोई रिप चुनें।")+'</p>'
     + '<button class="btn sm" type="button" data-rmdl>'+RM_DL+LX("Download the day (Excel)","दिन की फ़ाइल (Excel)")+'</button></div>';
-  const map = '<div class="rmmap">'+rmMapHTML(sel, N)+'</div>';
+  const map = '<div class="rmmap'+(S.rmFull?' rmfull':'')+'">'+rmMapHTML(sel, N)+'</div>';
   return '<section class="view rmv">'+head+'<div class="rmgrid'+(sel?' has-sel':'')+'">'+listCol+(sel ? '<div class="rmback"><button class="btn sm" type="button" data-rmsel="">'+LX("← All reps","← सभी रिप")+'</button><b>'+esc(sel.name)+'</b><small>'+(R.d===TODAY ? LX("Today","आज") : rmDate(R.d))+' · '+esc(rmNow(sel).t)+'</small></div>' : '')+map+hist+'</div></section>';
 }
 
@@ -11483,13 +11499,23 @@ function rmBox(pts){
   let n = -90, s = 90, e = -180, w = 180; pts.forEach(g=>{ n = Math.max(n, g.lat); s = Math.min(s, g.lat); e = Math.max(e, g.lng); w = Math.min(w, g.lng); });
   const pl = Math.max(0.004, (n-s)*0.12), pg = Math.max(0.005, (e-w)*0.12); return {n:n+pl, s:s-pl, e:e+pg, w:w-pg};
 }
+/* Full screen (18 Dec 2026): the map fills the phone or laptop screen; works on iPhone, where browsers can't make a map full screen */
+const RM_FS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+const RM_FSX = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+function rmFullBits(sel, M){
+  const btn = '<button type="button" class="rmfullbtn'+(gmOn()?' gm':'')+'" data-rmfull aria-label="'+(S.rmFull ? LX("Close full screen","फ़ुल स्क्रीन बंद करें") : LX("Full screen","फ़ुल स्क्रीन"))+'">'+(S.rmFull ? RM_FSX : RM_FS)+'</button>';
+  if(!S.rmFull) return {btn, bar:"", info:""};
+  const bar = '<div class="rmfbar"><b>'+(sel ? esc(sel.name)+' · ' : LX("All reps · ","सभी रिप · "))+fdate(S.rm.d)+'</b><button type="button" class="btn sm" data-rmfull>'+LX("✕ Close","✕ बंद करें")+'</button></div>';
+  const q = S.rm.stop==null ? null : M.pins.find(z=>z.i===S.rm.stop);
+  return {btn, bar, info: q ? '<div class="rmfinfo"><span class="rmgp '+q.cls+'">'+q.n+'</span><span>'+esc(q.t)+'</span></div>' : ""};
+}
 function rmMapHTML(sel, N){
-  const M = rmMapData(sel, N), all = M.line.concat(M.pins, M.reps, M.cur ? [M.cur] : []);
+  const M = rmMapData(sel, N), all = M.line.concat(M.pins, M.reps, M.cur ? [M.cur] : []), FB = rmFullBits(sel, M);
   const play = sel && M.line.length > 1 ? '<button type="button" class="rmplaybtn" data-rmplay>'+(RMP.on ? '❚❚ '+LX("Stop","रोकें") : '▶ '+LX("Play route","रूट चलाएँ"))+'</button><span class="rmclock" id="rmClock"></span>' : '';
   const legend = sel ? '<div class="rmlegend"><span><i class="ok"></i>'+LX("Dealer, checked in","डीलर, चेक-इन हुआ")+'</span><span><i class="miss"></i>'+LX("Dealer, no check-in","डीलर, चेक-इन नहीं")+'</span><span><i class="oth"></i>'+LX("Not a dealer","डीलर नहीं")+'</span></div>' : '';
   if(gmOn()){
     RMG.data = M; RMG.box = rmBox(all); RMG.key = (sel ? sel.id : "all")+"|"+S.rm.d+"|"+S.rm.f+"|"+(S.rm.stop==null ? "" : S.rm.stop);
-    return '<div class="rmgm" data-rmslot>'+(GM.state!=="ready" ? '<div class="gmload">'+LX("Loading Google map…","Google नक्शा खुल रहा है…")+'</div>' : '')+'</div>'+play+legend;
+    return FB.bar+'<div class="rmgm" data-rmslot>'+(GM.state!=="ready" ? '<div class="gmload">'+LX("Loading Google map…","Google नक्शा खुल रहा है…")+'</div>' : '')+'</div>'+play+FB.btn+FB.info+legend;
   }
   // own drawing (no Google key, or Google failed)
   const b = rmBox(all), X0 = mx(b.w), X1 = mx(b.e), Y0 = my(b.n), Y1 = my(b.s), w = X1-X0, h = Y1-Y0;
@@ -11501,9 +11527,9 @@ function rmMapHTML(sel, N){
   const rp = q => '<g class="rmrp" data-rmsel="'+esc(q.id)+'" role="button" tabindex="0" aria-label="'+esc(q.t)+'"><title>'+esc(q.t)+'</title><circle cx="'+F(mx(q.lng))+'" cy="'+F(my(q.lat))+'" r="'+F(12*u)+'" fill="'+q.col+'"/><text x="'+F(mx(q.lng))+'" y="'+F(my(q.lat)+3.8*u)+'" font-size="'+F(10*u)+'">'+esc(q.ini)+'</text></g>';
   const cur = M.cur ? '<g class="rmcur"><title>'+esc(M.cur.t)+'</title><circle cx="'+F(mx(M.cur.lng))+'" cy="'+F(my(M.cur.lat))+'" r="'+F(13*u)+'" fill="'+M.cur.col+'"/><text x="'+F(mx(M.cur.lng))+'" y="'+F(my(M.cur.lat)+3.8*u)+'" font-size="'+F(10*u)+'">'+esc(M.cur.ini)+'</text></g>' : '';
   RMG.svg = {u, line:M.line, times:M.times};
-  return '<div class="rmsvgwrap"><svg id="rmSvg" viewBox="'+[X0,Y0,w,h].map(F).join(" ")+'" preserveAspectRatio="xMidYMid meet" style="height:'+hh+'px" role="img" aria-label="'+LX("Map of the route","रूट का नक्शा")+'">'
+  return FB.bar+'<div class="rmsvgwrap"><svg id="rmSvg" viewBox="'+[X0,Y0,w,h].map(F).join(" ")+'" preserveAspectRatio="xMidYMid meet" style="height:'+hh+'px" role="img" aria-label="'+LX("Map of the route","रूट का नक्शा")+'">'
     + '<rect class="cvbg" x="'+F(X0-TS)+'" y="'+F(Y0-TS)+'" width="'+F(w+2*TS)+'" height="'+F(h+2*TS)+'"/><g class="cvtiles">'+tiles+'</g>'+line+M.pins.map(pin).join("")+M.reps.map(rp).join("")+cur
-    + '<circle id="rmPlaySvg" r="'+F(8*u)+'" cx="-9" cy="-9" class="rmplaydot"/></svg><div class="cvattr">© OpenStreetMap</div></div>'+play+legend;
+    + '<circle id="rmPlaySvg" r="'+F(8*u)+'" cx="-9" cy="-9" class="rmplaydot"/></svg><div class="cvattr">© OpenStreetMap</div></div>'+play+FB.btn+FB.info+legend;
 }
 
 const RMG = {map:null, ov:null, line:null, el:null, data:null, box:null, key:"", fitted:"", sig:""};
@@ -11524,7 +11550,10 @@ function rmOverlay(){
   };
 }
 function rmMount(){
-  const slot = document.querySelector("[data-rmslot]");
+  const slot = document.querySelector("[data-rmslot]"), fs = !!S.rmFull && !!document.querySelector(".rmmap.rmfull");
+  if(S.rmFull && !fs) S.rmFull = false;
+  document.documentElement.classList.toggle("rmfullon", fs);
+  if(RMG.map && RMG.gh!==fs){ RMG.gh = fs; RMG.map.setOptions({gestureHandling: fs ? "greedy" : "cooperative"}); }
   if(!slot){ if(RMP.on && !document.getElementById("rmSvg")) rmPlayStop(); if(document.getElementById("rmSvg")) rmPlayPaint(); return; }
   if(GM.state!=="ready"){ gmLoad(); return; }
   const g = GM.lib; if(!g || !g.Map) return;
@@ -11532,7 +11561,7 @@ function rmMount(){
   if(RMG.el.parentNode!==slot) slot.appendChild(RMG.el);
   if(!RMG.map){
     try{ const OV = rmOverlay(); RMG.ov = new OV(); }catch(e){ console.warn("[rmap] overlay", e); GM.state = "failed"; render(); return; }
-    RMG.map = new g.Map(RMG.el, {center:OFFICE, zoom:12, gestureHandling:"cooperative", clickableIcons:false, streetViewControl:false, fullscreenControl:true,
+    RMG.map = new g.Map(RMG.el, {center:OFFICE, zoom:12, gestureHandling:S.rmFull ? "greedy" : "cooperative", clickableIcons:false, streetViewControl:false, fullscreenControl:false,
       mapTypeControl:true, mapTypeControlOptions:{position:g.ControlPosition.TOP_RIGHT, mapTypeIds:["roadmap","hybrid"]},
       styles:[{featureType:"poi.business", stylers:[{visibility:"off"}]}]});
     RMG.ov.setMap(RMG.map);
@@ -11589,12 +11618,14 @@ function rmDownloadMissed(){
   saveFile("Missed check-ins.xlsx", xlsx([{name:"Missed check-ins", rows}]), LX("Saved.","सेव हो गया।"));
 }
 
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && S.rmFull){ S.rmFull = false; RMG.fitted = ""; render(); } });
 document.addEventListener("click", e=>{
-  const t = e.target.closest && e.target.closest("[data-rmtab],[data-rmf],[data-rmsel],[data-rmstop],[data-rmtoday],[data-rmplay],[data-rmdl],[data-rmdlm],[data-rmrange],[data-rmwho],[data-rmgo]"); if(!t || !S.rm) return;
+  const t = e.target.closest && e.target.closest("[data-rmfull],[data-rmtab],[data-rmf],[data-rmsel],[data-rmstop],[data-rmtoday],[data-rmplay],[data-rmdl],[data-rmdlm],[data-rmrange],[data-rmwho],[data-rmgo]"); if(!t || !S.rm) return;
   const R = S.rm;
-  if(t.hasAttribute("data-rmtab")){ R.tab = t.dataset.rmtab; rmPlayStop(); }
+  if(t.hasAttribute("data-rmfull")){ S.rmFull = !S.rmFull; RMG.fitted = ""; render(); return; }
+  if(t.hasAttribute("data-rmtab")){ R.tab = t.dataset.rmtab; S.rmFull = false; rmPlayStop(); }
   else if(t.hasAttribute("data-rmf")) R.f = t.dataset.rmf;
-  else if(t.hasAttribute("data-rmsel")){ const id = t.dataset.rmsel || null; R.sel = id && (R.sel!==id || t.closest(".rmov,.rmsvgwrap")) ? id : null; R.stop = null; rmPlayStop(); window.scrollTo(0,0); }
+  else if(t.hasAttribute("data-rmsel")){ const id = t.dataset.rmsel || null; if(!id) S.rmFull = false; R.sel = id && (R.sel!==id || t.closest(".rmov,.rmsvgwrap")) ? id : null; R.stop = null; rmPlayStop(); window.scrollTo(0,0); }
   else if(t.hasAttribute("data-rmstop")){ const i = +t.dataset.rmstop; R.stop = R.stop===i ? null : i; }
   else if(t.hasAttribute("data-rmtoday")){ R.d = TODAY; R.stop = null; rmPlayStop(); }
   else if(t.hasAttribute("data-rmplay")){ RMP.on ? rmPlayStop() : rmPlayStart(); return; }
